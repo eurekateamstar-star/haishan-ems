@@ -665,8 +665,18 @@
         .dt-sh{text-align:center;font-size:12px;font-weight:900;color:var(--k);border-bottom:2px solid var(--k);padding-bottom:3px}.dt-sh span{font-family:Inter,sans-serif}
         .dt-sh.nx{background:#fef3c7;border-radius:8px 8px 0 0}
         .dt-ord{text-align:center;font-size:10px;font-weight:800;color:#64748b;margin-top:10px}
+        /* 首頁卡片質感（共用） */
+        .tex{position:relative;overflow:hidden;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(15,23,42,.18)}
+        .tex>*:not(.wbg):not(.wsheen){position:relative}.tex .wbg{position:absolute;top:0;left:0;pointer-events:none}
+        .tex .wsheen{position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.08) 100%);pointer-events:none}
+        .tex-blue{background:radial-gradient(120% 90% at 100% 0%,#60a5fa 0%,rgba(96,165,250,0) 55%),linear-gradient(135deg,#071538 0%,#0b2a7a 45%,#1d4ed8 80%,#3b82f6 100%)}
+        .tex-ink{background:radial-gradient(120% 90% at 100% 0%,rgba(52,211,153,.55) 0%,rgba(52,211,153,0) 50%),linear-gradient(135deg,#020617 0%,#0f172a 45%,#1e293b 80%,#334155 100%)}
+        .tex-top{display:flex;align-items:center;gap:8px;min-height:30px}
+
         /* ===== 協勤時數：熱力格＋小隊分段 ===== */
-        .hr{background:#fff;border:1px solid #e7eaf0;border-radius:18px;padding:10px 4px 8px;margin-top:4px}
+        .hr{background:#fff;border:1px solid #e7eaf0;border-radius:20px;padding:4px 4px 8px;margin-top:4px}
+        .hr-hero{border-radius:16px;padding:10px 14px 12px;margin-bottom:6px}.hr-hero .tot{margin-left:auto;font-size:11px;font-weight:700;opacity:.9}.hr-hero .tot b{font-family:Inter,sans-serif;font-size:24px;font-weight:900}
+        .hr-hero .lg{display:flex;align-items:center;gap:5px;margin-top:8px;border-top:1px solid rgba(255,255,255,.18);padding-top:8px}.hr-hero .lg em{font-style:normal;font-size:10px;font-weight:900;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#fde68a}.hr-hero .lg em.lo{color:#fca5a5}.hr-hero .lg em.hi{color:#86efac}.hr-hero .lg small{margin-left:auto;font-size:9px;opacity:.75}
         .hr-top{display:flex;align-items:center;padding:0 6px 6px}.hr-top b{font-size:15px;font-weight:900;color:#0f172a}
         .hr-top .lg{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#64748b}
         .hr-top .lg em.lo{color:#dc2626;background:#fee2e2}.hr-top .lg em.hi{color:#15803d;background:#dcfce7}
@@ -676,7 +686,7 @@
         .hr-t td{padding:0;border-radius:4px;font-family:Inter,sans-serif;font-weight:800;font-size:11px;color:#0f172a}
         .hr-t .hd td{font-size:9px;font-weight:900;color:#94a3b8;height:16px}.hr-t .hd td.now{color:#fff;background:#0f172a}
         .hr-t .gh td{padding-top:6px}
-        .hr-t .gh button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:9px;color:#fff}
+        .hr-t .gh button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:10px;color:#fff;background-image:radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 50%),linear-gradient(135deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35)}
         .hr-t .gh b{font-size:12px;font-weight:900}.hr-t .gh small{font-size:9px;font-weight:800;opacity:.85}.hr-t .gh .n{margin-left:auto;font-family:Inter,sans-serif;font-size:14px;font-weight:900}
         .hr-t .pr{height:30px}
         .hr-t td.nm{text-align:left;padding-left:6px;overflow:hidden;white-space:nowrap;border-radius:0}
@@ -735,6 +745,9 @@
         .mdp-c .rg img{position:absolute;left:10px;top:10px;width:46px;height:46px;object-fit:contain;filter:grayscale(1);opacity:.28}
         .mdp-c .rg em{position:relative;font-style:normal;font-family:Inter,sans-serif;font-size:10px;font-weight:800;color:var(--c)}
         .mdp-ft{text-align:center;font-size:10px;font-weight:800;color:#94a3b8}
+        .fund-card{border-radius:20px;padding:12px 18px 16px;margin-bottom:16px}
+        .fund-eye{margin-left:auto;width:34px;height:34px;border-radius:17px;border:0;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);color:#34d399;font-size:15px}
+        .fund-bal{margin-top:10px}.fund-bal small{display:block;font-size:10px;letter-spacing:.06em;color:rgba(255,255,255,.75)}.fund-bal b{font-family:Inter,sans-serif;font-size:32px;font-weight:900;letter-spacing:.02em}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1105,7 +1118,7 @@
                         <template v-if="i === 4">
                             <div class="pt-2 pb-10">
                                 <section class="hr">
-                                    <div class="hr-top"><b>{{ new Date().getFullYear() }} 協勤時數</b><span class="lg"><em class="lo">&lt;8</em><em class="hi">&gt;25</em><em>假</em>請假</span></div>
+                                    <div class="hr-hero tex tex-blue"><svg aria-hidden="true" class="wbg" width="100%" height="100%" viewBox="0 0 354 196" preserveAspectRatio="none"><ellipse cx="300" cy="40" rx="60" ry="36" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="76" ry="47" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="92" ry="58" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="108" ry="69" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="124" ry="80" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="140" ry="91" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="156" ry="102" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="172" ry="113" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="188" ry="124" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="204" ry="135" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="220" ry="146" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="236" ry="157" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="252" ry="168" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="268" ry="179" fill="none" stroke="rgba(255,255,255,0.07)"/></svg><span class="wsheen"></span><div class="tex-top"><span class="wemb"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="flex flex-col"><span class="wtitle">{{ new Date().getFullYear() }} 協勤時數</span><span class="wen">TEAM DUTY HOURS</span></span><span class="tot"><b class="wemboss">{{ cleanValue(hrGroups.reduce((a, g) => a + g.total, 0)) }}</b> hr</span></div><div class="lg"><em class="lo">&lt;8 不足</em><em class="hi">&gt;25 超過</em><em>假 請假</em><small>點小隊標題可收合</small></div></div>
                                     <table class="hr-t">
                                         <colgroup><col class="nm"><col v-for="i in 12" :key="'c' + i"><col class="tt"></colgroup>
                                         <tr class="hd"><td></td><td v-for="i in 12" :key="'h' + i" :class="{ now: i === hrNowM }">{{ i }}</td><td>計</td></tr>
@@ -1120,28 +1133,18 @@
                                             </template>
                                         </template>
                                     </table>
-                                    <div class="hr-ft">紅＝不到 8 小時・綠＝超過 25 小時・點小隊標題可收合</div>
+                                    
                                 </section>
                             </div>
                         </template>
                        <template v-if="i === 5">
     <div class="pt-2 pb-24">
     <!-- 上方黑卡統計 -->
-    <div class="list-card fund-gradient p-6 shadow-lg mb-4">
-        <div class="flex justify-between items-start mb-6">
-            <div>
-                <p class="text-[10px] opacity-60 font-bold tracking-widest uppercase">目前結餘</p>
-                <!-- 加上判斷：顯示金額 或 顯示星號 -->
-                <h3 class="text-4xl font-num mt-1">
-                    $ {{ showFinanceAmount ? formatNumber(squadFinance.balance) : '******' }}
-                </h3>
-            </div>
-            <!-- 將原本的圖示改為按鈕，點擊切換顯示狀態 -->
-            <button @click="showFinanceAmount = !showFinanceAmount" class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center backdrop-blur-md border border-white/10 shadow-lg active:scale-95 transition-transform">
-                <i class="fa-solid text-xl text-emerald-400" :class="showFinanceAmount ? 'fa-eye' : 'fa-eye-slash'"></i>
-            </button>
-        </div>
-        <div class="flex gap-4 border-t border-white/10 pt-4 mt-2">
+    <div class="fund-card tex tex-ink"><svg aria-hidden="true" class="wbg" width="100%" height="100%" viewBox="0 0 354 196" preserveAspectRatio="none"><ellipse cx="300" cy="40" rx="60" ry="36" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="76" ry="47" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="92" ry="58" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="108" ry="69" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="124" ry="80" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="140" ry="91" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="156" ry="102" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="172" ry="113" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="188" ry="124" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="204" ry="135" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="220" ry="146" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="236" ry="157" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="252" ry="168" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="268" ry="179" fill="none" stroke="rgba(255,255,255,0.07)"/></svg><span class="wsheen"></span>
+        <div class="tex-top"><span class="wemb"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg></span><span class="flex flex-col"><span class="wtitle">分隊零用金</span><span class="wen">SQUAD PETTY CASH</span></span>
+            <button @click="showFinanceAmount = !showFinanceAmount" class="fund-eye" :aria-label="showFinanceAmount ? '隱藏金額' : '顯示金額'"><i class="fa-solid" :class="showFinanceAmount ? 'fa-eye' : 'fa-eye-slash'"></i></button></div>
+        <div class="fund-bal"><small>目前結餘</small><b class="wemboss">$ {{ showFinanceAmount ? formatNumber(squadFinance.balance) : '******' }}</b></div>
+        <div class="flex gap-4 border-t border-white/20 pt-3 mt-3">
             <div class="flex-1">
                 <p class="text-[9px] opacity-60 font-bold uppercase mb-1">年度總收入</p>
                 <!-- 加上判斷 -->
