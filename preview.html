@@ -756,6 +756,17 @@
         .dt-nx .pk em{font-style:normal;font-family:Inter,sans-serif;font-size:11px;background:#fff;color:#b45309;padding:0 6px;border-radius:7px}
         .dt-c.chief{background:radial-gradient(120% 90% at 100% 0%,#60a5fa 0%,rgba(96,165,250,0) 55%),linear-gradient(135deg,#071538,#0b2a7a 50%,#1d4ed8);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35),0 4px 10px rgba(15,23,42,.18)}
         .dt-c.chief .r{color:rgba(255,255,255,.75)}.dt-c.chief b{color:#fff}.dt-c.chief em{color:#fff;background:rgba(0,0,0,.22)}
+        .cs{display:flex;flex-direction:column;gap:10px}
+        .cs-hero{border-radius:20px;padding:10px 16px 14px}.cs-big{display:flex;align-items:baseline;gap:6px;margin-top:8px}.cs-big b{font-family:Inter,sans-serif;font-size:36px;font-weight:900}.cs-big span{opacity:.8}
+        .cs-big em{margin-left:auto;font-style:normal;font-size:11px;font-weight:900;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);padding:4px 9px;border-radius:9px}
+        .cs-g{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:6px}
+        .cs-gh{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:11px;color:#fff;background-image:radial-gradient(120% 140% at 100% 0%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 50%),linear-gradient(135deg,rgba(0,0,0,.28),rgba(0,0,0,0) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35)}
+        .cs-gh b{font-size:13px;font-weight:900}.cs-gh small{font-size:10px;opacity:.85;font-weight:800}.cs-gh .n{margin-left:auto;font-family:Inter,sans-serif;font-size:15px;font-weight:900}
+        .cs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+        .cs-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:12px;text-align:center}
+        .cs-c:active{background:#f8fafc}
+        .cs-c i{font-size:17px;color:var(--c)}.cs-c span{font-size:10px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.cs-c b{font-family:Inter,sans-serif;font-size:17px;font-weight:900;color:var(--c)}
+        .cs-c.off{opacity:.4}.cs-c.off i{color:#94a3b8;font-size:14px}.cs-c.off b{color:#94a3b8;font-size:12px}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1042,28 +1053,16 @@
                 <div class="content-slider" ref="slider" @scroll="onSliderScroll">
                     <div v-for="i in [0,1,2,3,4,5]" :key="i" class="slide-page" @scroll="onPageScroll($event, i)" @touchstart="onPageTouchStart($event)" @touchmove="onPageTouchMove($event)">
                         <template v-if="i === 0">
-                            <!-- 替換這段 v-if="i === 0" 裡面的 grid 區塊 -->
-<div class="grid grid-cols-3 gap-3 mt-2 pb-10">
-    <div v-for="item in caseTypes" :key="item.name" 
-         @click="openCaseDetailModal(item.name)"
-         class="list-card p-4 flex flex-col items-center text-center shadow-sm cursor-pointer active:scale-95 transition-transform" 
-         :class="personalCaseCounts[item.name] > 0 ? 'bg-white border-blue-100' : 'opacity-40'">
-        
-        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-2" 
-             :class="personalCaseCounts[item.name] > 0 ? 'bg-blue-50 text-blue-500' : 'bg-slate-100 text-slate-300'">
-            <i :class="['fa-solid', item.icon]" class="text-xl"></i>
-        </div>
-        
-        <p class="text-[12px] font-black text-slate-700 leading-tight h-6 flex items-center justify-center">
-            {{ item.name }}
-        </p>
-        
-        <!-- 改由 personalCaseCounts 動態計算 -->
-        <p class="text-xl font-num mt-1" :class="personalCaseCounts[item.name] > 0 ? 'text-blue-600' : 'text-slate-300'">
-            {{ personalCaseCounts[item.name] || 0 }}
-        </p>
-    </div>
-</div>
+                            <div class="cs pt-2 pb-10">
+                                <section class="cs-hero tex tex-blue"><svg aria-hidden="true" class="wbg" width="100%" height="100%" viewBox="0 0 354 196" preserveAspectRatio="none"><ellipse cx="300" cy="40" rx="60" ry="36" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="76" ry="47" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="92" ry="58" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="108" ry="69" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="124" ry="80" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="140" ry="91" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="156" ry="102" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="172" ry="113" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="188" ry="124" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="204" ry="135" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="220" ry="146" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="236" ry="157" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="252" ry="168" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="268" ry="179" fill="none" stroke="rgba(255,255,255,0.07)"/></svg><span class="wsheen"></span><div class="tex-top"><span class="wemb"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M12 3v9h9"/><path d="M20.5 15A9 9 0 1 1 9 3.5"/></svg></span><span class="flex flex-col"><span class="wtitle">{{ currentRocYear }} 年度出勤統計</span><span class="wen">ANNUAL CASE STATS</span></span></div>
+                                    <div class="cs-big"><b class="wemboss">{{ csTotal }}</b><span>件</span><em>救出 {{ personalYearlyStats.rescueCount || 0 }} 人</em></div></section>
+                                <section v-for="g in csGroups" :key="g.name" class="cs-g">
+                                    <button class="cs-gh" :style="{ backgroundColor: g.c }" @click="csToggle(g.name)"><b>{{ g.name }}</b><small>{{ g.items.length }} 類</small><span class="n">{{ g.total }}</span><small>件 {{ csClosed[g.name] ? '▾' : '▴' }}</small></button>
+                                    <div v-if="!csClosed[g.name]" class="cs-grid">
+                                        <button v-for="it in g.items" :key="it.name" class="cs-c" :class="{ off: !it.n }" :style="{ '--c': g.c }" @click="openCaseDetailModal(it.name)"><i :class="['fa-solid', it.icon]"></i><span>{{ it.name }}</span><b>{{ it.n }}</b></button>
+                                    </div>
+                                </section>
+                            </div>
                         </template>
                         <template v-if="i === 1">
                             <div class="dt pb-10">
@@ -6019,6 +6018,19 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                 const got = hasMedal(id); const v = got ? String(findMedalValue(id) || '') : '';
                 return { id, name, sym, c, b, h, got, year: /\d/.test(v) ? v.replace(/[^0-9]/g, '') + ' 年' : '', p: h ? Math.min(hyTotal.value / h, 1) : 0, img: MD_IMG[id] ? 'img/medals/' + MD_IMG[id] + '.webp' : '' };
             }));
+            const CS_GROUPS = [['內科', '#2563eb', ['急病', 'OHCA', '心肌梗塞MI', 'PUA:OHCA', '中風CVA', '孕婦待產', '吞食藥物', '精神異常']],
+                ['外傷', '#16a34a', ['路倒', '一般受傷', '車禍', '打架受傷', '燒燙傷', '跳樓救助', '自殺']],
+                ['救助・待命', '#ea580c', ['火警待命', '瓦斯漏氣', '緊急救援', '車禍救助', '電梯受困', '其他']]];
+            const csClosed = ref({});
+            const csToggle = (g) => { csClosed.value = { ...csClosed.value, [g]: !csClosed.value[g] }; };
+            const csTotal = computed(() => caseTypes.reduce((a, t) => a + (Number(personalCaseCounts.value[t.name]) || 0), 0));
+            const csGroups = computed(() => {
+                const used = new Set(CS_GROUPS.flatMap((g) => g[2]));
+                const groups = CS_GROUPS.map(([name, c, names]) => [name, c, caseTypes.filter((t) => names.includes(t.name))]);
+                const rest = caseTypes.filter((t) => !used.has(t.name)); if (rest.length) groups[2][2].push(...rest);
+                return groups.map(([name, c, list]) => { const items = list.map((t) => ({ name: t.name, icon: t.icon, n: Number(personalCaseCounts.value[t.name]) || 0 })).sort((a, b) => b.n - a.n);
+                    return { name, c, items, total: items.reduce((a, x) => a + x.n, 0) }; });
+            });
             const isUnderHours = (val, mIdx) => { const currM = new Date().getMonth()+1; return (Number(val)||0) < 8 && mIdx <= currM; };
 
             const isAdminAddShiftOpen      = ref(false);
@@ -8490,7 +8502,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
