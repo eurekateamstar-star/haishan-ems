@@ -636,6 +636,29 @@
         .ov-rk{width:22px;font-family:Inter,sans-serif;font-weight:800;font-size:13px;color:#94a3b8;text-align:center}
         .ov-bar{flex:1;height:8px;border-radius:4px;background:#f1f3f6;overflow:hidden}.ov-bar i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#6366f1,#a5b4fc)}
         .ov-h{font-style:normal;font-family:Inter,sans-serif;font-size:15px;font-weight:800;color:#0f172a;width:52px;text-align:right}
+        /* ===== 公差名單：樹狀圖（細線白卡） ===== */
+        .dt{display:flex;flex-direction:column;gap:10px;padding-top:8px}
+        .dt-head{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:10px 12px}
+        .dt-head .t{font-size:13px;font-weight:900;color:#0f172a}
+        .dt-head .pk{font-size:12px;font-weight:900;background:#fef3c7;padding:3px 8px;border-radius:8px}
+        .dt-head .ai{margin-left:auto;font-size:10px;font-weight:900;color:#fff;background:#1d4ed8;padding:4px 9px;border-radius:9px;white-space:nowrap}
+        .dt-card{background:#fff;border:1px solid #e7eaf0;border-radius:18px;padding:12px 6px}
+        .dt-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+        .dt-v{width:2px;height:12px;background:#cbd5e1;margin:0 auto}
+        .dt-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;grid-template-areas:'r e' 'b e';align-items:center;column-gap:4px;padding:5px 7px;border-radius:10px;background:#fff;border:1.5px solid var(--k);min-width:0}
+        .dt-c .r{grid-area:r;font-size:9px;font-weight:900;color:var(--k);white-space:nowrap;overflow:hidden}
+        .dt-c b{grid-area:b;font-size:12px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .dt-c em{grid-area:e;font-style:normal;font-family:Inter,sans-serif;font-size:11px;font-weight:800;color:var(--k);background:color-mix(in srgb,var(--k) 10%,#fff);padding:1px 6px;border-radius:7px}
+        .dt-c.mem{--k:#cbd5e1}.dt-c.mem .r{color:#94a3b8}.dt-c.mem em{color:#64748b;background:#f1f5f9}
+        .dt-c.pick{background:#fef3c7;border-color:#f59e0b}.dt-c.pick em{color:#b45309;background:#fff}
+        .dt-gt{text-align:center;font-size:10px;font-weight:800;color:#7c3aed;margin-top:5px}.dt-gt.nx{color:#b45309}
+        .dt-bus{height:2px;background:#cbd5e1;margin:0 16.6%;position:relative}
+        .dt-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px}
+        .dt-col{position:relative;display:flex;flex-direction:column;gap:4px}
+        .dt-col:before{content:'';position:absolute;top:-12px;left:50%;width:2px;height:12px;background:#cbd5e1}
+        .dt-sh{text-align:center;font-size:12px;font-weight:900;color:var(--k);border-bottom:2px solid var(--k);padding-bottom:3px}.dt-sh span{font-family:Inter,sans-serif}
+        .dt-sh.nx{background:#fef3c7;border-radius:8px 8px 0 0}
+        .dt-ord{text-align:center;font-size:10px;font-weight:800;color:#64748b;margin-top:10px}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -946,15 +969,25 @@
 </div>
                         </template>
                         <template v-if="i === 1">
-                            <div class="space-y-3 pb-10">
-                                <div class="mt-2 list-card bg-white border border-slate-100 shadow-sm overflow-hidden">
-                                    <div class="bg-slate-50/80 px-3 py-3 border-b border-slate-100"><div class="flex justify-between items-center mb-2.5"><span class="text-[10px] font-black text-blue-800 uppercase">公差輪值順序</span><span class="text-[9px] font-black bg-blue-600 text-white px-2 py-0.5 rounded-full">AI 智慧選取</span></div><div class="flex items-center justify-between"><template v-for="(team, idx) in sortedTeams" :key="team.name"><div class="flex-1 flex flex-col items-center"><div class="w-full py-1.5 bg-white border border-blue-100 rounded-lg shadow-sm flex flex-col items-center"><span class="text-[9px] font-black text-slate-500 leading-none mb-1">{{ team.name }}</span><span class="text-[11px] font-num text-blue-600 leading-none">{{ team.total }}</span></div></div><div v-if="idx < sortedTeams.length - 1" class="text-slate-300 mx-1"><i class="fa-solid fa-chevron-right text-[8px]"></i></div></template></div></div>
-                                    <div class="p-4 flex items-center justify-between gap-4"><div v-for="r in rotationDuty" :key="r.姓名" class="flex-1 flex items-center gap-2"><div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-user-check text-[10px]"></i></div><div class="overflow-hidden"><p class="text-[8px] font-bold text-slate-400 uppercase truncate mb-1">{{ r.duty_group }}</p><p class="text-[15px] font-black text-slate-800 truncate">{{ r.姓名 }}</p></div></div></div>
-                                </div>
-                                <div v-for="group in [{n:'幹部',i:'fa-crown',c:'text-purple-600 grp-head'},{n:'第一小隊',i:'fa-shield-heart',c:'text-orange-600 grp-head'},{n:'第二小隊',i:'fa-kit-medical',c:'text-red-600 grp-head'},{n:'第三小隊',i:'fa-ambulance',c:'text-blue-600 grp-head'}]" :key="group.n" class="list-card">
-                                    <div class="p-3 flex justify-between items-center border-b border-slate-100 font-black text-sm" :class="group.c"><span class="flex items-center"><div class="mr-3 w-7 h-7 rounded-lg bg-white flex items-center justify-center shadow-sm"><i :class="['fa-solid',group.i]" class="text-[10px]"></i></div>{{ group.n }}</span><span class="bg-white/60 px-3 py-1 rounded-full text-[11px] font-num">{{ getGroupTotal(group.n) }} 次</span></div>
-                                    <div class="p-2 grid grid-cols-2 gap-1"><div v-for="m in filterByGroup(group.n)" :key="m.姓名" @click="openMemberDutyHistory(m)" class="flex justify-between items-center p-3 rounded-xl shadow-sm bg-white cursor-pointer active:scale-95 transition-transform hover:bg-slate-50"><div class="flex flex-col"><div class="flex items-center gap-1.5"><i class="fa-solid fa-user-doctor text-[10px] text-slate-400"></i><span class="text-sm font-bold text-slate-700">{{ m.姓名 }}</span></div><span class="text-[9px] font-bold opacity-40 ml-4">{{ m.duty_title||'隊員' }}</span></div><span class="text-sm font-num text-slate-600">{{ m.duty_count||0 }}</span></div></div>
-                                </div>
+                            <div class="dt pb-10">
+                                <section class="dt-head"><span class="t">輪到 <b :style="{ color: dtColor(dtNext) }">{{ dtNext }}</b></span><span v-for="r in rotationDuty" :key="'p' + r.姓名" class="pk">{{ r.姓名 }}</span><span class="ai">AI 智慧選取</span></section>
+                                <section class="dt-card">
+                                    <div class="dt-row"><button v-for="m in dtTree.chief" :key="m.姓名" class="dt-c" style="--k:#1d4ed8;width:46%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
+                                    <div v-if="dtTree.chief.length" class="dt-v"></div>
+                                    <div class="dt-row"><button v-for="m in dtTree.deputy" :key="m.姓名" class="dt-c" style="--k:#3b82f6;width:40%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
+                                    <div class="dt-row" style="margin-top:6px"><button v-for="m in dtTree.staff" :key="m.姓名" class="dt-c" :class="{ pick: dtIsPick(m) }" style="--k:#94a3b8;width:40%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
+                                    <div class="dt-gt" :class="{ nx: dtNext === '幹部' }">幹部 共 {{ getGroupTotal('幹部') }} 次<template v-if="dtNext === '幹部'"> ▼</template></div>
+                                    <div class="dt-v"></div>
+                                    <div class="dt-bus"></div>
+                                    <div class="dt-cols">
+                                        <div v-for="sq in dtTree.squads" :key="sq.name" class="dt-col" :style="{ '--k': sq.c }">
+                                            <div class="dt-sh" :class="{ nx: dtNext === sq.name }">{{ sq.name }} <span>{{ getGroupTotal(sq.name) }}</span><template v-if="dtNext === sq.name"> ▼</template></div>
+                                            <button v-for="m in sq.lead" :key="m.姓名" class="dt-c" :class="{ pick: dtIsPick(m) }" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button>
+                                            <button v-for="m in sq.members" :key="m.姓名" class="dt-c mem" :class="{ pick: dtIsPick(m) }" @click="openMemberDutyHistory(m)"><span class="r">隊員</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button>
+                                        </div>
+                                    </div>
+                                    <div class="dt-ord">輪值：<template v-for="(t, ti) in sortedTeams" :key="t.name">{{ t.name.replace('小隊', '') }}<template v-if="ti < sortedTeams.length - 1"> → </template></template>（次數少的先）</div>
+                                </section>
                             </div>
                         </template>
                         <template v-if="i === 2">
@@ -5421,6 +5454,17 @@ const openEmtRecordModal = () => {
             });
             const medalCount = computed(() => medalList.filter(m => hasMedal(m.id)).length);
             const sortedTeams = computed(() => ['幹部', '第一小隊', '第二小隊', '第三小隊'].map(name => ({ name, total: getGroupTotal(name) })).sort((a, b) => a.total - b.total));
+            const DT_COL = { '第一小隊': '#0f766e', '第二小隊': '#2563eb', '第三小隊': '#c2410c' };
+            const dtColor = (g) => DT_COL[g] || '#7c3aed';
+            const dtNext = computed(() => (sortedTeams.value[0] || {}).name || '');
+            const dtIsPick = (m) => rotationDuty.value.some((r) => r.姓名 === m.姓名);
+            const dtTree = computed(() => {
+                const T = (m) => m.duty_title || '隊員', cnt = (m) => Number(m.duty_count) || 0;
+                const gb = filterByGroup('幹部');
+                const sqs = ['第一小隊', '第二小隊', '第三小隊'].map((n) => { const ms = filterByGroup(n);
+                    return { name: n, c: DT_COL[n], lead: ms.filter((m) => ['小隊長', '副小隊長'].includes(T(m))), members: ms.filter((m) => !['小隊長', '副小隊長'].includes(T(m))).sort((a, b) => cnt(b) - cnt(a)) }; });
+                return { chief: gb.filter((m) => T(m) === '分隊長'), deputy: gb.filter((m) => T(m) === '副分隊長'), staff: gb.filter((m) => !['分隊長', '副分隊長'].includes(T(m))), squads: sqs };
+            });
             const rotationDuty = computed(() => [...members.value].sort((a, b) => (Number(a.duty_count) || 0) - (Number(b.duty_count) || 0)).slice(0, 2));
           // 建立獨立的零用金響應式物件
 const squadFinance = ref({
@@ -8321,7 +8365,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
