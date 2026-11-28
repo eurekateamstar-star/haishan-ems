@@ -645,6 +645,12 @@
         .dt-card{background:#fff;border:1px solid #e7eaf0;border-radius:18px;padding:12px 6px}
         .dt-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
         .dt-v{width:2px;height:12px;background:#cbd5e1;margin:0 auto}
+        .dt-row.br{position:relative;padding-top:10px}
+        .dt-row.br:has(>.dt-c:only-child):before{display:none}
+        .dt-row.br:before{content:'';position:absolute;top:0;left:calc(30% - 3px);right:calc(30% - 3px);height:2px;background:#cbd5e1}
+        .dt-row.br>.dt-c{position:relative;overflow:visible}
+        .dt-row.br>.dt-c:before{content:'';position:absolute;top:-11.5px;left:calc(50% - 1px);width:2px;height:10px;background:#cbd5e1}
+        .dt-gt{display:table;margin:0 auto !important;padding:2px 10px;border-radius:9px;background:#f5f3ff;border:1.5px solid #ddd6fe}
         .dt-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;grid-template-areas:'r e' 'b e';align-items:center;column-gap:4px;padding:5px 7px;border-radius:10px;background:#fff;border:1.5px solid var(--k);min-width:0}
         .dt-c .r{grid-area:r;font-size:9px;font-weight:900;color:var(--k);white-space:nowrap;overflow:hidden}
         .dt-c b{grid-area:b;font-size:12px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -652,10 +658,10 @@
         .dt-c.mem{--k:#cbd5e1}.dt-c.mem .r{color:#94a3b8}.dt-c.mem em{color:#64748b;background:#f1f5f9}
         .dt-c.pick{background:#fef3c7;border-color:#f59e0b}.dt-c.pick em{color:#b45309;background:#fff}
         .dt-gt{text-align:center;font-size:10px;font-weight:800;color:#7c3aed;margin-top:5px}.dt-gt.nx{color:#b45309}
-        .dt-bus{height:2px;background:#cbd5e1;margin:0 16.6%;position:relative}
-        .dt-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:12px}
-        .dt-col{position:relative;display:flex;flex-direction:column;gap:4px}
-        .dt-col:before{content:'';position:absolute;top:-12px;left:50%;width:2px;height:12px;background:#cbd5e1}
+        .dt-bus{height:2px;background:#cbd5e1;margin:0 calc((100% - 10px) / 6 + 0px);position:relative}
+        .dt-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:0}
+        .dt-col{position:relative;display:flex;flex-direction:column;gap:4px;padding-top:12px}
+        .dt-col:before{content:'';position:absolute;top:0;left:calc(50% - 1px);width:2px;height:12px;background:#cbd5e1}
         .dt-sh{text-align:center;font-size:12px;font-weight:900;color:var(--k);border-bottom:2px solid var(--k);padding-bottom:3px}.dt-sh span{font-family:Inter,sans-serif}
         .dt-sh.nx{background:#fef3c7;border-radius:8px 8px 0 0}
         .dt-ord{text-align:center;font-size:10px;font-weight:800;color:#64748b;margin-top:10px}
@@ -974,8 +980,10 @@
                                 <section class="dt-card">
                                     <div class="dt-row"><button v-for="m in dtTree.chief" :key="m.姓名" class="dt-c" style="--k:#1d4ed8;width:46%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
                                     <div v-if="dtTree.chief.length" class="dt-v"></div>
-                                    <div class="dt-row"><button v-for="m in dtTree.deputy" :key="m.姓名" class="dt-c" style="--k:#3b82f6;width:40%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
-                                    <div class="dt-row" style="margin-top:6px"><button v-for="m in dtTree.staff" :key="m.姓名" class="dt-c" :class="{ pick: dtIsPick(m) }" style="--k:#94a3b8;width:40%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
+                                    <div class="dt-row br"><button v-for="m in dtTree.deputy" :key="m.姓名" class="dt-c" style="--k:#3b82f6;width:40%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
+                                    <div class="dt-v"></div>
+                                    <div class="dt-row br"><button v-for="m in dtTree.staff" :key="m.姓名" class="dt-c" :class="{ pick: dtIsPick(m) }" style="--k:#94a3b8;width:40%" @click="openMemberDutyHistory(m)"><span class="r">{{ m.duty_title }}</span><b>{{ m.姓名 }}</b><em>{{ Number(m.duty_count) || 0 }}</em></button></div>
+                                    <div class="dt-v"></div>
                                     <div class="dt-gt" :class="{ nx: dtNext === '幹部' }">幹部 共 {{ getGroupTotal('幹部') }} 次<template v-if="dtNext === '幹部'"> ▼</template></div>
                                     <div class="dt-v"></div>
                                     <div class="dt-bus"></div>
