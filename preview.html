@@ -712,6 +712,26 @@
         .hy-t.ms{background:#fffbeb;border:1.5px solid #fbbf24;--bar:#f59e0b}
         .hy-t.best{background:linear-gradient(135deg,#7c3aed,#6366f1);border:0;--bar:#fff}.hy-t.best .y,.hy-t.best b,.hy-t.best .cu{color:#fff}.hy-t.best .cu{opacity:.8}.hy-t.best .p{background:rgba(255,255,255,.3)}
         .hy-ft{text-align:center;font-size:10px;font-weight:700;color:#94a3b8}
+        /* ===== 獎章榮譽：集章護照 ===== */
+        .mdp{display:flex;flex-direction:column;gap:10px}
+        .mdp-cover{display:flex;align-items:center;border-radius:20px;padding:14px 16px;background:#7c2d12;color:#fef3c7}
+        .mdp-cover small{display:block;font-size:10px;letter-spacing:.2em;opacity:.8}.mdp-cover div>b{font-size:17px;font-weight:900}
+        .mdp-cover>span{margin-left:auto;font-size:13px}.mdp-cover>span b{font-family:Inter,sans-serif;font-size:26px;font-weight:900}
+        .mdp-book{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;padding:8px;background:#fffbeb;border:1px solid #fde68a;background-image:repeating-linear-gradient(0deg,transparent,transparent 27px,#fef3c7 28px)}
+        .mdp-c{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;text-align:center}
+        .mdp-c>b{font-size:11px;font-weight:900;color:#0f172a}.mdp-c>b.off{color:#78716c}
+        .mdp-c>small{font-family:Inter,'Noto Sans TC',sans-serif;font-size:9px;font-weight:800;color:#a8a29e}.mdp-c>small.ok{color:#16a34a}.mdp-c>small.can{color:#b45309}
+        .mdp-c .st{width:66px;height:66px;border-radius:33px;border:3px double var(--c);color:var(--c);background:color-mix(in srgb,var(--b) 50%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
+        .mdp-c .st i{font-style:normal;font-size:20px;font-weight:900;line-height:1}.mdp-c .st em{font-style:normal;font-family:Inter,sans-serif;font-size:10px;font-weight:800}
+        .mdp-c .st img,.mdp-c .rg img{width:100%;height:100%;object-fit:contain}
+        .mdp-c .rg{position:relative;width:66px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .mdp-c .rg svg{position:absolute;inset:0;width:66px;height:66px}
+        .mdp-c .rg .t{fill:none;stroke:#e7e5e4;stroke-width:3;stroke-dasharray:4 4}
+        .mdp-c .rg .p{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+        .mdp-c .rg i{font-style:normal;font-size:16px;font-weight:900;color:#a8a29e;opacity:.7;line-height:1}
+        .mdp-c .rg img{position:absolute;inset:9px;width:48px;height:48px;filter:grayscale(1);opacity:.35}
+        .mdp-c .rg em{position:relative;font-style:normal;font-family:Inter,sans-serif;font-size:10px;font-weight:800;color:var(--c)}
+        .mdp-ft{text-align:center;font-size:10px;font-weight:800;color:#94a3b8}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1046,9 +1066,18 @@
                             </div>
                         </template>
                         <template v-if="i === 2">
-                            <div class="space-y-3 pt-2">
-                                <div class="list-card medal-gradient p-4 shadow-lg"><div class="flex justify-between items-center mb-2"><div><h3 class="text-xl font-black">榮譽勳章統計</h3></div><div class="text-right"><span class="text-3xl font-num">{{ medalCount }}</span><span class="text-xs opacity-80 ml-1">/ 12</span></div></div><div class="w-full h-1.5 bg-black/20 rounded-full overflow-hidden"><div class="h-full bg-white transition-all duration-1000" :style="{ width: (medalCount / 12 * 100) + '%' }"></div></div></div>
-                                <div class="grid grid-cols-3 gap-2 pb-10"><div v-for="medal in medalList" :key="medal.id" class="list-card p-2 py-4 flex flex-col items-center text-center relative shadow-sm" :class="hasMedal(medal.id) ? 'bg-white border-amber-200 shadow-sm' : 'opacity-20 grayscale bg-slate-50'"><div v-if="hasMedal(medal.id)" class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] text-white z-10 shadow-sm"><i class="fa-solid fa-check"></i></div><div class="w-14 h-14 rounded-xl bg-white flex items-center justify-center mb-2 text-3xl"><i :class="medal.icon"></i></div><p class="text-xs font-black text-slate-700 leading-tight min-h-[32px] flex items-center justify-center whitespace-pre-line">{{ medal.name }}</p><p class="text-[12px] font-black mt-1" :class="hasMedal(medal.id) ? 'text-amber-600' : 'text-slate-400'">{{ hasMedal(medal.id) ? findMedalValue(medal.id) : '未獲得' }}</p></div></div>
+                            <div class="mdp pt-2 pb-10">
+                                <section class="mdp-cover"><div><small>EMS VOLUNTEER PASSPORT</small><b>榮譽集章冊</b></div><span><b>{{ medalCount }}</b> / {{ medalList.length }} 枚</span></section>
+                                <section class="mdp-book">
+                                    <div v-for="(m, k) in mdItems" :key="m.id" class="mdp-c">
+                                        <span v-if="m.got" class="st" :style="{ '--c': m.c, '--b': m.b, transform: 'rotate(' + [-12, 8, -6, 10, -4, 7][k % 6] + 'deg)' }"><img v-if="m.img" :src="m.img" alt=""><template v-else><i>{{ m.sym }}</i><em>{{ m.year }}</em></template></span>
+                                        <span v-else class="rg" :style="{ '--c': m.c }"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="29" class="t"/><circle v-if="m.p > 0" cx="33" cy="33" r="29" class="p" :stroke-dasharray="(m.p * 182.2).toFixed(1) + ' 182.2'"/></svg><img v-if="m.img" :src="m.img" alt=""><i v-else>{{ m.sym }}</i><em>{{ m.h ? Math.floor(m.p * 100) + '%' : '推薦' }}</em></span>
+                                        <b :class="{ off: !m.got }">{{ m.name }}</b>
+                                        <small v-if="m.got" class="ok">已蓋章<template v-if="m.year">・{{ m.year }}</template></small>
+                                        <small v-else-if="m.h && hyTotal >= m.h" class="can">時數已達・可申請</small><small v-else>{{ m.h ? '差 ' + (m.h - hyTotal) + ' 小時' : '需推薦評選' }}</small>
+                                    </div>
+                                </section>
+                                <div class="mdp-ft">空章格的外圈＝離蓋章還差多少（用歷年總時數 {{ hyTotal }} 小時計算）</div>
                             </div>
                         </template>
                         <template v-if="i === 3">
@@ -5963,6 +5992,17 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const hyTop = computed(() => hyMarks.value[hyMarks.value.length - 1][0]);
             const hyNextM = computed(() => HY_MS.find(([m]) => m > hyTotal.value) || null);
             const hyReach = computed(() => { const o = {}; const asc = [...hyYears.value].reverse(); HY_MS.forEach(([m, n]) => { const t = asc.find((x) => hyCum.value[x.year] >= m); if (t) o[t.year] = (o[t.year] ? o[t.year] + '・' : '') + n + ' ' + m; }); return o; });
+            // 獎章圖片：放進 img/medals/ 後把檔名加到這裡（例如 '新北市 銅': 'img/medals/ntpc-bronze.png'）
+            const MD_IMG = {};
+            const MD_DEF = [
+                ['志工菁英', '志工菁英', '🏆', '#ea580c', '#ffedd5', 0], ['義消楷模', '義消楷模', '⭐', '#dc2626', '#fee2e2', 0], ['績優志工', '績優志工', '🎖️', '#2563eb', '#dbeafe', 0],
+                ['新北市 銅', '新北市 銅心', '銅', '#c2410c', '#fed7aa', 600], ['新北市 銀', '新北市 銀心', '銀', '#64748b', '#e2e8f0', 1200], ['新北市 金', '新北市 金心', '金', '#ca8a04', '#fef08a', 1800],
+                ['內政部 銅', '內政部 銅質', '銅', '#c2410c', '#fed7aa', 1500], ['內政部 銀', '內政部 銀質', '銀', '#64748b', '#e2e8f0', 2000], ['內政部 金', '內政部 金質', '金', '#ca8a04', '#fef08a', 2500],
+                ['衛福部 銅', '衛福部 銅牌', '銅', '#c2410c', '#fed7aa', 3000], ['衛福部 銀', '衛福部 銀牌', '銀', '#64748b', '#e2e8f0', 5000], ['衛福部 金', '衛福部 金牌', '金', '#ca8a04', '#fef08a', 8000]];
+            const mdItems = computed(() => MD_DEF.map(([id, name, sym, c, b, h]) => {
+                const got = hasMedal(id); const v = got ? String(findMedalValue(id) || '') : '';
+                return { id, name, sym, c, b, h, got, year: /\d/.test(v) ? v.replace(/[^0-9]/g, '') + ' 年' : '', p: h ? Math.min(hyTotal.value / h, 1) : 0, img: MD_IMG[id] || '' };
+            }));
             const isUnderHours = (val, mIdx) => { const currM = new Date().getMonth()+1; return (Number(val)||0) < 8 && mIdx <= currM; };
 
             const isAdminAddShiftOpen      = ref(false);
@@ -8434,7 +8474,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
