@@ -5465,7 +5465,11 @@ const openEmtRecordModal = () => {
                     return { name: n, c: DT_COL[n], lead: ms.filter((m) => ['小隊長', '副小隊長'].includes(T(m))), members: ms.filter((m) => !['小隊長', '副小隊長'].includes(T(m))).sort((a, b) => cnt(b) - cnt(a)) }; });
                 return { chief: gb.filter((m) => T(m) === '分隊長'), deputy: gb.filter((m) => T(m) === '副分隊長'), staff: gb.filter((m) => !['分隊長', '副分隊長'].includes(T(m))), squads: sqs };
             });
-            const rotationDuty = computed(() => [...members.value].sort((a, b) => (Number(a.duty_count) || 0) - (Number(b.duty_count) || 0)).slice(0, 2));
+            const rotationDuty = computed(() => {
+                const cnt = (m) => Number(m.duty_count) || 0;
+                const low = (g) => filterByGroup(g).filter((m) => !m.is_suspended).sort((a, b) => cnt(a) - cnt(b) || String(b.join_date || '').localeCompare(String(a.join_date || '')))[0];
+                return sortedTeams.value.map((t) => low(t.name)).filter(Boolean).slice(0, 2);
+            });
           // 建立獨立的零用金響應式物件
 const squadFinance = ref({
     balance: 0,
