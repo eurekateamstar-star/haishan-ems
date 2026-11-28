@@ -723,13 +723,13 @@
         .mdp-c>small{font-family:Inter,'Noto Sans TC',sans-serif;font-size:9px;font-weight:800;color:#a8a29e}.mdp-c>small.ok{color:#16a34a}.mdp-c>small.can{color:#b45309}
         .mdp-c .st{width:66px;height:66px;border-radius:33px;border:3px double var(--c);color:var(--c);background:color-mix(in srgb,var(--b) 50%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
         .mdp-c .st i{font-style:normal;font-size:20px;font-weight:900;line-height:1}.mdp-c .st em{font-style:normal;font-family:Inter,sans-serif;font-size:10px;font-weight:800}
-        .mdp-c .st img,.mdp-c .rg img{width:100%;height:100%;object-fit:contain}
+        .mdp-c .st.im{border:0;background:none;width:72px;height:72px}.mdp-c .st img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
         .mdp-c .rg{position:relative;width:66px;height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center}
         .mdp-c .rg svg{position:absolute;inset:0;width:66px;height:66px}
         .mdp-c .rg .t{fill:none;stroke:#e7e5e4;stroke-width:3;stroke-dasharray:4 4}
         .mdp-c .rg .p{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
         .mdp-c .rg i{font-style:normal;font-size:16px;font-weight:900;color:#a8a29e;opacity:.7;line-height:1}
-        .mdp-c .rg img{position:absolute;inset:9px;width:48px;height:48px;filter:grayscale(1);opacity:.35}
+        .mdp-c .rg img{position:absolute;left:10px;top:10px;width:46px;height:46px;object-fit:contain;filter:grayscale(1);opacity:.28}
         .mdp-c .rg em{position:relative;font-style:normal;font-family:Inter,sans-serif;font-size:10px;font-weight:800;color:var(--c)}
         .mdp-ft{text-align:center;font-size:10px;font-weight:800;color:#94a3b8}
         /* ===== 新版（質感版） ===== */
@@ -1070,7 +1070,7 @@
                                 <section class="mdp-cover"><div><small>EMS VOLUNTEER PASSPORT</small><b>榮譽集章冊</b></div><span><b>{{ medalCount }}</b> / {{ medalList.length }} 枚</span></section>
                                 <section class="mdp-book">
                                     <div v-for="(m, k) in mdItems" :key="m.id" class="mdp-c">
-                                        <span v-if="m.got" class="st" :style="{ '--c': m.c, '--b': m.b, transform: 'rotate(' + [-12, 8, -6, 10, -4, 7][k % 6] + 'deg)' }"><img v-if="m.img" :src="m.img" alt=""><template v-else><i>{{ m.sym }}</i><em>{{ m.year }}</em></template></span>
+                                        <span v-if="m.got" class="st" :class="{ im: m.img }" :style="{ '--c': m.c, '--b': m.b, transform: 'rotate(' + [-12, 8, -6, 10, -4, 7][k % 6] + 'deg)' }"><img v-if="m.img" :src="m.img" alt=""><template v-else><i>{{ m.sym }}</i><em>{{ m.year }}</em></template></span>
                                         <span v-else class="rg" :style="{ '--c': m.c }"><svg viewBox="0 0 66 66"><circle cx="33" cy="33" r="29" class="t"/><circle v-if="m.p > 0" cx="33" cy="33" r="29" class="p" :stroke-dasharray="(m.p * 182.2).toFixed(1) + ' 182.2'"/></svg><img v-if="m.img" :src="m.img" alt=""><i v-else>{{ m.sym }}</i><em>{{ m.h ? Math.floor(m.p * 100) + '%' : '推薦' }}</em></span>
                                         <b :class="{ off: !m.got }">{{ m.name }}</b>
                                         <small v-if="m.got" class="ok">已蓋章<template v-if="m.year">・{{ m.year }}</template></small>
@@ -5993,7 +5993,8 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const hyNextM = computed(() => HY_MS.find(([m]) => m > hyTotal.value) || null);
             const hyReach = computed(() => { const o = {}; const asc = [...hyYears.value].reverse(); HY_MS.forEach(([m, n]) => { const t = asc.find((x) => hyCum.value[x.year] >= m); if (t) o[t.year] = (o[t.year] ? o[t.year] + '・' : '') + n + ' ' + m; }); return o; });
             // 獎章圖片：放進 img/medals/ 後把檔名加到這裡（例如 '新北市 銅': 'img/medals/ntpc-bronze.png'）
-            const MD_IMG = {};
+            const MD_IMG = { '志工菁英': 'elite', '義消楷模': 'model', '績優志工': 'merit', '新北市 銅': 'ntpc-bronze', '新北市 銀': 'ntpc-silver', '新北市 金': 'ntpc-gold',
+                '內政部 銅': 'moi-bronze', '內政部 銀': 'moi-silver', '內政部 金': 'moi-gold', '衛福部 銅': 'mohw-bronze', '衛福部 銀': 'mohw-silver', '衛福部 金': 'mohw-gold' };
             const MD_DEF = [
                 ['志工菁英', '志工菁英', '🏆', '#ea580c', '#ffedd5', 0], ['義消楷模', '義消楷模', '⭐', '#dc2626', '#fee2e2', 0], ['績優志工', '績優志工', '🎖️', '#2563eb', '#dbeafe', 0],
                 ['新北市 銅', '新北市 銅心', '銅', '#c2410c', '#fed7aa', 600], ['新北市 銀', '新北市 銀心', '銀', '#64748b', '#e2e8f0', 1200], ['新北市 金', '新北市 金心', '金', '#ca8a04', '#fef08a', 1800],
@@ -6001,7 +6002,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                 ['衛福部 銅', '衛福部 銅牌', '銅', '#c2410c', '#fed7aa', 3000], ['衛福部 銀', '衛福部 銀牌', '銀', '#64748b', '#e2e8f0', 5000], ['衛福部 金', '衛福部 金牌', '金', '#ca8a04', '#fef08a', 8000]];
             const mdItems = computed(() => MD_DEF.map(([id, name, sym, c, b, h]) => {
                 const got = hasMedal(id); const v = got ? String(findMedalValue(id) || '') : '';
-                return { id, name, sym, c, b, h, got, year: /\d/.test(v) ? v.replace(/[^0-9]/g, '') + ' 年' : '', p: h ? Math.min(hyTotal.value / h, 1) : 0, img: MD_IMG[id] || '' };
+                return { id, name, sym, c, b, h, got, year: /\d/.test(v) ? v.replace(/[^0-9]/g, '') + ' 年' : '', p: h ? Math.min(hyTotal.value / h, 1) : 0, img: MD_IMG[id] ? 'img/medals/' + MD_IMG[id] + '.webp' : '' };
             }));
             const isUnderHours = (val, mIdx) => { const currM = new Date().getMonth()+1; return (Number(val)||0) < 8 && mIdx <= currM; };
 
