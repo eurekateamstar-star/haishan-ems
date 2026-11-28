@@ -689,6 +689,29 @@
         .hr-t .pr td.lo{color:#dc2626;background:#fee2e2}.hr-t .pr td.hi{color:#15803d;background:#dcfce7}
         .hr-t td.tt{font-size:13px;font-weight:900;text-align:right;padding-right:2px}
         .hr-ft{text-align:center;font-size:10px;font-weight:800;color:#94a3b8;margin-top:8px}
+        /* ===== 歷年時數：里程碑＋年份格 ===== */
+        .hy{display:flex;flex-direction:column;gap:12px}
+        .hy-hero{border-radius:22px;padding:16px 18px 32px;color:#fff;background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+        .hy-hero .r1{display:flex;align-items:center;font-size:12px;font-weight:800;opacity:.9}.hy-hero .r1 small{margin-left:auto;font-size:11px;opacity:.85}
+        .hy-hero .r2{display:flex;align-items:baseline;gap:6px}.hy-hero .r2 b{font-family:Inter,sans-serif;font-size:40px;font-weight:900}.hy-hero .r2 span{opacity:.8}
+        .hy-hero .r2 em{margin-left:auto;font-style:normal;font-size:12px;font-weight:900;background:rgba(255,255,255,.18);padding:4px 9px;border-radius:9px;white-space:nowrap}
+        .hy-hero .bar{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin:14px 8px 0}
+        .hy-hero .bar>i{display:block;height:8px;border-radius:4px;background:#fbbf24}
+        .hy-hero .mk{position:absolute;top:-4px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+        .hy-hero .mk u{text-decoration:none;width:16px;height:16px;border-radius:8px;background:#fff;border:2px solid #cbd5e1;box-sizing:border-box;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
+        .hy-hero .mk.on u{background:#f59e0b;border-color:#f59e0b}
+        .hy-hero .mk small{font-family:Inter,sans-serif;font-size:10px;font-weight:800;margin-top:3px;opacity:.6}.hy-hero .mk.on small{opacity:1}
+        .hy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;margin-top:4px}
+        .hy-t{position:relative;border-radius:16px;padding:10px;background:#fff;border:1px solid #eef0f3;--bar:#a78bfa}
+        .hy-t .y{display:flex;align-items:center;font-size:11px;font-weight:900;color:#64748b}.hy-t .y span{margin-left:auto}.hy-t .y .c{font-size:9px;color:#1d4ed8}
+        .hy-t b{display:block;font-family:Inter,sans-serif;font-size:24px;font-weight:900;color:#0f172a}
+        .hy-t .p{height:4px;border-radius:2px;background:#f1f5f9;margin-top:4px}.hy-t .p i{display:block;height:4px;border-radius:2px;background:var(--bar)}
+        .hy-t .cu{font-size:9px;font-weight:800;color:#94a3b8;margin-top:4px}
+        .hy-t .tag{position:absolute;top:-8px;right:8px;font-size:9px;font-weight:900;color:#fff;background:#f59e0b;padding:1px 6px;border-radius:6px;white-space:nowrap}
+        .hy-t.now{background:#eff6ff;border:1.5px solid #93c5fd;--bar:#1d4ed8}.hy-t.now b{color:#1d4ed8}
+        .hy-t.ms{background:#fffbeb;border:1.5px solid #fbbf24;--bar:#f59e0b}
+        .hy-t.best{background:linear-gradient(135deg,#7c3aed,#6366f1);border:0;--bar:#fff}.hy-t.best .y,.hy-t.best b,.hy-t.best .cu{color:#fff}.hy-t.best .cu{opacity:.8}.hy-t.best .p{background:rgba(255,255,255,.3)}
+        .hy-ft{text-align:center;font-size:10px;font-weight:700;color:#94a3b8}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1029,19 +1052,22 @@
                             </div>
                         </template>
                         <template v-if="i === 3">
-                            <div class="space-y-3 pt-2">
-                                <div class="list-card history-gradient p-5 shadow-lg"><div class="flex justify-between items-center"><div><h3 class="text-xl font-black">歷年服務時數</h3></div><div class="text-right"><h3 class="text-xl font-num">{{ totalYearlyHours }}</h3></div></div></div>
-                                <div class="list-card p-3 pb-10 shadow-sm"><div class="grid grid-cols-2 gap-x-6 gap-y-1">
-    <div v-for="item in yearlyHistoryList" :key="item.year" class="flex justify-between items-center py-2 border-b border-slate-50 last:border-0" :class="item.hasData || item.isCurrent ? 'opacity-100' : 'opacity-30'">
-        <span class="text-xs font-black text-slate-400 flex items-center gap-1">
-            {{ item.year }} 年度
-            <span v-if="item.isCurrent" class="text-[8px] bg-blue-100 text-blue-600 px-1 py-0.5 rounded uppercase tracking-wider">系統計算</span>
-        </span>
-        <span class="text-sm font-num" :class="item.isCurrent ? 'text-blue-600 font-black' : (item.hasData ? 'text-indigo-600' : 'text-slate-300')">
-            {{ item.hours || '0' }} <span class="text-[9px] font-bold uppercase">hr</span>
-        </span>
-    </div>
-</div></div>
+                            <div class="hy pt-2 pb-10">
+                                <section class="hy-hero">
+                                    <div class="r1"><span>歷年服務時數</span><small v-if="hyYears.length">{{ hyYears[hyYears.length - 1].year }} 年起・{{ hyYears.length }} 年・平均 {{ hyAvg }}</small></div>
+                                    <div class="r2"><b>{{ hyTotal }}</b><span>小時</span><em>再 {{ hyNext - hyTotal }} hr 到 {{ hyNext }}</em></div>
+                                    <div class="bar"><i :style="{ width: Math.min(hyTotal / hyTop * 100, 100) + '%' }"></i><span v-for="m in hyMarks" :key="m" class="mk" :class="{ on: hyTotal >= m }" :style="{ left: (m / hyTop * 100) + '%' }"><u>{{ hyTotal >= m ? '✓' : '' }}</u><small>{{ m }}</small></span></div>
+                                </section>
+                                <div class="hy-grid">
+                                    <div v-for="t in hyYears" :key="t.year" class="hy-t" :class="{ best: t.year === hyBest, now: t.isCurrent, ms: hyReach[t.year] && t.year !== hyBest }">
+                                        <span v-if="hyReach[t.year]" class="tag">🏅 累積 {{ hyReach[t.year] }}</span>
+                                        <div class="y">{{ t.year }} 年<span v-if="t.year === hyBest">👑</span><span v-else-if="t.isCurrent" class="c">今年</span></div>
+                                        <b>{{ t.h }}</b>
+                                        <div class="p"><i :style="{ width: (hyMax ? t.h / hyMax * 100 : 0) + '%' }"></i></div>
+                                        <div class="cu">累積 {{ hyCum[t.year] }}</div>
+                                    </div>
+                                </div>
+                                <div class="hy-ft">👑 最高那年・🏅 達成里程碑那年・0 小時的年度不顯示</div>
                             </div>
                         </template>
                         <template v-if="i === 4">
@@ -5926,6 +5952,16 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const hrTxt = (m, i) => isMonthOnLeave(m, i) ? '假' : (i > hrNowM ? '' : cleanValue(hrVal(m, i)));
             const hrCls = (m, i) => { if (isMonthOnLeave(m, i)) return 'lv'; if (i > hrNowM) return 'fu'; const v = hrVal(m, i); return v > 25 ? 'hi' : (v < 8 && i < hrNowM ? 'lo' : ''); };
             const hrBg = () => null;
+            const hyYears = computed(() => yearlyHistoryList.value.map((t) => ({ ...t, h: Number(t.hours) || 0 })).filter((t) => t.h > 0 || t.isCurrent));
+            const hyTotal = computed(() => hyYears.value.reduce((a, t) => a + t.h, 0));
+            const hyAvg = computed(() => hyYears.value.length ? Math.round(hyTotal.value / hyYears.value.length) : 0);
+            const hyMax = computed(() => Math.max(0, ...hyYears.value.map((t) => t.h)));
+            const hyBest = computed(() => { const b = [...hyYears.value].sort((a, c) => c.h - a.h)[0]; return b && b.h > 0 ? b.year : null; });
+            const hyCum = computed(() => { const o = {}; let c = 0; [...hyYears.value].reverse().forEach((t) => { c += t.h; o[t.year] = c; }); return o; });
+            const hyTop = computed(() => Math.max(2000, Math.ceil((hyTotal.value + 1) / 2000) * 2000));
+            const hyMarks = computed(() => [1, 2, 3, 4].map((k) => hyTop.value / 4 * k));
+            const hyNext = computed(() => hyMarks.value.find((m) => m > hyTotal.value) || hyTop.value);
+            const hyReach = computed(() => { const o = {}; const asc = [...hyYears.value].reverse(); hyMarks.value.forEach((m) => { const t = asc.find((x) => hyCum.value[x.year] >= m); if (t) o[t.year] = m; }); return o; });
             const isUnderHours = (val, mIdx) => { const currM = new Date().getMonth()+1; return (Number(val)||0) < 8 && mIdx <= currM; };
 
             const isAdminAddShiftOpen      = ref(false);
@@ -8397,7 +8433,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, hrNowM, hrClosed, hrToggle, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNext, hyReach, hrNowM, hrClosed, hrToggle, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
