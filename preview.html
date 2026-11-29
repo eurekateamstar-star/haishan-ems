@@ -4086,6 +4086,7 @@ const extractInfo = (body, type) => {
                         if (!isRead) unread++;
                         
                         fetchedNews.push({
+                            msgTime: data.msgTime,
                             id: data.id,
                             title: data.title,
                             body: data.body,
@@ -4094,6 +4095,18 @@ const extractInfo = (body, type) => {
                         });
                     }
                 });
+                // 新的公差／會議（7 天內建立、還沒過期）與缺額廣播，直接當成最新消息
+                const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+                const fmtT = (t) => (t.date || '').slice(5).replace('-', '/') + (t.startTime ? ' ' + t.startTime + (t.endTime ? '–' + t.endTime : '') : '') + (t.location ? '・' + t.location : '');
+                [[officialTasks.value, 'duty'], [meetingTasks.value, 'meeting']].forEach(([list, kind]) => (list || []).forEach((t) => {
+                    if (!t || !t.date || t.date < getTodayStr()) return;
+                    const made = t.timestamp ? new Date(t.timestamp).getTime() : 0;
+                    const push = (id, title, body, time) => { if (dismissedIds.includes(id)) return; const isRead = readIds.includes(id); if (!isRead) unread++; fetchedNews.push({ id, title, body, date: new Date(time).toISOString().slice(0, 10), isRead, msgTime: time, taskId: t.id, kind }); };
+                    if (made > weekAgo) push('task-' + t.id, (kind === 'duty' ? '📣 新公差：' : '📅 新會議：') + t.title, fmtT(t) + (kind === 'duty' && t.quota ? '，名額 ' + t.quota + ' 人' : '') + '，請到排班登記。', made);
+                    const bc = t.broadcastAt ? new Date(t.broadcastAt).getTime() : 0;
+                    if (bc > weekAgo) push('bc-' + t.id + '-' + bc, '🚨 缺額募集：' + t.title, fmtT(t) + '，目前尚缺 ' + (t.broadcastShortage || '') + ' 人，有空的學長姐請踴躍登記！', bc);
+                }));
+                fetchedNews.sort((a, b) => (b.msgTime || 0) - (a.msgTime || 0));
                 newsList.value = fetchedNews.slice(0, 10);
                 unreadCount.value = unread;
             };
@@ -4347,31 +4360,14 @@ const userData = computed(() => members.value.find(m => m.姓名 === loginUserNa
             const remindDutyShortage = (task) => {
                 const shortage = task.quota - getTaskRegCount(task.id);
                 if (shortage <= 0) return;
-
-                showAppConfirm('發送缺額廣播', `即將向全隊（App 推播 + LINE 群組）發送「${task.title} 尚缺 ${shortage} 人」的通知，確定執行嗎？`, async () => {
+                showAppConfirm('發送缺額廣播', `會在全隊的「最新消息」發出「${task.title} 尚缺 ${shortage} 人」，大家打開 App 就會看到。確定發送嗎？`, async () => {
                     isReminding.value = task.id;
-                    const title = `🚨 缺額強力募集：${task.title}`;
-                    const body = `各位學長姐好，本公差任務尚缺 ${shortage} 名人員，再麻煩有空的學長姐踴躍至 App 內登記報名！`;
-                    const registered = getTaskRegCount(task.id);
-
-                    const pushJob = fetch(CLOUD_RUN_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ title, body })
-                    }).then(r => r.json()).then(r => ({ ok: !!r.stats, message: '' })).catch(e => ({ ok: false, message: e.message }));
-                    const lineJob = sendLineGroupCard({
-                        kind: 'shortage', taskId: task.id, type: 'task',
-                        task: { title: task.title, date: task.date, startTime: task.startTime, endTime: task.endTime, location: task.location, note: task.note, quota: task.quota },
-                        shortage, registered
-                    });
-
-                    const [pushRes, lineRes] = await Promise.all([pushJob, lineJob]);
-                    isReminding.value = '';
-                    const lines = [
-                        pushRes.ok ? '✅ App 推播已發送' : `❌ App 推播失敗${pushRes.message ? '：' + pushRes.message : ''}`,
-                        lineRes.ok ? (lineRes.message === '已發送過' ? '⏸️ LINE 群組 30 分鐘內已發過相同缺額，這次略過' : '✅ LINE 群組已發送') : `❌ LINE 群組失敗：${lineRes.message}`
-                    ];
-                    showAppAlert(pushRes.ok || lineRes.ok ? 'success' : 'error', '缺額廣播結果', lines.join('\n'));
+                    try {
+                        await updateDoc(doc(db, 'official_tasks', task.id), { broadcastAt: new Date().toISOString(), broadcastShortage: shortage });
+                        const t = officialTasks.value.find((x) => x.id === task.id); if (t) { t.broadcastAt = new Date().toISOString(); t.broadcastShortage = shortage; }
+                        showAppAlert('success', '已發送', '缺額廣播已發到全隊的最新消息。');
+                    } catch (e) { showAppAlert('error', '發送失敗', e.message); }
+                    finally { isReminding.value = ''; }
                 });
             };
 
@@ -5051,6 +5047,12 @@ const openEmtRecordModal = () => {
                 });
             };
             const filteredOfficialTasks = computed(() => filterOldTasks(officialTasks.value));
+            let newsTaskPrimed = false;
+            watch([officialTasks, meetingTasks], () => {
+                const before = unreadCount.value; processNews();
+                if (newsTaskPrimed && unreadCount.value > before && currPage.value !== 'login') setTimeout(() => { if (typeof window.forceOpenNews === 'function') window.forceOpenNews(); }, 500);
+                if ((officialTasks.value || []).length || (meetingTasks.value || []).length) newsTaskPrimed = true;
+            }, { deep: true });
             const filteredMeetingTasks = computed(() => filterOldTasks(meetingTasks.value));
             const dutyLanes = computed(() => {
                 const L = [{ k: 'open', t: '報名中', c: '#e11d48', h: '還有名額', items: [] }, { k: 'full', t: '已額滿', c: '#94a3b8', h: '', items: [] }, { k: 'done', t: '已結束', c: '#cbd5e1', h: '', items: [] }];
@@ -6043,7 +6045,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const meSeen = ref((() => { try { return JSON.parse(localStorage.getItem('seen_task_ids') || '[]'); } catch (e) { return []; } })());
             const meNewTasks = computed(() => pendingTasks.value.filter((p) => !meSeen.value.includes(String(p.t.id))));
             const meShownTasks = ref([]);
-            const meNewCount = computed(() => meNewTasks.value.length + (Number(unreadCount.value) || 0));
+            const meNewCount = computed(() => { const un = new Set(newsList.value.map((n) => n.id)); return (Number(unreadCount.value) || 0) + meNewTasks.value.filter((p) => !un.has('task-' + p.t.id)).length; });
             const meSeeTasks = () => {
                 const ids = pendingTasks.value.map((p) => String(p.t.id));
                 meShownTasks.value = ids;
