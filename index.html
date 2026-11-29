@@ -1095,7 +1095,9 @@
         .ems-splash .ld{position:absolute;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
         .ems-splash .ln{width:120px;height:2px;background:#e2e8f0;border-radius:2px;overflow:hidden;position:relative}
         .ems-splash .ln i{position:absolute;top:0;bottom:0;width:40%;background:#1d4ed8;border-radius:2px;animation:esSl 1.6s cubic-bezier(.65,0,.35,1) infinite}
-        .esfade-leave-active{transition:opacity .5s ease}.esfade-leave-to{opacity:0}
+        .ems-splash>svg{animation:esHaze 4s ease infinite}
+        @keyframes esHaze{0%,84%{filter:blur(0);transform:scale(1)}100%{filter:blur(8px);transform:scale(1.05)}}
+        .esfade-leave-active{transition:opacity .9s ease,filter .9s ease,transform .9s ease}.esfade-leave-to{opacity:0;filter:blur(14px);transform:scale(1.06)}
         @keyframes esSl{0%{left:-40%}100%{left:100%}}
         .ems-splash .ld small{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:4px}
 </style>
