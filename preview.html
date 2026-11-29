@@ -842,6 +842,21 @@
         .nav-me .av .me-new{position:absolute;top:-9px;left:calc(100% - 16px);white-space:nowrap;font-style:normal;font-family:Inter,'Noto Sans TC',sans-serif;font-size:10px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ef4444,#f97316);padding:2px 7px;border-radius:10px;border:2px solid #fff;box-shadow:0 4px 10px rgba(239,68,68,.35);line-height:1.3}
         .me-nt{display:flex;flex-direction:column;gap:5px;margin:-2px 0 6px 30px}.me-nt button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:10px;background:color-mix(in srgb,var(--c) 8%,#fff)}
         .me-nt span{font-size:10px;font-weight:900;color:#fff;background:var(--c);padding:1px 6px;border-radius:6px}.me-nt b{flex:1;min-width:0;font-size:12px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me-nt small{font-family:Inter,sans-serif;font-size:10px;font-weight:900;color:var(--c)}
+        .nc-bg{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px 14px 90px;background:radial-gradient(120% 80% at 50% 0%,rgba(59,130,246,.35),rgba(15,23,42,.72) 60%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+        .nc{width:100%;max-width:380px;max-height:100%;display:flex;flex-direction:column}
+        .nc-hd{position:relative;text-align:center;color:#fff;margin-bottom:12px}.nc-hd small{display:block;font-size:12px;font-weight:700;opacity:.85}.nc-hd b{font-size:22px;font-weight:900}
+        .nc-hd .x{position:absolute;right:0;top:4px;width:32px;height:32px;border-radius:16px;border:0;background:rgba(255,255,255,.18);color:#fff}
+        .nc-list{overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;gap:7px;padding:2px}
+        .nc-c{background:rgba(255,255,255,.94);border-radius:18px;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer}.nc-c:active{transform:scale(.98)}
+        .nc-c.back{opacity:.88}
+        .nc-c .t{display:flex;align-items:center;gap:6px}.nc-c .ic{width:22px;height:22px;border-radius:7px;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:11px}
+        .nc-c .ap{font-size:11px;font-weight:800;color:#64748b}.nc-c .dot{width:7px;height:7px;border-radius:4px;background:#3b82f6}
+        .nc-c .tm{margin-left:auto;font-size:11px;font-weight:700;color:#94a3b8}.nc-c .rm{border:0;background:none;color:#cbd5e1;width:22px;height:22px;font-size:11px}
+        .nc-c>b{display:block;font-size:15px;font-weight:900;color:#0f172a;margin-top:4px}.nc-c>p{font-size:12px;font-weight:700;color:#475569;line-height:1.5;margin-top:1px;white-space:pre-line}
+        .nc-c.fresh{box-shadow:0 4px 14px rgba(0,0,0,.14),inset 3px 0 0 var(--c)}
+        .nc-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:40px 0;color:#fff;text-align:center}.nc-empty i{font-size:28px;opacity:.8}.nc-empty b{font-size:15px}.nc-empty small{font-size:12px;opacity:.8}
+        .nc-ft{display:flex;justify-content:center;gap:8px;margin-top:12px}.nc-ft button{border:0;border-radius:14px;padding:9px 18px;font-size:13px;font-weight:900}
+        .nc-ft .clr{background:rgba(255,255,255,.2);color:#fff}.nc-ft .ok{background:#fff;color:#0f172a}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -3452,82 +3467,18 @@
      
 <!-- ===== 最新消息半透明小視窗 ===== -->
 <transition name="fade-scale">
-    <div v-if="isNewsModalOpen" class="fixed inset-0 z-[1000] flex items-center justify-center px-5 pb-10" style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px);" @click.self="closeNewsModal">
-        <div class="bg-[#f8fafc]/95 backdrop-blur-xl w-full max-w-[360px] rounded-[32px] p-5 shadow-2xl border border-white/60 relative overflow-hidden flex flex-col max-h-[85vh]">
-            <!-- 裝飾光暈 -->
-            <div class="absolute -top-10 -right-10 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            
-            <div class="flex justify-between items-start mb-3 relative z-10 shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-[20px] bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-lg shadow-blue-500/30">
-                        <i class="fa-solid fa-bullhorn text-xl"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-lg font-black text-slate-800 leading-tight">最新消息</h2>
-                    </div>
-                </div>
-                <button @click="closeNewsModal" class="w-9 h-9 rounded-full bg-white flex items-center justify-center text-slate-400 shadow-sm border border-slate-100 active:scale-95 transition-transform">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            
-            <!-- 滾動清單區塊 -->
-            <div class="relative z-10 overflow-y-auto flex-1 pr-1 pb-2 mt-2" style="scrollbar-width: none;">
-                <!-- 無消息時 -->
-                <div v-if="newsList.length === 0" class="flex flex-col items-center justify-center py-10 text-center">
-                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-sm mb-4">
-                        <i class="fa-solid fa-folder-open text-2xl text-slate-300"></i>
-                    </div>
-                    <h3 class="text-[15px] font-black text-slate-700 mb-1">目前無最新消息</h3>
-                    <p class="text-xs font-bold text-slate-400">請保持關注，不要錯過任何通知</p>
-                </div>
-                
-                <!-- 多筆消息清單 -->
-                <div v-else class="space-y-3 pt-1">
-                   <div v-for="news in newsList" :key="news.id" @click="openNewsDetail(news)" class="relative bg-white rounded-[24px] p-4 shadow-sm border border-slate-100/80 overflow-hidden transition-all group cursor-pointer active:scale-[0.98] hover:border-blue-200">
-                        
-                        <!-- ✖ 隱藏/刪除按鈕 -->
-                        <button @click.stop="dismissNews(news.id)" class="absolute top-3 right-3 w-7 h-7 rounded-full bg-slate-50 flex items-center justify-center text-slate-300 active:scale-95 transition-transform z-20">
-                            <i class="fa-solid fa-xmark text-[11px]"></i>
-                        </button>
-
-                        <!-- 動態呼吸紅點 (未讀) -->
-                        <div v-if="!news.isRead" class="absolute top-4 right-12 flex items-center justify-center z-10">
-                            <span class="relative flex h-2.5 w-2.5">
-                              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
-                            </span>
-                        </div>
-
-                        <!-- 依據標題動態決定顏色與 Icon -->
-                        <div class="flex items-start gap-3">
-                            <div class="w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 shadow-inner"
-                                 :class="news.title.includes('公差') ? 'bg-rose-50 text-rose-500 border border-rose-100' : (news.title.includes('會議') || news.title.includes('活動') || news.title.includes('聚餐')) ? 'bg-purple-50 text-purple-500 border border-purple-100' : 'bg-blue-50 text-blue-500 border border-blue-100'">
-                                <i class="fa-solid text-lg" :class="news.title.includes('公差') ? 'fa-clipboard-check' : (news.title.includes('會議') || news.title.includes('活動') || news.title.includes('聚餐')) ? 'fa-users' : 'fa-bell'"></i>
-                            </div>
-
-                            <div class="flex-1 min-w-0 pr-1">
-                                <h3 class="text-[14px] font-black text-slate-800 leading-tight mb-1.5 pr-5">
-                                    {{ news.title.replace('🚨 海山救護義消 — ', '').replace('發佈', '') }}
-                                </h3>
-                                <p class="text-[12px] font-bold text-slate-500 leading-relaxed whitespace-pre-line">{{ news.body }}</p>
-                                
-                                <div class="mt-3 flex items-center justify-between border-t border-slate-50 pt-2.5">
-                                    <span class="text-[9px] font-black px-2 py-0.5 rounded-lg"
-                                          :class="news.title.includes('公差') ? 'bg-rose-50 text-rose-600' : (news.title.includes('會議') || news.title.includes('活動') || news.title.includes('聚餐')) ? 'bg-purple-50 text-purple-600' : 'bg-blue-50 text-blue-600'">
-                                        {{ news.title.includes('公差') ? '公差任務' : (news.title.includes('會議') || news.title.includes('活動') || news.title.includes('聚餐')) ? '會議活動' : '系統公告' }}
-                                    </span>
-                                    <span class="text-[10px] font-num text-slate-400 font-bold tracking-widest">{{ news.date }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    <div v-if="isNewsModalOpen" class="nc-bg" @click.self="closeNewsModal">
+        <div class="nc">
+            <div class="nc-hd"><small>{{ ncToday }}</small><b>最新消息</b><button class="x" @click="closeNewsModal" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="nc-list">
+                <div v-if="newsList.length === 0" class="nc-empty"><i class="fa-regular fa-bell"></i><b>目前沒有新消息</b><small>有新的公差、會議或缺額募集會出現在這裡</small></div>
+                <div v-for="(news, k) in newsList" :key="news.id" class="nc-c" :class="{ fresh: ncFresh.has(news.id), back: k > 2 }" :style="{ '--c': ncColor(news) }" @click="ncOpen(news)">
+                    <div class="t"><span class="ic">{{ ncIcon(news) }}</span><span class="ap">救護義消・{{ ncTag(news) }}</span><i v-if="ncFresh.has(news.id)" class="dot"></i><span class="tm">{{ ncAgo(news) }}</span><button class="rm" @click.stop="dismissNews(news.id)" aria-label="刪除這則"><i class="fa-solid fa-xmark"></i></button></div>
+                    <b>{{ ncTitle(news) }}</b>
+                    <p>{{ news.body }}</p>
                 </div>
             </div>
-            
-            <button @click="closeNewsModal" class="w-full mt-4 py-4 rounded-[20px] bg-slate-900 text-white font-black text-[15px] shadow-xl shadow-slate-900/20 active:scale-95 transition-transform relative z-10 tracking-widest shrink-0">
-                我知道了
-            </button>
+            <div class="nc-ft"><button v-if="newsList.length" class="clr" @click="newsList.slice().forEach((n) => dismissNews(n.id))">清除全部</button><button class="ok" @click="closeNewsModal">我知道了</button></div>
         </div>
     </div>
 </transition>
@@ -4111,7 +4062,16 @@ const extractInfo = (body, type) => {
                 unreadCount.value = unread;
             };
 
+            const ncFresh = ref(new Set());
+            const ncToday = computed(() => { const d = new Date(); return (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + '日一二三四五六'[d.getDay()]; });
+            const ncTag = (n) => n.id.startsWith('bc-') ? '缺額募集' : (n.kind === 'duty' ? '新公差' : (n.kind === 'meeting' ? '新會議' : (n.title.includes('公差') ? '公差' : (n.title.includes('會議') ? '會議' : '公告'))));
+            const ncIcon = (n) => n.id.startsWith('bc-') ? '🚨' : (n.kind === 'duty' || n.title.includes('公差') ? '📋' : (n.kind === 'meeting' || n.title.includes('會議') ? '📅' : '📣'));
+            const ncColor = (n) => n.id.startsWith('bc-') ? '#e11d48' : (n.kind === 'duty' || n.title.includes('公差') ? '#ea580c' : (n.kind === 'meeting' || n.title.includes('會議') ? '#7c3aed' : '#2563eb'));
+            const ncTitle = (n) => String(n.title || '').replace(/^[🚨📣📅]\s*/u, '').replace(/^(缺額募集|新公差|新會議)：/, '').replace('海山救護義消 — ', '').replace('發佈', '');
+            const ncAgo = (n) => { const t = n.msgTime; if (!t) return n.date || ''; const m = Math.floor((Date.now() - t) / 60000); if (m < 2) return '剛剛'; if (m < 60) return m + ' 分鐘前'; const h = Math.floor(m / 60); if (h < 24) return h + ' 小時前'; return Math.floor(h / 24) + ' 天前'; };
+            const ncOpen = (n) => { if (n.taskId) { closeNewsModal(); currPage.value = 'schedule'; nextTick(() => goTask({ t: { id: n.taskId }, kind: n.kind })); } else openNewsDetail(n); };
             const openNewsModal = () => {
+                ncFresh.value = new Set(newsList.value.filter((n) => !n.isRead).map((n) => n.id));
                 isNewsModalOpen.value = true;
                 if (newsList.value.length > 0) {
                     const currentIds = newsList.value.map(n => n.id);
@@ -8541,7 +8501,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
