@@ -25,15 +25,14 @@ const MENUS = [
     },
   },
   {
-    image: RAW + 'richmenu-member-illus2.jpg', type: 'image/jpeg', isDefault: false,
+    image: RAW + 'richmenu-member-y.jpg', type: 'image/jpeg', isDefault: false,
     body: {
       size: { width: 2500, height: 1686 }, selected: true, name: 'ems-system-menu', chatBarText: '開啟系統',
       areas: [
-        { bounds: { x: 0,    y: 0,   width: 2500, height: 400 },  action: { type: 'uri', label: '新北市救護義消', uri: LIFF } },
-        { bounds: { x: 0,    y: 400, width: 625,  height: 1286 }, action: { type: 'uri', label: '首頁', uri: LIFF } },
-        { bounds: { x: 625,  y: 400, width: 625,  height: 1286 }, action: { type: 'uri', label: '排班', uri: LIFF + '?page=schedule' } },
-        { bounds: { x: 1250, y: 400, width: 625,  height: 1286 }, action: { type: 'uri', label: '協勤', uri: LIFF + '?page=assistance' } },
-        { bounds: { x: 1875, y: 400, width: 625,  height: 1286 }, action: { type: 'uri', label: '救護', uri: LIFF + '?page=rescue' } },
+        { bounds: { x: 0,    y: 0, width: 625, height: 1686 }, action: { type: 'uri', label: '首頁', uri: LIFF } },
+        { bounds: { x: 625,  y: 0, width: 625, height: 1686 }, action: { type: 'uri', label: '排班', uri: LIFF + '?page=schedule' } },
+        { bounds: { x: 1250, y: 0, width: 625, height: 1686 }, action: { type: 'uri', label: '協勤', uri: LIFF + '?page=assistance' } },
+        { bounds: { x: 1875, y: 0, width: 625, height: 1686 }, action: { type: 'uri', label: '救護', uri: LIFF + '?page=rescue' } },
       ],
     },
   },
