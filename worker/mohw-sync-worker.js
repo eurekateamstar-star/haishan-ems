@@ -98,9 +98,10 @@ async function queryMohw(sess, idNumber, birthday) {
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
     },
   });
-  if (!r.ok) throw new Error('衛福部查詢回應 ' + r.status);
+  const txt = await r.text();
+  if (!r.ok) throw new Error('衛福部查詢回應 ' + r.status + '：' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120));
   let j;
-  try { j = await r.json(); } catch { throw new Error('回應不是 JSON（驗證碼可能過期）'); }
+  try { j = JSON.parse(txt); } catch { throw new Error('回應不是 JSON（驗證碼可能過期）：' + txt.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 120)); }
   if (!j.Success) return null;
   const s = (k) => (typeof j[k] === 'string' ? j[k].trim() : j[k] ?? '');
   const clean = (rows) => (rows || []).map((x) => Object.fromEntries(Object.entries(x || {}).filter(([k, v]) => !DROP_FIELDS.has(k) && v !== null)));
@@ -127,7 +128,7 @@ async function runSync(env, { force = false } = {}) {
     .filter((p) => force || (last.get(p.id) || 0) < cutoff)
     .sort((a, b) => (last.get(a.id) || 0) - (last.get(b.id) || 0))
     .slice(0, BATCH);
-  const stat = { total: people.length, picked: todo.length, ok: 0, not_found: 0, error: 0 };
+  const stat = { total: people.length, picked: todo.length, ok: 0, not_found: 0, error: 0, errors: [] };
   if (!todo.length) return stat;
 
   let sess = await openSession();
@@ -143,6 +144,7 @@ async function runSync(env, { force = false } = {}) {
       else { Object.assign(row, { status: 'not_found', message: '衛福部查無資料' }); stat.not_found++; }
     } catch (e) {
       Object.assign(row, { status: 'error', message: String(e.message || e).slice(0, 300) }); stat.error++;
+      if (!stat.errors.includes(row.message)) stat.errors.push(row.message);
     }
     rows.push(row);
     if (i < todo.length - 1) await sleep(rand(DELAY_MS));
