@@ -1043,6 +1043,7 @@
         .ems-splash .ld{position:absolute;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px}
         .ems-splash .ln{width:120px;height:2px;background:#e2e8f0;border-radius:2px;overflow:hidden;position:relative}
         .ems-splash .ln i{position:absolute;top:0;bottom:0;width:40%;background:#1d4ed8;border-radius:2px;animation:esSl 1.6s cubic-bezier(.65,0,.35,1) infinite}
+        .esfade-leave-active{transition:opacity .5s ease}.esfade-leave-to{opacity:0}
         @keyframes esSl{0%{left:-40%}100%{left:100%}}
         .ems-splash .ld small{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:4px}
 </style>
@@ -1050,12 +1051,12 @@
 <body>
 <div id="app">
     <!-- 登入動畫（Vue 載入前就會顯示；登入完成後消失） -->
-    <div v-if="authLoading && currPage === 'login'" class="ems-splash" aria-label="LINE 登入中">
+    <transition name="esfade"><div v-if="authLoading || splashHold" class="ems-splash" aria-label="LINE 登入中">
         <div class="glow"></div>
         <svg viewBox="-60 -60 120 120"><path class="arm" d="M-9-55h18v39.4l34.1-19.7 9 15.6L18 0l34.1 19.7-9 15.6L9 15.6V55H-9V15.6l-34.1 19.7-9-15.6L-18 0l-34.1-19.7 9-15.6L-9-15.6z"/><path class="rod" d="M0-34V36"/><path class="snake" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/></svg>
         <div class="tt"><b>EMS PLATFORM</b><span>救護義消協勤平台</span></div>
         <div class="ld"><div class="ln"><i></i></div><small>LINE 登入中</small></div>
-    </div>
+    </div></transition>
 
    <!-- 登入頁 -->
     <div v-if="currPage === 'login'" class="flex-1 flex flex-col justify-center p-6 fade-in relative" :style="{ paddingTop: 'var(--safe-top)' }">
@@ -3874,6 +3875,9 @@ window.__openBook = function (a, e) {
    createApp({
         setup() {
             const authLoading = ref(true); 
+            // 登入動畫至少跑完一輪（星畫好＋蛇杖出現）才淡出
+            const splashHold = ref(true);
+            setTimeout(() => { splashHold.value = false; }, 3300);
             const googleUser = ref(null);  
             const showLoginPassword = ref(false); // 控制登入密碼是否顯示
             // 🌟 搬家用：管理員開啟 ?export=1，匯出全部資料成 JSON 檔（給新系統匯入）
@@ -8683,7 +8687,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
-                 authLoading, googleUser, isBoundGoogleUser, loginWithGoogle, bindAndLogin, unbindGoogleAccount, binding, lineProfileRef, squads, bindableMembers, bindForm, bindLoading, loadBindable, bootLine, isSuperAdmin, currentSquadName, currentSquadIdRef, switchSquad, myRole,adminEditSections,isAdminMemberMenuOpen, adminSelectedMember, openAdminMemberMenu,showFinanceAmount,
+                 authLoading, splashHold, googleUser, isBoundGoogleUser, loginWithGoogle, bindAndLogin, unbindGoogleAccount, binding, lineProfileRef, squads, bindableMembers, bindForm, bindLoading, loadBindable, bootLine, isSuperAdmin, currentSquadName, currentSquadIdRef, switchSquad, myRole,adminEditSections,isAdminMemberMenuOpen, adminSelectedMember, openAdminMemberMenu,showFinanceAmount,
                 // 全域 UI 工具與搜尋
                 appAlert, appConfirm, showAppAlert, showAppConfirm, handleAddressInput, selectStreet, hideSuggestions, squadFinance, sortedCashHistory, personalCaseCounts, isCaseDetailModalOpen, selectedCaseType, 
     selectedCaseDetails, openCaseDetailModal, personalYearlyStats, toggleAdminStatus,isAddMemberModalOpen, newMemberForm, openAddMemberModal, submitAddMember,exportPaperFormatToExcel, exportShiftAssignmentToExcel, isExportModalOpen,
