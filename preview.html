@@ -3794,7 +3794,13 @@ window.__openBook = function (a, e) {
     if (a.classList.contains('opening')) return false;
     var url = a.href, rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     a.classList.add('opening');
-    setTimeout(function () { var w = null; try { w = window.open(url, '_blank'); if (w) w.opener = null; } catch (_) {} if (!w) location.href = url; }, rm ? 0 : 820);
+    setTimeout(function () {
+        var left = false, mark = function () { left = true; };
+        window.addEventListener('blur', mark, { once: true }); document.addEventListener('visibilitychange', mark, { once: true });
+        var w = null; try { w = window.open(url, '_blank'); if (w) try { w.opener = null; } catch (_) {} } catch (_) {}
+        // 只開一次：有些 App 內建瀏覽器 window.open 會開成功卻回傳 null，等一下確認畫面真的沒離開才改用同頁開啟
+        if (!w) setTimeout(function () { if (!left && document.visibilityState === 'visible') location.href = url; }, 700);
+    }, rm ? 0 : 820);
     setTimeout(function () { a.classList.remove('opening'); }, 1800);
     return false;
 };
