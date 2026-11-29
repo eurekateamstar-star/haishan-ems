@@ -1,16 +1,14 @@
 // =====================================================================
 // 海山救護系統：衛福部 EMT 受訓紀錄自動同步（Cloudflare Worker，排程執行）
 //
-// 每次排程執行：挑「最久沒更新」的幾位隊員（BATCH 人），到衛福部
-// 「受訓紀錄及效期查詢」查詢，結果寫進 Supabase 的 mohw_records。
-// 每小時跑一次、每次 BATCH 人，全隊幾個小時內就會輪完一圈；
-// 每個人 MIN_AGE_HOURS 小時內查過就不重查。
+// 每次排程執行（建議每天一次）：先查新加入、或生日身分證剛改過的隊員，
+// 再查超過 30 天沒更新的人，每次最多 BATCH 人，結果寫進 Supabase 的 mohw_records。
 //
 // Cloudflare Worker 的「設定 → 變數和機密」：
 //   SUPABASE_URL          （一般變數）https://xxxx.supabase.co
 //   SUPABASE_SERVICE_KEY  （機密 Secret）Supabase service_role 金鑰
 //   RUN_KEY               （機密 Secret）自己設一串亂碼，手動執行時用
-// 「設定 → 觸發事件 → Cron 觸發」：0 * * * *（每小時）
+// 「設定 → 觸發事件 → Cron 觸發」：0 19 * * *（每天台灣時間凌晨 3 點）
 //
 // 手動執行一次：開 https://<worker 網址>/run?key=<RUN_KEY>
 // 記錄只會出現人數與結果，不會出現姓名、身分證、生日。
@@ -19,7 +17,7 @@
 const MOHW_PAGE = 'https://ems.mohw.gov.tw/';
 const MOHW_QUERY_URL = 'https://ems.mohw.gov.tw/EMTHome/QueryEMTTrainInfo';
 const BATCH = 8;               // 每次最多查幾人（免費方案每次最多 50 個對外請求）
-const MIN_AGE_HOURS = 24 * 6;  // 6 天內查過的人先跳過
+const MIN_AGE_HOURS = 24 * 30; // 30 天內查過的人先跳過（每人約一個月更新一次）
 const DELAY_MS = [3000, 6000]; // 每個人之間隨機停幾毫秒，避免造成衛福部網站負擔
 const DROP_FIELDS = new Set(['R_NNI_ID', 'R_NNI_NAME', 'R_NNI_BIRTHDAY', 'R_TRAIN_COURSE_PARAM']);
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
@@ -127,13 +125,14 @@ async function queryMohw(sess, idNumber, birthday) {
 
 async function runSync(env, { force = false } = {}) {
   const db = sb(env);
-  const people = await db.get('members?select=id,squad_id,birthday,id_number&is_suspended=eq.false&id_number=not.is.null&birthday=not.is.null');
+  const people = await db.get('members?select=id,squad_id,birthday,id_number,updated_at&is_suspended=eq.false&id_number=not.is.null&birthday=not.is.null');
   const done = await db.get('mohw_records?select=member_id,fetched_at');
   const last = new Map(done.map((d) => [d.member_id, Date.parse(d.fetched_at) || 0]));
   const cutoff = Date.now() - MIN_AGE_HOURS * 3600e3;
   const todo = people
-    .filter((p) => force || (last.get(p.id) || 0) < cutoff)
-    .sort((a, b) => (last.get(a.id) || 0) - (last.get(b.id) || 0))
+    // 要查的人：還沒查過的新隊員、生日或身分證剛改過的人、超過 30 天沒更新的人
+    .filter((p) => force || !last.has(p.id) || (Date.parse(p.updated_at) || 0) > last.get(p.id) || last.get(p.id) < cutoff)
+    .sort((a, b) => (last.has(a.id) ? 1 : 0) - (last.has(b.id) ? 1 : 0) || (last.get(a.id) || 0) - (last.get(b.id) || 0))
     .slice(0, BATCH);
   const stat = { total: people.length, picked: todo.length, ok: 0, not_found: 0, error: 0, errors: [] };
   if (!todo.length) return stat;
