@@ -17,10 +17,12 @@
 注意：
   * 每查一個人會停幾秒，不要改快，避免造成衛福部網站負擔
   * 終端機只印姓名和結果，不會印出身分證、生日
+  * 存進資料庫的受訓紀錄會拿掉身分證、生日、姓名欄位
 """
 import json
 import os
 import random
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -29,15 +31,18 @@ from pathlib import Path
 import requests
 
 # ---------------------------------------------------------------------
-# 衛福部查詢設定（從瀏覽器 F12 → Network 看到的實際請求填進來）
+# 衛福部查詢設定（2026/11 從「受訓紀錄及效期查詢」實際請求確認）
+#   POST https://ems.mohw.gov.tw/EMTHome/QueryEMTTrainInfo
+#   表單欄位：ID、BIRTHDAY（西元 yyyy-mm-dd）、__RequestVerificationToken
+#   回傳 JSON：Success、EMT_NAME、EMT_TYPE、EMT_SERVICE_TYPE、EMT_SERVICE_DEPT、
+#              EMT_NNI_SDATE/EDATE、NEW_NNI_SDATE/EDATE、EMT_NNI_SUM_HOUR、
+#              EMT_NNI_REQUIRED_HOUR、EMT_NNI_SUM_HOUR_TXT、EMT_TRAIN_HISTORY[]、EMT_NURSE_EXTEND[]
 # ---------------------------------------------------------------------
 MOHW_PAGE = 'https://ems.mohw.gov.tw/'
-MOHW_QUERY_URL = ''          # TODO：查詢按鈕送出的網址
-MOHW_METHOD = 'POST'         # TODO：GET 或 POST
-MOHW_ID_FIELD = ''           # TODO：身分證欄位名稱
-MOHW_BIRTH_FIELD = ''        # TODO：生日欄位名稱
-MOHW_EXTRA_FIELDS = {}       # TODO：其他固定欄位（例如受訓年度＝全部）
-MOHW_SEND_JSON = False       # TODO：送出格式是 JSON 還是表單
+MOHW_QUERY_URL = 'https://ems.mohw.gov.tw/EMTHome/QueryEMTTrainInfo'
+TOKEN_RE = re.compile(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"|value="([^"]+)"[^>]*name="__RequestVerificationToken"')
+# 受訓紀錄裡跟個人身分有關的欄位，不存進資料庫
+DROP_FIELDS = {'R_NNI_ID', 'R_NNI_NAME', 'R_NNI_BIRTHDAY', 'R_TRAIN_COURSE_PARAM'}
 
 DELAY_SECONDS = (4, 8)       # 每個人之間隨機停幾秒
 
@@ -74,27 +79,42 @@ class Supabase:
         r.raise_for_status()
 
 
-def query_mohw(session, id_number, birthday):
-    """回傳 (basic_info, training_data, extend_data)；查不到回傳 None"""
-    if not MOHW_QUERY_URL:
-        sys.exit('還沒設定衛福部查詢網址（MOHW_QUERY_URL），請先完成檔案上方的 TODO')
-    payload = dict(MOHW_EXTRA_FIELDS)
-    payload[MOHW_ID_FIELD] = id_number.upper()
-    payload[MOHW_BIRTH_FIELD] = birthday
-    kw = {'timeout': 30, 'headers': {'Referer': MOHW_PAGE, 'X-Requested-With': 'XMLHttpRequest'}}
-    if MOHW_METHOD == 'GET':
-        r = session.get(MOHW_QUERY_URL, params=payload, **kw)
-    elif MOHW_SEND_JSON:
-        r = session.post(MOHW_QUERY_URL, json=payload, **kw)
-    else:
-        r = session.post(MOHW_QUERY_URL, data=payload, **kw)
+def get_token(session):
+    r = session.get(MOHW_PAGE, timeout=30)
     r.raise_for_status()
-    return parse_response(r)
+    m = TOKEN_RE.search(r.text)
+    if not m:
+        raise RuntimeError('首頁找不到 __RequestVerificationToken，網站可能改版了')
+    return m.group(1) or m.group(2)
 
 
-def parse_response(r):
-    # TODO：依照實際回應的格式整理成 basic_info / training_data / extend_data
-    raise NotImplementedError('還沒設定回應格式')
+def query_mohw(session, token, id_number, birthday):
+    """回傳 (basic_info, training_data, extend_data)；查不到回傳 None"""
+    r = session.post(MOHW_QUERY_URL, timeout=30,
+                     data={'ID': id_number.upper(), 'BIRTHDAY': birthday, '__RequestVerificationToken': token},
+                     headers={'Referer': MOHW_PAGE, 'Origin': MOHW_PAGE.rstrip('/'), 'X-Requested-With': 'XMLHttpRequest',
+                              'Accept': 'application/json, text/javascript, */*; q=0.01'})
+    r.raise_for_status()
+    try:
+        j = r.json()
+    except ValueError:
+        raise RuntimeError('回應不是 JSON（可能驗證碼過期）')
+    if not j.get('Success'):
+        return None
+    s = lambda k: (j.get(k) or '').strip() if isinstance(j.get(k), str) else (j.get(k) if j.get(k) is not None else '')
+    basic = {
+        '姓名': s('EMT_NAME'),
+        '資格': s('EMT_TYPE'),
+        '服務狀態': s('EMT_SERVICE_TYPE'),
+        '服務單位': s('EMT_SERVICE_DEPT'),
+        '累計時數': s('EMT_NNI_SUM_HOUR'),
+        '必修時數': s('EMT_NNI_REQUIRED_HOUR'),
+        '系統有效期間': f"{s('EMT_NNI_SDATE')} 至 {s('EMT_NNI_EDATE')}" if s('EMT_NNI_EDATE') else '',
+        '證書有效期間': f"{s('NEW_NNI_SDATE')} 至 {s('NEW_NNI_EDATE')}" if s('NEW_NNI_EDATE') else '',
+        '說明': s('EMT_NNI_SUM_HOUR_TXT'),
+    }
+    clean = lambda rows: [{k: v for k, v in (x or {}).items() if k not in DROP_FIELDS and v is not None} for x in (rows or [])]
+    return basic, clean(j.get('EMT_TRAIN_HISTORY')), clean(j.get('EMT_NURSE_EXTEND'))
 
 
 def main():
@@ -104,12 +124,16 @@ def main():
     print(f'要查 {len(people)} 人')
     s = requests.Session()
     s.headers['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) haishan-ems-sync'
-    s.get(MOHW_PAGE, timeout=30)
+    token = get_token(s)
     ok = miss = fail = 0
     for i, m in enumerate(people, 1):
         row = {'member_id': m['id'], 'squad_id': m['squad_id'], 'fetched_at': datetime.now(timezone.utc).isoformat()}
         try:
-            res = query_mohw(s, m['id_number'], m['birthday'])
+            try:
+                res = query_mohw(s, token, m['id_number'], m['birthday'])
+            except RuntimeError:
+                token = get_token(s)  # 驗證碼過期就重拿一次
+                res = query_mohw(s, token, m['id_number'], m['birthday'])
             if res is None:
                 row.update(status='not_found', message='衛福部查無資料'); miss += 1; msg = '查無資料'
             else:
