@@ -1324,7 +1324,6 @@
                                                     <td v-for="i in hrMonths" :key="i" :class="hrCls(m, i)" :style="hrBg(m, i)">{{ hrTxt(m, i) }}</td>
                                                     <td class="tt" :style="{ color: g.c }">{{ cleanValue(dynamicMemberHours[m.姓名]?.total || 0) }}</td>
                                                 </tr>
-                                                <tr class="sub"><td class="nm"><b>小計</b></td><td v-for="i in hrMonths" :key="'s' + i">{{ i > hrNowM ? '' : cleanValue(hrSub(g, i)) }}</td><td class="tt">{{ cleanValue(g.total) }}</td></tr>
                                             </template>
                                         </template>
                                     </table>
