@@ -58,14 +58,32 @@ function findToken(html) {
   return js ? js[1] : '';
 }
 
+function candidatePaths(html) {
+  const s = new Set();
+  for (const m of html.matchAll(/["'(](\/?EMTHome\/[A-Za-z0-9_]+)/g)) { const u = '/' + m[1].replace(/^\//, ''); if (!/QueryEMTTrainInfo/i.test(u)) s.add(u); }
+  return [...s].sort((a, b) => (/train|emt/i.test(b) ? 1 : 0) - (/train|emt/i.test(a) ? 1 : 0));
+}
+
 async function openSession() {
   const r = await fetch(MOHW_PAGE, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
   if (!r.ok) throw new Error('衛福部首頁回應 ' + r.status);
   const html = await r.text();
-  const token = findToken(html);
-  if (!token) throw new Error('首頁找不到 __RequestVerificationToken（回應 ' + r.status + '、' + html.length + ' 字，可能被擋或網站改版）');
-  const cookies = (r.headers.getSetCookie ? r.headers.getSetCookie() : [r.headers.get('set-cookie') || ''])
-    .map((c) => c.split(';')[0]).filter(Boolean).join('; ');
+  const jar = new Map();
+  const eat = (res) => (res.headers.getSetCookie ? res.headers.getSetCookie() : [res.headers.get('set-cookie') || ''])
+    .map((c) => c.split(';')[0]).filter((c) => c.includes('=')).forEach((c) => jar.set(c.split('=')[0], c));
+  eat(r);
+  let token = findToken(html);
+  // 首頁沒有的話，驗證碼可能在查詢視窗的子頁面裡：試首頁引用到的 /EMTHome/… 網址
+  const tried = [];
+  for (const path of candidatePaths(html)) {
+    if (token || tried.length >= 6) break;
+    tried.push(path);
+    const p = await fetch(new URL(path, MOHW_PAGE), { headers: { 'User-Agent': UA, Referer: MOHW_PAGE, 'X-Requested-With': 'XMLHttpRequest', Cookie: [...jar.values()].join('; ') } });
+    eat(p);
+    if (p.ok) token = findToken(await p.text());
+  }
+  if (!token) throw new Error('找不到 __RequestVerificationToken（首頁 ' + r.status + '、' + html.length + ' 字；試過 ' + (tried.join('、') || '無') + '）');
+  const cookies = [...jar.values()].join('; ');
   return { token, cookies };
 }
 
@@ -150,7 +168,7 @@ export default {
       const at = html.indexOf('RequestVerificationToken');
       return new Response(JSON.stringify({
         status: r.status, length: html.length, colo: req.cf?.colo, title: (html.match(/<title>([^<]*)/i) || [])[1] || '',
-        hasToken: !!findToken(html), tokenContext: at >= 0 ? html.slice(Math.max(0, at - 120), at + 60).replace(/value="[^"]{20,}"/g, 'value="…"') : '',
+        hasToken: !!findToken(html), paths: candidatePaths(html), tokenMentions: (html.match(/.{0,60}Token.{0,40}/g) || []).slice(0, 6), tokenContext: at >= 0 ? html.slice(Math.max(0, at - 120), at + 60).replace(/value="[^"]{20,}"/g, 'value="…"') : '',
         head: html.slice(0, 400),
       }, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
