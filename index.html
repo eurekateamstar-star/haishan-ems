@@ -1071,9 +1071,9 @@
         .ems-splash svg{width:170px;height:170px;overflow:visible;position:relative}
         .ems-splash .inl{fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:miter;opacity:0;animation:esInl 4s ease infinite}
         @keyframes esInl{0%,40%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
-        .ems-splash .rodb{stroke:#1e3a8a!important;stroke-width:7.6!important}
-        .ems-splash .snkb{stroke:#1e3a8a!important;stroke-width:5.6!important}
-        .ems-splash .headb{fill:none;stroke:#1e3a8a;stroke-width:2.4;stroke-linejoin:round;opacity:0;animation:esHd 4s ease infinite}
+        .ems-splash .rodb{stroke:#1d4ed8!important;stroke-width:7.6!important}
+        .ems-splash .snkb{stroke:#1d4ed8!important;stroke-width:5.6!important}
+        .ems-splash .headb{fill:none;stroke:#1d4ed8;stroke-width:2.4;stroke-linejoin:round;opacity:0;animation:esHd 4s ease infinite}
         .ems-splash .head{fill:#fff;opacity:0;animation:esHd 4s ease infinite}
         .ems-splash .eye{fill:#1d4ed8;opacity:0;animation:esHd 4s ease infinite}
         @keyframes esHd{0%,50%{opacity:0}54%,85%{opacity:1}100%{opacity:0}}
@@ -1100,7 +1100,7 @@
     <!-- 登入動畫（Vue 載入前就會顯示；登入完成後消失） -->
     <transition name="esfade"><div v-if="authLoading || splashHold" class="ems-splash" aria-label="LINE 登入中">
         <div class="glow"></div>
-        <svg viewBox="-60 -60 120 120"><path class="arm" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path class="inl" d="M-13.7,-53.7 13.7,-53.7 13.7,-23.7 39.7,-38.7 53.4,-15.0 27.4,-0.0 53.4,15.0 39.7,38.7 13.7,23.7 13.7,53.7 -13.7,53.7 -13.7,23.7 -39.7,38.7 -53.4,15.0 -27.4,0.0 -53.4,-15.0 -39.7,-38.7 -13.7,-23.7z"/><path class="rod rodb" d="M0-34V36"/><path class="rod" d="M0-34V36"/><path class="snake snkb" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/><path class="snake" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/><path class="headb" d="M0.6,-24 C-1,-27.6 -6.4,-28.2 -9,-26 C-10.4,-24.7 -9.6,-22.8 -7.4,-22.6 C-4.8,-22.4 -2,-23 0.6,-24z"/><path class="head" d="M0.6,-24 C-1,-27.6 -6.4,-28.2 -9,-26 C-10.4,-24.7 -9.6,-22.8 -7.4,-22.6 C-4.8,-22.4 -2,-23 0.6,-24z"/><circle class="eye" cx="-6" cy="-25.4" r="0.9"/></svg>
+        <svg viewBox="-60 -60 120 120"><path class="arm" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path class="inl" d="M-13.7,-53.7 13.7,-53.7 13.7,-23.7 39.7,-38.7 53.4,-15.0 27.4,-0.0 53.4,15.0 39.7,38.7 13.7,23.7 13.7,53.7 -13.7,53.7 -13.7,23.7 -39.7,38.7 -53.4,15.0 -27.4,0.0 -53.4,-15.0 -39.7,-38.7 -13.7,-23.7z"/><path class="rod rodb" d="M0-34V36"/><path class="rod" d="M0-34V36"/><path class="headb" d="M0.6,-24 C-1,-27.6 -6.4,-28.2 -9,-26 C-10.4,-24.7 -9.6,-22.8 -7.4,-22.6 C-4.8,-22.4 -2,-23 0.6,-24z"/><path class="snake snkb" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/><path class="head" style="stroke:#fff;stroke-width:1.2;stroke-linejoin:round" d="M0.6,-24 C-1,-27.6 -6.4,-28.2 -9,-26 C-10.4,-24.7 -9.6,-22.8 -7.4,-22.6 C-4.8,-22.4 -2,-23 0.6,-24z"/><path class="snake" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/><circle class="eye" cx="-6" cy="-25.4" r="0.9"/></svg>
         <div class="tt"><b>EMS PLATFORM</b><span>救護義消協勤平台</span></div>
         <div class="ld"><div class="ln"><i></i></div><small>LINE 登入中</small></div>
     </div></transition>
