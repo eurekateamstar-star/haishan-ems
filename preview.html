@@ -867,6 +867,21 @@
         .va-bar span{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.va-bar b{font-weight:900}
         .va-bar button{border:0;border-radius:10px;padding:6px 10px;background:#fff;color:#0369a1;font-size:12px;font-weight:900;white-space:nowrap}
         body:has(.va-bar) .dashboard-wrapper{padding-top:58px}
+        .cm-search>button.imp{background:#fff;color:#0369a1;border:1px solid #bae6fd;box-shadow:none;display:flex;align-items:center;gap:5px}
+        .imp-sheet{--c:#0369a1;max-height:88vh;display:flex;flex-direction:column}
+        .imp-src{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#f0fdf4;border:1px solid #bbf7d0;margin-bottom:8px}.imp-src>i{font-size:22px;color:#16a34a}.imp-src b{display:block;font-size:13px;font-weight:900;word-break:break-all}.imp-src small{font-size:11px;font-weight:800;color:#64748b}
+        .imp-warn{font-size:12px;font-weight:800;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:8px 10px;margin-bottom:8px}.imp-warn i{margin-right:6px}
+        .imp-sum{display:flex;gap:6px;margin-bottom:8px}.imp-sum span{flex:1;text-align:center;padding:7px 0;border-radius:12px;font-size:12px;font-weight:900}.imp-sum b{font-family:Inter,sans-serif;font-size:16px}
+        .imp-sum .n{background:#ecfdf5;color:#047857}.imp-sum .u{background:#eff6ff;color:#1d4ed8}.imp-sum .e{background:#fef2f2;color:#dc2626}
+        .imp-list{overflow-y:auto;flex:1;min-height:120px;border:1px solid #eef0f3;border-radius:14px;padding:2px 10px}
+        .imp-r{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #f1f3f6}.imp-r:first-child{border-top:0}
+        .imp-r .tag{font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:#dbeafe;color:#1d4ed8;white-space:nowrap}.imp-r.new .tag{background:#d1fae5;color:#047857}
+        .imp-r .m{flex:1;min-width:0}.imp-r .m b{font-size:14px;font-weight:900;color:#0f172a;margin-right:6px}.imp-r .m small{font-size:11px;font-weight:800;color:#64748b}.imp-r .m small.er{display:block;color:#dc2626}
+        .imp-r .ck{font-family:Inter,'Noto Sans TC',sans-serif;font-size:10px;font-weight:900;padding:2px 6px;border-radius:6px;background:#f1f5f9;color:#cbd5e1;white-space:nowrap}.imp-r .ck.on{background:#f0fdf4;color:#15803d}
+        .imp-r.bad{background:#fef2f2;margin:0 -10px;padding:8px 10px}
+        .imp-miss{font-size:11px;font-weight:800;color:#64748b;margin-top:8px}
+        .imp-bar{position:relative;height:22px;border-radius:11px;background:#f1f5f9;margin-top:10px;overflow:hidden}.imp-bar span{position:absolute;left:0;top:0;bottom:0;background:#0369a1;transition:width .2s}.imp-bar small{position:relative;display:block;text-align:center;font-size:11px;font-weight:900;line-height:22px;color:#fff;mix-blend-mode:difference}
+        .imp-note{font-size:11px;font-weight:800;color:#94a3b8;margin-top:8px;line-height:1.5}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1608,7 +1623,7 @@
                                 <div class="cm-big"><b class="wemboss">{{ adminStats.subCount + adminStats.noSubCount }}</b><span>位隊員</span><i>● 已綁 {{ adminStats.subCount }}</i><i class="o">○ 未綁 {{ adminStats.noSubCount }}</i></div>
                                 <div class="cm-bar"><span :style="{ width: (adminStats.subCount / Math.max(1, adminStats.subCount + adminStats.noSubCount) * 100) + '%' }"></span></div></section>
                             <button v-if="adminStats.noSubCount" class="cm-todo" @click="cmCopyBind"><span>🔗</span><div><b>還有 {{ adminStats.noSubCount }} 人沒綁 LINE</b><small>點這裡複製綁定說明傳到群組</small></div><em>›</em></button>
-                            <div class="cm-search"><label><i class="fa-solid fa-magnifying-glass"></i><input v-model="cmQuery" type="search" placeholder="搜尋姓名、職稱"></label><button @click="openAddMemberModal">＋ 新增</button></div>
+                            <div class="cm-search"><label><i class="fa-solid fa-magnifying-glass"></i><input v-model="cmQuery" type="search" placeholder="搜尋姓名、職稱"></label><button class="imp" @click="impPick" aria-label="匯入名冊 Excel"><i class="fa-solid fa-file-import"></i>匯入</button><button @click="openAddMemberModal">＋ 新增</button></div><input ref="impFile" type="file" accept=".xlsx,.xls,.csv" style="display:none" @change="impLoad">
                             <div class="cm-tabs"><button v-for="f in cmTabs" :key="f.key" :class="{ on: adminFilter === f.key }" @click="adminFilter = f.key">{{ f.label }}<b>{{ f.n }}</b></button></div>
                             <section class="cm-wall">
                                 <div v-if="cmList.length === 0" class="cm-empty">此篩選條件無資料</div>
@@ -1622,6 +1637,24 @@
                                 <div class="va-who"><span class="av" :class="cmPick.hasBind ? 'on' : ''"><img v-if="cmPick.line_picture_url" :src="cmPick.line_picture_url" referrerpolicy="no-referrer" alt=""><template v-else>{{ cmPick.姓名.charAt(0) }}</template></span><div><b>{{ cmPick.姓名 }}</b><small>{{ cmPick.duty_group || '未分組' }}・{{ cmPick.duty_title || '隊員' }}</small></div></div>
                                 <button class="va-go" @click="viewAs(cmPick)"><i class="fa-solid fa-eye"></i><div><b>檢視他看到的畫面</b><small>切換成他的身分看首頁、排班、紀錄（唯讀，不會改到資料）</small></div><em>›</em></button>
                                 <button class="va-go ed" @click="memOpen(cmPick); cmPick = null"><i class="fa-solid fa-user-pen"></i><div><b>編輯資料</b><small>姓名、職稱、證照、獎章、時數</small></div><em>›</em></button>
+                            </div></div>
+                            <div v-if="imp" class="rsheet-bg" style="z-index:97" @click.self="!impBusy && (imp = null)"><div class="rsheet imp-sheet">
+                                <div class="grab"></div>
+                                <div class="sh">匯入名冊<button v-if="!impBusy" @click="imp = null" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+                                <div class="imp-src"><i class="fa-solid fa-file-excel"></i><div><b>{{ imp.file }}</b><small>匯入到「{{ currentSquadName || '目前' }}分隊」・資料直接存到資料庫，不經過其他地方</small></div></div>
+                                <div v-if="imp.unitWarn" class="imp-warn"><i class="fa-solid fa-triangle-exclamation"></i>表上的單位是「{{ imp.unitWarn }}」，跟目前分隊不一樣，確定沒選錯分隊再匯入</div>
+                                <div class="imp-sum"><span class="n">新增 <b>{{ imp.rows.filter((r) => r.act === 'new').length }}</b></span><span class="u">更新 <b>{{ imp.rows.filter((r) => r.act === 'upd').length }}</b></span><span class="e" v-if="imp.rows.some((r) => r.err.length)">有問題 <b>{{ imp.rows.filter((r) => r.err.length).length }}</b></span></div>
+                                <div class="imp-list">
+                                    <div v-for="r in imp.rows" :key="r.name" class="imp-r" :class="[r.act, { bad: r.err.length }]">
+                                        <span class="tag">{{ r.act === 'new' ? '新' : '更新' }}</span>
+                                        <div class="m"><b>{{ r.name }}</b><small>{{ r.title || '隊員' }}<template v-if="r.join">・{{ r.join.slice(0, 4) - 1911 }} 年加入</template></small><small v-if="r.err.length" class="er">{{ r.err.join('、') }}</small></div>
+                                        <span class="ck" :class="{ on: r.birthday }">生日</span><span class="ck" :class="{ on: r.id }">{{ r.id ? r.id.slice(0, 2) + '••••' + r.id.slice(-2) : '身分證' }}</span>
+                                    </div>
+                                </div>
+                                <div v-if="imp.missing.length" class="imp-miss">名單上有、但這份 Excel 沒有：{{ imp.missing.join('、') }}（不會刪除）</div>
+                                <div v-if="impBusy" class="imp-bar"><span :style="{ width: (impDone / imp.rows.length * 100) + '%' }"></span><small>{{ impDone }} / {{ imp.rows.length }}</small></div>
+                                <div class="afs-btns"><button class="sec" :disabled="impBusy" @click="imp = null">取消</button><button class="pri" :disabled="impBusy || !imp.rows.length" @click="impRun">{{ impBusy ? '匯入中…' : '確定匯入 ' + imp.rows.length + ' 人' }}</button></div>
+                                <div class="imp-note">新的人還沒分小隊，會先放在組織圖的「新人區」，再拖到小隊就好。職稱是幹事以上的人會直接放到幹部。</div>
                             </div></div>
                             <div class="cm-leg"><span><i class="g"></i>綠框＝已綁 LINE</span><span><i class="d"></i>虛線＝未綁</span><span><i class="b"></i>本週有活動</span></div>
 
@@ -6048,6 +6081,64 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                 processNews();
                 currPage.value = 'console'; window.scrollTo(0, 0);
             };
+            const impFile = ref(null), imp = ref(null), impBusy = ref(false), impDone = ref(0);
+            const IMP_STAFF = ['分隊長', '副分隊長', '幹事', '助理幹事'];
+            const impPick = () => { if (impFile.value) { impFile.value.value = ''; impFile.value.click(); } };
+            const impXlsx = () => window.XLSX ? Promise.resolve(window.XLSX) : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; sc.onload = () => res(window.XLSX); sc.onerror = () => rej(new Error('Excel 讀取工具載入失敗，請檢查網路')); document.head.appendChild(sc); });
+            const impClean = (v) => String(v == null ? '' : v).replace(/[\s　]/g, '').replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[．／]/g, (c) => (c === '．' ? '.' : '/'));
+            const impDate = (v) => {
+                if (v instanceof Date && !isNaN(v)) return v.getFullYear() + '-' + String(v.getMonth() + 1).padStart(2, '0') + '-' + String(v.getDate()).padStart(2, '0');
+                const s0 = impClean(v).replace(/[./年月]/g, '-').replace(/日$/, ''); if (!s0) return '';
+                const m = s0.match(/^(\d{2,4})-(\d{1,2})-(\d{1,2})$/); if (!m) return null;
+                let y = +m[1]; if (y < 1000) y += 1911; const mo = +m[2], d = +m[3];
+                const dt = new Date(y, mo - 1, d); if (dt.getMonth() !== mo - 1 || dt.getDate() !== d) return null;
+                return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+            };
+            const impLoad = async (e) => {
+                const f = e.target.files && e.target.files[0]; if (!f) return;
+                try {
+                    const X = await impXlsx();
+                    const wb = X.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+                    const grid = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+                    const hi = grid.findIndex((r) => r.some((c) => impClean(c) === '姓名'));
+                    if (hi < 0) throw new Error('第一個工作表找不到「姓名」欄');
+                    const H = grid[hi].map(impClean), col = (...ks) => H.findIndex((h) => ks.some((k) => h.includes(k)));
+                    const ci = { name: col('姓名'), title: col('職稱'), unit: col('單位'), bd: col('出生', '生日'), id: col('身分證', '身份證'), join: col('參加', '加入'), sex: col('性別'), grp: col('小隊') };
+                    const have = new Map(adminMembersData.value.map((m) => [m.姓名, m]));
+                    const rows = [], seen = new Set(); let unit = '';
+                    grid.slice(hi + 1).forEach((r) => {
+                        const name = impClean(r[ci.name]); if (!name || seen.has(name)) return; seen.add(name);
+                        if (!unit && ci.unit >= 0) unit = impClean(r[ci.unit]);
+                        const err = [], bdRaw = ci.bd >= 0 ? r[ci.bd] : '', jRaw = ci.join >= 0 ? r[ci.join] : '';
+                        const birthday = impDate(bdRaw), join = impDate(jRaw), id = ci.id >= 0 ? impClean(r[ci.id]).toUpperCase() : '';
+                        if (birthday === null) err.push('生日看不懂'); if (join === null) err.push('加入日期看不懂');
+                        if (id && !/^[A-Z][0-9]{9}$/.test(id)) err.push('身分證格式錯');
+                        rows.push({ name, title: ci.title >= 0 ? impClean(r[ci.title]) : '', grp: ci.grp >= 0 ? impClean(r[ci.grp]) : '', sex: ci.sex >= 0 ? impClean(r[ci.sex]) : '',
+                            birthday: birthday || '', join: join || '', id: err.includes('身分證格式錯') ? '' : id, err, act: have.has(name) ? 'upd' : 'new', m: have.get(name) || null });
+                    });
+                    if (!rows.length) throw new Error('「姓名」欄下面沒有資料');
+                    const sq = String(currentSquadName.value || '');
+                    imp.value = { file: f.name, rows, missing: [...have.keys()].filter((n) => !seen.has(n)), unitWarn: unit && sq && !unit.includes(sq) ? unit : '' };
+                } catch (err) { showAppAlert('error', '讀不到這個檔案', err.message); }
+            };
+            const impRun = async () => {
+                if (!imp.value || impBusy.value) return;
+                impBusy.value = true; impDone.value = 0; const fail = [];
+                for (const r of imp.value.rows) {
+                    const d = {};
+                    if (r.title) d.duty_title = r.title;
+                    if (r.grp) d.duty_group = r.grp; else if (IMP_STAFF.includes(r.title)) d.duty_group = '幹部';
+                    else if (r.m && r.m.duty_group === '幹部' && r.title && !IMP_STAFF.includes(r.title)) d.duty_group = '';
+                    if (r.birthday) d.birthday = r.birthday; if (r.id) d.id_number = r.id; if (r.join) d.join_date = r.join; if (r.sex) d.性別 = r.sex;
+                    try {
+                        if (r.m) { if (Object.keys(d).length) await updateDoc(doc(db, 'members', r.m.id), d); }
+                        else await addDoc(collection(db, 'members'), { 姓名: r.name, duty_title: '隊員', duty_group: '', ...d });
+                    } catch (e) { fail.push(r.name + '：' + e.message); }
+                    impDone.value++;
+                }
+                impBusy.value = false; const n = imp.value.rows.length; imp.value = null;
+                showAppAlert(fail.length ? 'error' : 'success', fail.length ? '部分匯入失敗' : '匯入完成', fail.length ? ('成功 ' + (n - fail.length) + ' 人，失敗：\n' + fail.slice(0, 8).join('\n')) : ('已匯入 ' + n + ' 人。記得把電腦裡的名冊檔案收好，不要外傳。'));
+            };
             const isUnderHours = (val, mIdx) => { const currM = new Date().getMonth()+1; return (Number(val)||0) < 8 && mIdx <= currM; };
 
             const isAdminAddShiftOpen      = ref(false);
@@ -8539,7 +8630,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
