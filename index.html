@@ -1962,7 +1962,7 @@
                     </div>
 
                    <!-- Slide 2: 全隊紀錄 (僅管理員可見) -->
-                    <div class="slide-page" style="padding-top: 16px;">
+                    <div v-if="isAdmin" class="slide-page" style="padding-top: 16px;">
                         <div v-if="isAdmin">
                             <div class="flex justify-between items-center mb-4 px-1">
                                 <div>
@@ -2037,7 +2037,7 @@
                         </div>
                     </div>
                    <!-- Slide 3: 排名紀錄 (僅管理員可見) -->
-                    <div class="slide-page" style="padding-top: 16px;">
+                    <div v-if="isAdmin" class="slide-page" style="padding-top: 16px;">
                         <div v-if="isAdmin">
                             <div class="flex justify-between items-center mb-4 px-1">
                                 <div>
@@ -7570,7 +7570,9 @@ const exportPaperFormatToExcel = () => {
 
             const onAssistSliderScroll = () => {
                 if (!assistSlider.value) return;
-                const index = Math.round(assistSlider.value.scrollLeft / assistSlider.value.clientWidth);
+                const last = visibleAssistTabs.value.length - 1;
+                let index = Math.round(assistSlider.value.scrollLeft / assistSlider.value.clientWidth);
+                if (index > last) { index = last; assistSlider.value.scrollTo({ left: assistSlider.value.clientWidth * last }); }
                 if (visibleAssistTabs.value[index]) {
                     activeAssistTab.value = visibleAssistTabs.value[index].id;
                     syncTabScroll(index, assistTabsScrollRef.value);
