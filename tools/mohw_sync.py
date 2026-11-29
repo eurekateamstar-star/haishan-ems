@@ -65,11 +65,16 @@ def load_env():
 class Supabase:
     def __init__(self, url, key):
         self.url = url + '/rest/v1/'
-        self.h = {'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}
+        # 新版金鑰（sb_secret_ 開頭）只放 apikey；舊版 service_role（JWT，eyJ 開頭）兩個都要放
+        self.h = {'apikey': key, 'Content-Type': 'application/json'}
+        if key.startswith('eyJ'):
+            self.h['Authorization'] = 'Bearer ' + key
 
     def members(self, only=None):
         q = 'members?select=id,squad_id,name,birthday,id_number&is_suspended=eq.false&id_number=not.is.null&birthday=not.is.null'
         r = requests.get(self.url + q, headers=self.h, timeout=30)
+        if r.status_code in (401, 403):
+            sys.exit(f'Supabase 拒絕（{r.status_code}）：{r.text[:200]}\n→ 請確認 SUPABASE_SERVICE_KEY 是 service_role / secret key，不是 anon / publishable key')
         r.raise_for_status()
         rows = r.json()
         return [m for m in rows if not only or m['name'] == only]

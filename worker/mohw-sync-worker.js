@@ -29,7 +29,8 @@ const rand = ([a, b]) => a + Math.floor(Math.random() * (b - a));
 
 function sb(env) {
   const base = env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/';
-  const h = { apikey: env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json' };
+  const key = env.SUPABASE_SERVICE_KEY;
+  const h = { apikey: key, 'Content-Type': 'application/json', ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}) };
   return {
     async get(path) {
       const r = await fetch(base + path, { headers: h });
