@@ -1,0 +1,15 @@
+# 這些不放上網站（程式碼、資料庫、工具、測試）
+.git/
+.github/
+.gitignore
+.env
+**/.env
+wrangler.jsonc
+.assetsignore
+worker/
+tools/
+supabase/
+tests/
+README.md
+node_modules/
+.wrangler/

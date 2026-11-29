@@ -13,7 +13,7 @@
 
 // 正式網址：Cloudflare Pages（新北市救護大隊 → ntpc-ems），舊的 GitHub Pages 也保留
 const PAGES_PROJECTS = ['ntpc-ems', 'ntpc-ems-brigade', 'newtaipei-ems', 'haishan-ems'];
-const ALLOWED_ORIGINS = ['https://eurekateamstar-star.github.io', ...PAGES_PROJECTS.map((p) => 'https://' + p + '.pages.dev')];
+const ALLOWED_ORIGINS = ['https://eurekateamstar-star.github.io', 'https://ntpc-ems.eurekateamstar.workers.dev', ...PAGES_PROJECTS.map((p) => 'https://' + p + '.pages.dev')];
 // Cloudflare Pages 的預覽網址（例如 abc123.ntpc-ems.pages.dev）也允許
 const isAllowed = (o) => ALLOWED_ORIGINS.includes(o || '') || PAGES_PROJECTS.some((p) => new RegExp('^https://[a-z0-9-]+\\.' + p + '\\.pages\\.dev$').test(o || ''));
 const TOKEN_TTL_SECONDS = 60 * 60; // 1 小時，到期前網頁會自動換新

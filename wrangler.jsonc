@@ -1,0 +1,9 @@
+// Cloudflare 正式網站（新北市救護大隊 → ntpc-ems）：只放靜態檔案，不跑程式
+{
+  "name": "ntpc-ems",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "none"
+  }
+}
