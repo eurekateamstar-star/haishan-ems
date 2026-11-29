@@ -26,3 +26,7 @@ create policy mohw_read on mohw_records for select to authenticated
 
 revoke all on mohw_records from anon, authenticated;
 grant select on mohw_records to authenticated;
+
+-- 同步程式（service_role 金鑰）需要的權限：只讀隊員名單、讀寫 mohw_records
+grant select on members to service_role;
+grant select, insert, update on mohw_records to service_role;
