@@ -169,10 +169,14 @@ export default {
       const r = await fetch(MOHW_PAGE, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
       const html = await r.text();
       const at = html.indexOf('RequestVerificationToken');
+      const mask = (s) => s.replace(/(['"])[A-Za-z0-9_\-:]{24,}\1/g, '$1…$1');
+      const all = [...html.matchAll(/RequestVerificationToken/g)].map((m) => mask(html.slice(Math.max(0, m.index - 260), m.index + 140)));
+      const cookieNames = (r.headers.getSetCookie ? r.headers.getSetCookie() : [r.headers.get('set-cookie') || '']).map((c) => c.split('=')[0]);
+      const qi = html.indexOf('QueryEMTTrainInfo');
       return new Response(JSON.stringify({
         status: r.status, length: html.length, colo: req.cf?.colo, title: (html.match(/<title>([^<]*)/i) || [])[1] || '',
+        cookieNames, occurrences: all, queryScript: qi >= 0 ? mask(html.slice(Math.max(0, qi - 500), qi + 900)) : '',
         hasToken: !!findToken(html), paths: candidatePaths(html), tokenMentions: (html.match(/.{0,60}Token.{0,40}/g) || []).slice(0, 6), tokenContext: at >= 0 ? html.slice(Math.max(0, at - 120), at + 60).replace(/value="[^"]{20,}"/g, 'value="…"') : '',
-        head: html.slice(0, 400),
       }, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
     if (url.pathname !== '/run' || !env.RUN_KEY || url.searchParams.get('key') !== env.RUN_KEY) {
