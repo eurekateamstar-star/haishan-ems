@@ -79,3 +79,11 @@ export function logout() {
 }
 
 export const lineProfile = () => profile;
+
+// 綁定成功後呼叫：請 Worker 把 LINE 下方選單換成四格（失敗不影響使用）
+export async function syncRichMenu() {
+  try {
+    const t = await getAccessToken();
+    await fetch(cfg.workerUrl.replace(/\/$/, '') + '/richmenu/sync', { method: 'POST', headers: { Authorization: 'Bearer ' + t } });
+  } catch (_) {}
+}

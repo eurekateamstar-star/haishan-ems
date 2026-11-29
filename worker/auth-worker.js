@@ -9,6 +9,8 @@
 //   LINE_CHANNEL_ID        （一般變數）LINE Login 頻道的 Channel ID
 //   SUPABASE_URL           （一般變數）https://xxxx.supabase.co
 //   SUPABASE_JWT_PRIVATE_KEY（機密 Secret）金鑰工具產生的私鑰 JWK（整段 JSON）
+//   LINE_TOKEN             （機密 Secret，選填）新北市救護義消 Messaging API 的 Channel access token
+//                          有設定的話：已綁定的人自動換成四格選單，沒綁定的人維持入口選單
 // =====================================================================
 
 // 正式網址：Cloudflare Pages（新北市救護大隊 → ntpc-ems），舊的 GitHub Pages 也保留
@@ -21,7 +23,7 @@ const TOKEN_TTL_SECONDS = 60 * 60; // 1 小時，到期前網頁會自動換新
 const corsHeaders = (origin) => ({
   'Access-Control-Allow-Origin': isAllowed(origin) ? origin : ALLOWED_ORIGINS[0],
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   'Vary': 'Origin',
 });
 
@@ -36,6 +38,49 @@ const b64url = (input) => {
   let s = '';
   for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+
+// ---------- 圖文選單：依綁定狀態切換 ----------
+// Supabase publishable key（公開的，網頁裡也有）
+const SUPABASE_PUBLISHABLE = 'sb_publishable_qdR5PjP0SZOZG-H1Tn-Llg_G0vEWpfN';
+const MEMBER_MENU = 'ems-system-menu';
+let memberMenuId = null;
+
+async function findMemberMenu(env) {
+  if (memberMenuId) return memberMenuId;
+  const r = await fetch('https://api.line.me/v2/bot/richmenu/list', { headers: { Authorization: 'Bearer ' + env.LINE_TOKEN } });
+  if (!r.ok) return null;
+  const { richmenus = [] } = await r.json();
+  const m = richmenus.find((x) => x.name === MEMBER_MENU);
+  memberMenuId = m ? m.richMenuId : null;
+  return memberMenuId;
+}
+
+// 用這個人的 Supabase 憑證查綁定狀態，已綁定 → 四格選單；沒綁定 → 拿掉個人選單（回到入口）
+async function syncRichMenu(env, accessToken, lineUserId) {
+  if (!env.LINE_TOKEN || !lineUserId) return 'skip';
+  const r = await fetch(env.SUPABASE_URL + '/rest/v1/rpc/my_binding', {
+    method: 'POST',
+    headers: { apikey: env.SUPABASE_PUBLISHABLE_KEY || SUPABASE_PUBLISHABLE, Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  if (!r.ok) return 'binding-error';
+  const b = await r.json();
+  const auth = { Authorization: 'Bearer ' + env.LINE_TOKEN };
+  if (b && b.status === 'bound') {
+    const id = await findMemberMenu(env);
+    if (!id) return 'no-member-menu';
+    const x = await fetch(`https://api.line.me/v2/bot/user/${lineUserId}/richmenu/${id}`, { method: 'POST', headers: auth });
+    if (x.status === 404) memberMenuId = null; // 選單被重建過，下次重新找
+    return x.ok ? 'member' : 'link-error';
+  }
+  await fetch(`https://api.line.me/v2/bot/user/${lineUserId}/richmenu`, { method: 'DELETE', headers: auth });
+  return 'entry';
+}
+
+const jwtSub = (token) => {
+  try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch (e) { return null; }
 };
 
 // 私鑰只解析一次，留在記憶體
@@ -73,11 +118,21 @@ async function signJwt(env, payload) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
 
     const url = new URL(request.url);
+
+    // 綁定成功後，網頁呼叫這裡把選單換成四格（憑證由 Supabase 驗證，假的憑證查不到綁定）
+    if (request.method === 'POST' && url.pathname === '/richmenu/sync') {
+      if (!isAllowed(origin)) return json({ ok: false, message: '來源不允許' }, 403, origin);
+      const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      if (!token) return json({ ok: false, message: '缺少憑證' }, 401, origin);
+      const result = await syncRichMenu(env, token, jwtSub(token)).catch((e) => 'error: ' + e.message);
+      return json({ ok: true, menu: result }, 200, origin);
+    }
+
     if (request.method !== 'POST' || url.pathname !== '/auth/line') {
       return json({ ok: false, message: 'Not found' }, 404, origin);
     }
@@ -113,6 +168,9 @@ export default {
         iat: now,
         exp: now + TOKEN_TTL_SECONDS,
       });
+
+      // 3. 依綁定狀態切換 LINE 圖文選單（背景執行，不拖慢登入）
+      if (env.LINE_TOKEN && ctx) ctx.waitUntil(syncRichMenu(env, accessToken, profile.sub).catch(() => {}));
 
       return json({
         ok: true,

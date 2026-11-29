@@ -1,30 +1,42 @@
 // =====================================================================
-// 一次性工具：設定「新北市救護義消」官方帳號的圖文選單
+// 一次性工具：設定「新北市救護義消」官方帳號的兩種圖文選單
+//
+//   入口選單（ems-entry-menu）：所有人預設看到，一顆大按鈕「新北市救護義消」
+//                                → 點進去，沒綁定的人會看到「綁定分隊與姓名」
+//   隊員選單（ems-system-menu）：首頁／排班／協勤／救護 四格
+//                                → 綁定成功、或已綁定的人登入時，由 haishan-ems-auth 自動換上
 //
 // 使用方式：
-//   1. Cloudflare 建一個 Worker（例如 ems-richmenu），貼上這份程式，Deploy
+//   1. Cloudflare 建一個 Worker，貼上這份程式，Deploy
 //   2. 設定 → 變數和機密 → 新增「機密 (Secret)」LINE_TOKEN
 //      = 新北市救護義消（Messaging API 頻道）的 Channel access token
 //   3. 用瀏覽器打開  https://<worker 網址>/?confirm=yes
-//   4. 看到「完成」就好；之後可以把這個 Worker 刪掉
 // =====================================================================
 
 const LIFF = 'https://liff.line.me/2012765865-adJrZdwg';
-const IMAGE_URL = 'https://raw.githubusercontent.com/eurekateamstar-star/haishan-ems/main/assets/richmenu.png';
-const MENU_NAME = 'ems-system-menu';
+const RAW = 'https://raw.githubusercontent.com/eurekateamstar-star/haishan-ems/main/assets/';
 
-const richMenu = {
-  size: { width: 2500, height: 843 },
-  selected: true,               // 預設展開
-  name: MENU_NAME,
-  chatBarText: '開啟系統',
-  areas: [
-    { bounds: { x: 0,    y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '首頁', uri: LIFF } },
-    { bounds: { x: 625,  y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '排班', uri: LIFF + '?page=schedule' } },
-    { bounds: { x: 1250, y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '協勤', uri: LIFF + '?page=assistance' } },
-    { bounds: { x: 1875, y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '救護', uri: LIFF + '?page=rescue' } },
-  ],
-};
+const MENUS = [
+  {
+    image: RAW + 'richmenu-entry.jpg', type: 'image/jpeg', isDefault: true,
+    body: {
+      size: { width: 2500, height: 843 }, selected: true, name: 'ems-entry-menu', chatBarText: '開啟系統',
+      areas: [{ bounds: { x: 0, y: 0, width: 2500, height: 843 }, action: { type: 'uri', label: '新北市救護義消', uri: LIFF } }],
+    },
+  },
+  {
+    image: RAW + 'richmenu.png', type: 'image/png', isDefault: false,
+    body: {
+      size: { width: 2500, height: 843 }, selected: true, name: 'ems-system-menu', chatBarText: '開啟系統',
+      areas: [
+        { bounds: { x: 0,    y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '首頁', uri: LIFF } },
+        { bounds: { x: 625,  y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '排班', uri: LIFF + '?page=schedule' } },
+        { bounds: { x: 1250, y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '協勤', uri: LIFF + '?page=assistance' } },
+        { bounds: { x: 1875, y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '救護', uri: LIFF + '?page=rescue' } },
+      ],
+    },
+  },
+];
 
 const page = (title, lines, ok) => new Response(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,30 +63,33 @@ export default {
     };
 
     try {
-      // 1. 先刪掉這個工具以前建的同名選單（重跑也不會越積越多）
+      // 1. 刪掉這個工具以前建的同名選單（重跑也不會越積越多）
       const { richmenus = [] } = await call('GET', 'https://api.line.me/v2/bot/richmenu/list');
-      for (const m of richmenus.filter((m) => m.name === MENU_NAME)) {
+      const names = MENUS.map((m) => m.body.name);
+      for (const m of richmenus.filter((m) => names.includes(m.name))) {
         await call('DELETE', `https://api.line.me/v2/bot/richmenu/${m.richMenuId}`);
-        log.push('刪除舊選單 ' + m.richMenuId);
+        log.push('刪除舊選單 ' + m.name);
       }
 
-      // 2. 建立選單
-      const { richMenuId } = await call('POST', 'https://api.line.me/v2/bot/richmenu',
-        JSON.stringify(richMenu), { 'Content-Type': 'application/json' });
-      log.push('建立選單 ' + richMenuId);
+      for (const m of MENUS) {
+        // 2. 建立選單
+        const { richMenuId } = await call('POST', 'https://api.line.me/v2/bot/richmenu',
+          JSON.stringify(m.body), { 'Content-Type': 'application/json' });
+        log.push('建立選單 ' + m.body.name + ' ' + richMenuId);
+        // 3. 上傳圖片
+        const img = await fetch(m.image);
+        if (!img.ok) throw new Error('下載選單圖片失敗：' + m.image + ' ' + img.status);
+        await call('POST', `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
+          await img.arrayBuffer(), { 'Content-Type': m.type });
+        // 4. 入口選單設為所有人的預設
+        if (m.isDefault) {
+          await call('POST', `https://api.line.me/v2/bot/user/all/richmenu/${richMenuId}`);
+          log.push('已設為預設選單（所有人先看到入口）');
+        }
+      }
 
-      // 3. 上傳圖片
-      const img = await fetch(IMAGE_URL);
-      if (!img.ok) throw new Error('下載選單圖片失敗：' + img.status);
-      await call('POST', `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
-        await img.arrayBuffer(), { 'Content-Type': 'image/png' });
-      log.push('上傳圖片完成');
-
-      // 4. 設為所有好友的預設選單
-      await call('POST', `https://api.line.me/v2/bot/user/all/richmenu/${richMenuId}`);
-      log.push('已設為預設選單');
-
-      return page('✅ 完成', [...log, '', '回到 LINE 聊天室，關掉再重開，就會看到底部選單。', '這個 Worker 之後可以刪掉。'], true);
+      return page('✅ 完成', [...log, '', '沒綁定的人：看到「新北市救護義消」入口。',
+        '已綁定的人：下次從入口打開平台時，會自動換成四格選單。'], true);
     } catch (e) {
       return page('❌ 設定失敗', [...log, '', e.message], false);
     }

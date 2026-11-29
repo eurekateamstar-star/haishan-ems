@@ -3882,7 +3882,7 @@ window.__openBook = function (a, e) {
 <script type="module">
     import * as Store from './js/store.js?v=202611291110';
     import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611291110';
-    import { startAuth, logout as lineLogout } from './js/auth.js?v=202611281445';
+    import { startAuth, logout as lineLogout, syncRichMenu } from './js/auth.js?v=202611291835';
 
     // 舊程式還會呼叫到的 Firebase 名稱，留空殼避免出錯
     const auth = { currentUser: null };
@@ -6002,6 +6002,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                     if (!data.ok) { bindLoading.value = false; if (data.need_id) bindNeedId.value = true; return showAppAlert('error', '綁定失敗', data.message); }
                     const { data: b } = await sbClient.rpc('my_binding');
                     binding.value = b;
+                    syncRichMenu(); // LINE 下方選單換成四格
                     authLoading.value = true;
                     await enterApp(b);
                 } catch (e) {
