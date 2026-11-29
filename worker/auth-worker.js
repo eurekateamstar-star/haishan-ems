@@ -71,8 +71,12 @@ async function syncRichMenu(env, accessToken, lineUserId) {
   if (b && b.status === 'bound') {
     const id = await findMemberMenu(env);
     if (!id) return 'no-member-menu';
-    const x = await fetch(`https://api.line.me/v2/bot/user/${lineUserId}/richmenu/${id}`, { method: 'POST', headers: auth });
-    if (x.status === 404) memberMenuId = null; // 選單被重建過，下次重新找
+    let x = await fetch(`https://api.line.me/v2/bot/user/${lineUserId}/richmenu/${id}`, { method: 'POST', headers: auth });
+    if (!x.ok) { // 選單被重建過：重新找一次再試
+      memberMenuId = null;
+      const id2 = await findMemberMenu(env);
+      if (id2 && id2 !== id) x = await fetch(`https://api.line.me/v2/bot/user/${lineUserId}/richmenu/${id2}`, { method: 'POST', headers: auth });
+    }
     return x.ok ? 'member' : 'link-error';
   }
   await fetch(`https://api.line.me/v2/bot/user/${lineUserId}/richmenu`, { method: 'DELETE', headers: auth });

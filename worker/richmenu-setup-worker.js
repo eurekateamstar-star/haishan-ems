@@ -63,33 +63,50 @@ export default {
     };
 
     try {
-      // 1. 刪掉這個工具以前建的同名選單（重跑也不會越積越多）
+      // ?only=member 只換四格選單；?only=entry 只換入口選單；不加就兩個都換
+      const only = url.searchParams.get('only');
       const { richmenus = [] } = await call('GET', 'https://api.line.me/v2/bot/richmenu/list');
-      const names = MENUS.map((m) => m.body.name);
-      for (const m of richmenus.filter((m) => names.includes(m.name))) {
-        await call('DELETE', `https://api.line.me/v2/bot/richmenu/${m.richMenuId}`);
-        log.push('刪除舊選單 ' + m.name);
-      }
 
-      for (const m of MENUS) {
-        // 2. 建立選單
+      for (const m of MENUS.filter((x) => !only || x.body.name === (only === 'member' ? 'ems-system-menu' : 'ems-entry-menu'))) {
+        const olds = richmenus.filter((r) => r.name === m.body.name);
+        // 1. 先建立新選單、上傳圖片
         const { richMenuId } = await call('POST', 'https://api.line.me/v2/bot/richmenu',
           JSON.stringify(m.body), { 'Content-Type': 'application/json' });
-        log.push('建立選單 ' + m.body.name + ' ' + richMenuId);
-        // 3. 上傳圖片
-        const img = await fetch(m.image);
+        const img = await fetch(m.image + '?t=' + Date.now());
         if (!img.ok) throw new Error('下載選單圖片失敗：' + m.image + ' ' + img.status);
         await call('POST', `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`,
           await img.arrayBuffer(), { 'Content-Type': m.type });
-        // 4. 入口選單設為所有人的預設
+        log.push('建立選單 ' + m.body.name + ' ' + richMenuId);
+
+        let canDelete = true;
         if (m.isDefault) {
+          // 2a. 入口選單：設為所有人的預設
           await call('POST', `https://api.line.me/v2/bot/user/all/richmenu/${richMenuId}`);
           log.push('已設為預設選單（所有人先看到入口）');
+        } else {
+          // 2b. 四格選單：原本已經換成四格的人，整批換到新選單（不用重新登入）
+          for (const o of olds) {
+            const { requestId } = await call('POST', 'https://api.line.me/v2/bot/richmenu/batch',
+              JSON.stringify({ operations: [{ type: 'link', from: o.richMenuId, to: richMenuId }] }), { 'Content-Type': 'application/json' }).catch(() => ({}));
+            let phase = requestId ? 'ongoing' : 'failed';
+            for (let i = 0; i < 15 && phase === 'ongoing'; i++) {
+              await new Promise((r) => setTimeout(r, 1500));
+              const pr = await call('GET', `https://api.line.me/v2/bot/richmenu/progress/batch?requestId=${requestId}`).catch(() => ({}));
+              phase = pr.phase || 'ongoing';
+            }
+            log.push('已綁定隊員換到新選單：' + (phase === 'succeeded' ? '完成' : phase));
+            if (phase !== 'succeeded') canDelete = false;
+          }
+        }
+        // 3. 刪掉舊的同名選單
+        for (const o of olds) {
+          if (!canDelete) { log.push('舊選單先保留（換選單還沒完成）' + o.richMenuId); continue; }
+          await call('DELETE', `https://api.line.me/v2/bot/richmenu/${o.richMenuId}`);
+          log.push('刪除舊選單 ' + m.body.name);
         }
       }
 
-      return page('✅ 完成', [...log, '', '沒綁定的人：看到「新北市救護義消」入口。',
-        '已綁定的人：下次從入口打開平台時，會自動換成四格選單。'], true);
+      return page('✅ 完成', [...log, '', '回到 LINE 聊天室，關掉再重開就會看到新選單。'], true);
     } catch (e) {
       return page('❌ 設定失敗', [...log, '', e.message], false);
     }
