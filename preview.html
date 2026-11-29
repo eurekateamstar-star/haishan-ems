@@ -783,6 +783,14 @@
         .dt-card .dt-sh{color:#0f172a;border-bottom:2px solid #e2e8f0;display:flex;align-items:center;justify-content:center;gap:4px}.dt-card .dt-sh:before{content:'';width:7px;height:7px;border-radius:4px;background:var(--k)}
         .dt-card .dt-sh span{color:#64748b}.dt-card .dt-sh.nx{background:none;border-bottom-color:#1d4ed8;color:#1d4ed8}
         .dt-card .dt-gt{color:#94a3b8;background:#fff;box-shadow:inset 0 0 0 1px #e2e8f0}.dt-card .dt-gt.nx{color:#1d4ed8;box-shadow:inset 0 0 0 1px #bfdbfe}
+        .ft{background:#fff;border:1px solid #e7eaf0;border-radius:16px;padding:14px 14px 2px}
+        .ft-r{display:flex;gap:10px}.ft-r .d{width:40px;text-align:right;padding-top:2px;font-family:Inter,sans-serif;font-size:13px;font-weight:900;color:#0f172a}
+        .ft-r .ln{display:flex;flex-direction:column;align-items:center}.ft-r .ln i{width:12px;height:12px;border-radius:6px;margin-top:4px;background:#94a3b8;box-shadow:0 0 0 3px #f1f5f9}.ft-r .ln span{flex:1;width:2px;background:#e2e8f0}
+        .ft-r.in .ln i{background:#059669;box-shadow:0 0 0 3px #d1fae5}.ft-r.out .ln i{background:#e11d48;box-shadow:0 0 0 3px #ffe4e6}
+        .ft-r .b{flex:1;min-width:0;padding-bottom:14px}.ft-r .t{display:flex;align-items:baseline;gap:8px}.ft-r .t b{font-size:14px;font-weight:900;color:#0f172a}
+        .ft-r .t em{margin-left:auto;font-style:normal;font-family:Inter,sans-serif;font-weight:900;white-space:nowrap;color:#64748b}.ft-r.in .t em{color:#059669}.ft-r.out .t em{color:#e11d48}
+        .ft-r .b p{font-size:11px;font-weight:700;color:#64748b;margin-top:2px;line-height:1.45;word-break:break-all}.ft-r .b small{display:block;font-family:Inter,'Noto Sans TC',sans-serif;font-size:10px;font-weight:800;color:#94a3b8;margin-top:2px}
+        .ft-empty{text-align:center;font-size:12px;font-weight:800;color:#94a3b8;padding:12px 0 14px}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1186,38 +1194,20 @@
         </div>
     </div>
     
-    <!-- 下方歷史清單 (已加入備註欄位與防呆) -->
-    <div class="space-y-3">
-        <div v-for="(log, idx) in sortedCashHistory" :key="idx" 
-             class="list-card p-4 bg-white border-l-4 shadow-sm" 
-             :class="log.income > 0 ? 'border-l-emerald-400' : (log.expense > 0 ? 'border-l-rose-400' : 'border-l-slate-400')">
-            <div class="flex justify-between items-start">
-                <div class="flex-1">
-                    <div class="flex items-center gap-2 mb-1">
-                        <span class="text-[10px] font-num text-slate-400 font-bold">{{ log.date }}</span>
-                        <span v-if="log.income > 0" class="text-[9px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded font-black">收入</span>
-                        <span v-else-if="log.expense > 0" class="text-[9px] bg-rose-50 text-rose-600 px-1.5 py-0.5 rounded font-black">支出</span>
-                        <span v-else class="text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-black">結轉</span>
-                    </div>
-                    <h5 class="text-sm font-black text-slate-700 leading-tight">{{ log.item }}</h5>
-                    <p v-if="log.note" class="text-[11px] font-bold text-slate-400 mt-1.5 leading-relaxed">{{ log.note }}</p>
-                </div>
-                <div class="text-right shrink-0 ml-2">
-                    <!-- 加上判斷：異動金額 -->
-                    <p class="text-sm font-num" :class="log.income > 0 ? 'text-emerald-600' : (log.expense > 0 ? 'text-rose-600' : 'text-slate-500')">
-                        <template v-if="showFinanceAmount">
-                            {{ log.income > 0 ? '+' : (log.expense > 0 ? '-' : '') }} {{ formatNumber(log.income > 0 ? log.income : log.expense) }}
-                        </template>
-                        <template v-else>****</template>
-                    </p>
-                    <!-- 加上判斷：結餘金額 -->
-                    <p class="text-[10px] font-num text-slate-400 mt-1">
-                        結餘 {{ showFinanceAmount ? formatNumber(log.balance) : '****' }}
-                    </p>
-                </div>
+    <!-- 下方歷史清單：時間軸 -->
+    <section class="ft">
+        <div v-for="(log, idx) in sortedCashHistory" :key="idx" class="ft-r" :class="log.income > 0 ? 'in' : (log.expense > 0 ? 'out' : 'cf')">
+            <div class="d">{{ String(log.date || '').slice(5).replace('-', '/') }}</div>
+            <div class="ln"><i></i><span v-if="idx < sortedCashHistory.length - 1"></span></div>
+            <div class="b">
+                <div class="t"><b>{{ log.item }}</b><em v-if="showFinanceAmount">{{ log.income > 0 ? '+' : (log.expense > 0 ? '-' : '') }}{{ formatNumber(log.income > 0 ? log.income : log.expense) }}</em><em v-else>****</em></div>
+                <p v-if="log.note">{{ log.note }}</p>
+                <small>{{ String(log.date || '').slice(0, 4) }}・結餘 {{ showFinanceAmount ? formatNumber(log.balance) : '****' }}</small>
             </div>
         </div>
-    </div>
+        <div v-if="!sortedCashHistory.length" class="ft-empty">目前沒有收支紀錄</div>
+    </section>
+
 </div>
 </template>
                     </div>
