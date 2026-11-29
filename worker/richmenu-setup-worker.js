@@ -25,7 +25,7 @@ const MENUS = [
     },
   },
   {
-    image: RAW + 'richmenu-member.jpg', type: 'image/jpeg', isDefault: false,
+    image: RAW + 'richmenu-member-illus.jpg', type: 'image/jpeg', isDefault: false,
     body: {
       size: { width: 2500, height: 1686 }, selected: true, name: 'ems-system-menu', chatBarText: '開啟系統',
       areas: [
