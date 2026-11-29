@@ -1,0 +1,32 @@
+# 每週自動同步衛福部 EMT 受訓紀錄到 Supabase（mohw_records）
+# 需要先在 GitHub → Settings → Secrets and variables → Actions 新增：
+#   SUPABASE_URL、SUPABASE_SERVICE_KEY
+name: 衛福部受訓紀錄同步
+
+on:
+  schedule:
+    - cron: '17 19 * * 0'   # 每週一 03:17（台灣時間）
+  workflow_dispatch:         # 也可以在 Actions 頁面手動按「Run workflow」
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mohw-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: 同步
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python tools/mohw_sync.py

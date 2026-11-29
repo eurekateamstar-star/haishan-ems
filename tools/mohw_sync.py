@@ -44,7 +44,8 @@ TOKEN_RE = re.compile(r'name="__RequestVerificationToken"[^>]*value="([^"]+)"|va
 # 受訓紀錄裡跟個人身分有關的欄位，不存進資料庫
 DROP_FIELDS = {'R_NNI_ID', 'R_NNI_NAME', 'R_NNI_BIRTHDAY', 'R_TRAIN_COURSE_PARAM'}
 
-DELAY_SECONDS = (4, 8)       # 每個人之間隨機停幾秒
+DELAY_SECONDS = (4, 8)
+QUIET = bool(os.environ.get('GITHUB_ACTIONS'))       # 每個人之間隨機停幾秒
 
 
 def load_env():
@@ -143,7 +144,8 @@ def main():
         except Exception as ex:  # noqa: BLE001
             row.update(status='error', message=str(ex)[:300]); fail += 1; msg = '失敗：' + str(ex)[:80]
         sb.save(row)
-        print(f'[{i}/{len(people)}] {m["name"]}：{msg}')
+        # 在 GitHub Actions 上跑時，紀錄可能是公開的：只印編號，不印姓名和內容
+        print(f'[{i}/{len(people)}] ' + (row['status'] if QUIET else f'{m["name"]}：{msg}'))
         if i < len(people):
             time.sleep(random.uniform(*DELAY_SECONDS))
     print(f'完成：成功 {ok}、查無 {miss}、失敗 {fail}')
