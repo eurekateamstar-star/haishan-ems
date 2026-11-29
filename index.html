@@ -76,9 +76,9 @@
         .cards-section.collapsed { max-height:0; opacity:0; padding:0; pointer-events:none; }
         .tabs-section { flex-shrink:0; background:#f1f5f9; z-index:30; border-bottom: 1px solid #e2e8f0; }
         .slides-section { flex:1;overflow:hidden;min-height:0; }
-        .content-slider { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; width:100%; height:100%; }
+        .content-slider { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; width:100%; height:100%; }
         .content-slider::-webkit-scrollbar { display:none; }
-        .slide-page { flex:0 0 100%; width:100%; scroll-snap-align:start; padding:0 20px 100px 20px; box-sizing:border-box; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+        .slide-page { flex:0 0 100%; width:100%; scroll-snap-align:start; padding:0 20px 100px 20px; box-sizing:border-box; overflow-y:auto; overscroll-behavior-y:contain; }
         .slide-page::-webkit-scrollbar { display:none; }
         .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: #e2e8f0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
         .calendar-day-header { background: #f8fafc; padding: 8px 0; text-align: center; font-size: 10px; font-weight: 900; color: #64748b; text-transform: uppercase; }
@@ -5952,11 +5952,24 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const cleanValue = (v) => v ? String(v).replace(/[^0-9.]/g,'') : '0';
             const calculateDays = (s) => { if (!s||s==='----/--/--'||s==='無') return '--'; const todayStr = getTodayStr(); return Math.max(0,Math.ceil((new Date(s)-new Date(todayStr))/864e5)); };
 
+            // 切換左右分頁：iOS 上用 smooth 捲動常常畫面沒更新（看起來卡住、內容是上一頁），改成直接跳過去並強制重畫
+            const jumpSlider = (el, index) => {
+                if (!el) return;
+                const x = el.clientWidth * index;
+                el.style.scrollSnapType = 'none';
+                el.scrollLeft = x;
+                requestAnimationFrame(() => {
+                    if (Math.abs(el.scrollLeft - x) > 2) el.scrollLeft = x;
+                    el.style.scrollSnapType = '';
+                    const pg = el.children[index];
+                    if (pg) { pg.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { pg.style.transform = ''; }); }
+                });
+            };
             const scrollToTab = (index) => { 
                 activeDashboardTab.value = dashboardTabs[index].id; 
                 nextTick(() => {
                     if (!slider.value) return; 
-                    slider.value.scrollTo({ left: slider.value.clientWidth * index, behavior:"smooth" }); 
+                    jumpSlider(slider.value, index); 
                     syncTabScroll(index, tabsScrollRef.value); 
                 });
             };
@@ -5964,7 +5977,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                 activeScheduleTab.value = visibleScheduleTabs.value[index]?.id || scheduleTabs[index]?.id; 
                 nextTick(() => {
                     if (!scheduleSlider.value) return; 
-                    scheduleSlider.value.scrollTo({ left: scheduleSlider.value.clientWidth * index, behavior:"smooth" }); 
+                    jumpSlider(scheduleSlider.value, index); 
                     syncTabScroll(index, scheduleTabsScrollRef.value); 
                 });
             };
@@ -7563,7 +7576,7 @@ const exportPaperFormatToExcel = () => {
                 activeAssistTab.value = visibleAssistTabs.value[index].id; 
                 nextTick(() => {
                     if (!assistSlider.value) return; 
-                    assistSlider.value.scrollTo({ left: assistSlider.value.clientWidth * index, behavior: "smooth" }); 
+                    jumpSlider(assistSlider.value, index); 
                     syncTabScroll(index, assistTabsScrollRef.value); 
                 });
             };
@@ -7572,7 +7585,7 @@ const exportPaperFormatToExcel = () => {
                 if (!assistSlider.value) return;
                 const last = visibleAssistTabs.value.length - 1;
                 let index = Math.round(assistSlider.value.scrollLeft / assistSlider.value.clientWidth);
-                if (index > last) { index = last; assistSlider.value.scrollTo({ left: assistSlider.value.clientWidth * last }); }
+                if (index > last) { index = last; jumpSlider(assistSlider.value, last); }
                 if (visibleAssistTabs.value[index]) {
                     activeAssistTab.value = visibleAssistTabs.value[index].id;
                     syncTabScroll(index, assistTabsScrollRef.value);
@@ -8505,7 +8518,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 const idx = dashboardTabs.findIndex((t) => t.id === f.id);
                 dashView.value = f.id; cardsExpanded.value = false; activeDashboardTab.value = f.id;
                 nextTick(() => {
-                    if (slider.value) slider.value.scrollTo({ left: slider.value.clientWidth * idx, behavior: 'auto' });
+                    jumpSlider(slider.value, idx);
                     syncTabScroll(idx, tabsScrollRef.value);
                 });
             };
@@ -8533,12 +8546,12 @@ const goToConfirmStep = (onlyShift = false) => {
             const openSchedTab = (index) => {
                 const t = visibleScheduleTabs.value[index]; if (!t) return;
                 schedView.value = t.id; activeScheduleTab.value = t.id;
-                nextTick(() => { if (scheduleSlider.value) scheduleSlider.value.scrollTo({ left: scheduleSlider.value.clientWidth * index, behavior: 'auto' }); syncTabScroll(index, scheduleTabsScrollRef.value); });
+                nextTick(() => { jumpSlider(scheduleSlider.value, index); syncTabScroll(index, scheduleTabsScrollRef.value); });
             };
             const openAssistTab = (index) => {
                 const t = visibleAssistTabs.value[index]; if (!t) return;
                 assistView.value = t.id; activeAssistTab.value = t.id;
-                nextTick(() => { if (assistSlider.value) assistSlider.value.scrollTo({ left: assistSlider.value.clientWidth * index, behavior: 'auto' }); syncTabScroll(index, assistTabsScrollRef.value); });
+                nextTick(() => { jumpSlider(assistSlider.value, index); syncTabScroll(index, assistTabsScrollRef.value); });
             };
             const openRescueTab = (index) => { const t = rescueTabs[index]; if (!t) return; activeRescueTab.value = t.id; rescueView.value = t.id; };
             const myWeekShiftCount = computed(() => weekDates.value.filter((d) => isMyShift(d.fullDate)).length);
