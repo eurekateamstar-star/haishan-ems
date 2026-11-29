@@ -11,11 +11,13 @@
 //   SUPABASE_JWT_PRIVATE_KEY（機密 Secret）金鑰工具產生的私鑰 JWK（整段 JSON）
 // =====================================================================
 
-const ALLOWED_ORIGINS = ['https://eurekateamstar-star.github.io'];
+const ALLOWED_ORIGINS = ['https://eurekateamstar-star.github.io', 'https://haishan-ems.pages.dev'];
+// Cloudflare Pages 的預覽網址（例如 abc123.haishan-ems.pages.dev）也允許
+const isAllowed = (o) => ALLOWED_ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+\.haishan-ems\.pages\.dev$/.test(o || '');
 const TOKEN_TTL_SECONDS = 60 * 60; // 1 小時，到期前網頁會自動換新
 
 const corsHeaders = (origin) => ({
-  'Access-Control-Allow-Origin': ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+  'Access-Control-Allow-Origin': isAllowed(origin) ? origin : ALLOWED_ORIGINS[0],
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
   'Vary': 'Origin',
@@ -77,7 +79,7 @@ export default {
     if (request.method !== 'POST' || url.pathname !== '/auth/line') {
       return json({ ok: false, message: 'Not found' }, 404, origin);
     }
-    if (!ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, message: '來源不允許' }, 403, origin);
+    if (!isAllowed(origin)) return json({ ok: false, message: '來源不允許' }, 403, origin);
     if (!env.LINE_CHANNEL_ID || !env.SUPABASE_URL || !env.SUPABASE_JWT_PRIVATE_KEY) {
       return json({ ok: false, message: 'Worker 尚未設定完成' }, 500, origin);
     }
