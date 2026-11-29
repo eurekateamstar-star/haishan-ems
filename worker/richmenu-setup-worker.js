@@ -68,6 +68,30 @@ export default {
       const only = url.searchParams.get('only');
       const { richmenus = [] } = await call('GET', 'https://api.line.me/v2/bot/richmenu/list');
 
+      // ?relink=<新選單 ID>：不建新選單，只把舊的同名四格選單上的隊員搬過去，再刪掉舊的
+      //  （LINE 整批換選單一小時只能用幾次，被擋時之後再用這個補做）
+      const relink = url.searchParams.get('relink');
+      if (relink) {
+        const target = richmenus.find((r) => r.richMenuId === relink);
+        if (!target) throw new Error('找不到選單 ' + relink);
+        for (const o of richmenus.filter((r) => r.name === target.name && r.richMenuId !== relink)) {
+          const br = await fetch('https://api.line.me/v2/bot/richmenu/batch', {
+            method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ operations: [{ type: 'link', from: o.richMenuId, to: relink }] }) });
+          if (!br.ok) { log.push('整批換選單失敗：' + br.status + ' ' + (await br.text()).slice(0, 200)); continue; }
+          const requestId = br.headers.get('x-line-request-id');
+          let phase = 'ongoing';
+          for (let i = 0; i < 15 && phase === 'ongoing'; i++) {
+            await new Promise((r) => setTimeout(r, 1500));
+            const pr = await call('GET', `https://api.line.me/v2/bot/richmenu/progress/batch?requestId=${requestId}`).catch(() => ({}));
+            phase = pr.phase || 'ongoing';
+          }
+          log.push('隊員搬到新選單：' + (phase === 'succeeded' ? '完成' : phase));
+          if (phase === 'succeeded') { await call('DELETE', `https://api.line.me/v2/bot/richmenu/${o.richMenuId}`); log.push('刪除舊選單 ' + o.richMenuId); }
+        }
+        return page('✅ 完成', [...log, '', '回到 LINE 聊天室，關掉再重開就會看到新選單。'], true);
+      }
+
       for (const m of MENUS.filter((x) => !only || x.body.name === (only === 'member' ? 'ems-system-menu' : 'ems-entry-menu'))) {
         const olds = richmenus.filter((r) => r.name === m.body.name);
         // 1. 先建立新選單、上傳圖片
