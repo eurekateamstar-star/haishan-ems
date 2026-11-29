@@ -1515,7 +1515,7 @@
                 <div v-if="isAdmin && conView === '組織'" class="ov-wrap org org2" :class="{ dragging: orgDrag }">
                     <div class="og-top">
                         <div class="ov-hd"><b>分隊組織圖</b><small>{{ ovMembers.length }} 人・長按拖曳換位置</small></div>
-                        <section class="og-new org-z" data-drop="new" :class="{ hov: orgHover === 'new', has: orgTree.newbies.length }">
+                        <section v-if="orgTree.newbies.length" class="og-new org-z" data-drop="new" :class="{ hov: orgHover === 'new', has: orgTree.newbies.length }">
                             <div class="h"><i class="fa-solid fa-seedling"></i>新人區<b>{{ orgTree.newbies.length }}</b></div>
                             <div class="l"><button v-for="m in orgTree.newbies" :key="m.姓名" class="org-n nb" :class="{ lift: orgDrag && orgDrag.m.姓名 === m.姓名 }" @mousedown="orgStart($event, m)" @touchstart="orgStart($event, m)" @click="orgClick(m)">{{ m.姓名 }}</button><span v-if="!orgTree.newbies.length">還沒分小隊的人會在這裡</span></div>
                         </section>
@@ -1542,7 +1542,7 @@
                         </div>
                     </div>
                     <div class="og-edit"><button :class="{ on: orgEdit }" @click="orgEdit = !orgEdit"><i class="fa-solid" :class="orgEdit ? 'fa-check' : 'fa-pen'"></i>{{ orgEdit ? '完成' : '編輯小隊' }}</button><button v-if="orgEdit" class="add" @click="orgAddSquad"><i class="fa-solid fa-plus"></i>新增{{ orgNextName }}</button></div>
-                    <div class="ov-tip">點名字進個人編輯・按住名字半秒就能拖到別的位置（包括右上的新人區）</div>
+                    <div class="ov-tip">點名字進個人編輯・按住名字半秒就能拖到別的位置</div>
                 </div>
                 <div v-if="orgDrag && orgDrag.on" class="org-ghost" :style="{ left: orgDrag.x + 'px', top: orgDrag.y + 'px' }">{{ orgDrag.m.姓名 }}</div>
                 <div v-if="orgMove" class="rsheet-bg" style="z-index:96" @click.self="orgMove = null">
