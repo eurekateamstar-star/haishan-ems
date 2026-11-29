@@ -84,8 +84,15 @@ async function openSession() {
     if (p.ok) token = findToken(await p.text());
   }
   if (!token) throw new Error('找不到 __RequestVerificationToken（首頁 ' + r.status + '、' + html.length + ' 字；試過 ' + (tried.join('、') || '無') + '）');
+  // 首頁的驗證碼是「cookie 驗證碼:表單驗證碼」組在一起；查詢（POST）要把前半放 cookie、後半放表單
+  let formToken = token;
+  if (token.includes(':') && !jar.has('__RequestVerificationToken')) {
+    const [c, f] = token.split(':');
+    jar.set('__RequestVerificationToken', '__RequestVerificationToken=' + c);
+    formToken = f;
+  }
   const cookies = [...jar.values()].join('; ');
-  return { token, cookies };
+  return { token: formToken, header: token, cookies };
 }
 
 async function queryMohw(sess, idNumber, birthday) {
@@ -93,7 +100,7 @@ async function queryMohw(sess, idNumber, birthday) {
   const r = await fetch(MOHW_QUERY_URL, {
     method: 'POST', body,
     headers: {
-      'User-Agent': UA, Cookie: sess.cookies, Referer: MOHW_PAGE, RequestVerificationToken: sess.token, Origin: MOHW_PAGE.replace(/\/$/, ''),
+      'User-Agent': UA, Cookie: sess.cookies, Referer: MOHW_PAGE, RequestVerificationToken: sess.header, Origin: MOHW_PAGE.replace(/\/$/, ''),
       'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*; q=0.01',
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
     },
