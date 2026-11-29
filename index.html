@@ -1147,12 +1147,13 @@
                     </div>
 
                     <div>
-                        <label class="text-[11px] font-black text-slate-400 ml-1">生日（驗證身分用）</label>
-                        <input v-model="bindForm.birthday" type="date" class="med-input w-full p-4 font-bold bg-white mt-1">
-                    </div>
-                    <div v-cloak v-if="bindNeedId">
                         <label class="text-[11px] font-black text-slate-400 ml-1">身分證字號（驗證身分用）</label>
-                        <input v-model="bindForm.idNumber" @input="bindForm.idNumber = (bindForm.idNumber || '').toUpperCase()" maxlength="10" autocapitalize="characters" placeholder="例如 A123456789" class="med-input w-full p-4 font-bold bg-white mt-1">
+                        <input v-model="bindForm.idNumber" @input="bindForm.idNumber = (bindForm.idNumber || '').toUpperCase().replace(/[^A-Z0-9]/g, '')" maxlength="10" autocapitalize="characters" autocomplete="off" placeholder="例如 A123456789" class="med-input w-full p-4 font-bold bg-white mt-1">
+                    </div>
+                    <div>
+                        <label class="text-[11px] font-black text-slate-400 ml-1">生日（驗證身分用）</label>
+                        <input v-model="bindBdText" @blur="bindBdFix" inputmode="numeric" autocomplete="off" placeholder="例如 19900417 或 79.04.17" class="med-input w-full p-4 font-bold bg-white mt-1">
+                        <p v-cloak v-if="bindBdText" class="text-[12px] font-black ml-1 mt-1.5" :class="bindBdParsed ? 'text-emerald-600' : 'text-rose-500'">{{ bindBdParsed ? '✓ ' + bindBdLabel : '日期看不懂，請輸入像 19900417 或 79.04.17' }}</p>
                     </div>
 
                     <button @click="bindAndLogin" :disabled="bindLoading" class="med-btn w-full py-4 mt-2 transition-all tracking-widest text-[15px] font-black shadow-lg shadow-blue-200 disabled:opacity-60">
@@ -3958,6 +3959,32 @@ window.__openBook = function (a, e) {
             const bindableMembers = ref([]);
             const bindForm = ref({ squadId: '', memberId: '', birthday: '', idNumber: '' });
             const bindNeedId = ref(false);
+            // 生日輸入：19900417、1990/4/17、79.04.17、790417、0790417 都可以（兩、三位數年份當民國年）
+            const bindBdText = ref('');
+            const parseBirthday = (raw) => {
+                const t = String(raw || '').trim().replace(/[年月]/g, '.').replace(/日/g, '');
+                if (!t) return null;
+                let y, m, d;
+                const parts = t.split(/[.\/\-\s]+/).filter(Boolean);
+                if (parts.length === 3) { [y, m, d] = parts.map(Number); }
+                else if (/^\d+$/.test(t)) {
+                    if (t.length === 8) { y = +t.slice(0, 4); m = +t.slice(4, 6); d = +t.slice(6); }
+                    else if (t.length === 7) { y = +t.slice(0, 3); m = +t.slice(3, 5); d = +t.slice(5); }
+                    else if (t.length === 6) { y = +t.slice(0, 2); m = +t.slice(2, 4); d = +t.slice(4); }
+                    else return null;
+                } else return null;
+                if (!y || !m || !d) return null;
+                if (y < 1000) y += 1911;
+                const dt = new Date(Date.UTC(y, m - 1, d));
+                if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+                if (y < 1900 || dt > new Date()) return null;
+                return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            };
+            const bindBdParsed = computed(() => parseBirthday(bindBdText.value));
+            const bindBdLabel = computed(() => { const p = bindBdParsed.value; if (!p) return ''; const [y, m, d] = p.split('-').map(Number); return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}（民國 ${y - 1911} 年 ${m} 月 ${d} 日）`; });
+            watch(bindBdParsed, (v) => { bindForm.value.birthday = v || ''; });
+            const bindBdFix = () => { const p = bindBdParsed.value; if (p) bindBdText.value = p.replace(/-/g, '/'); };
+
             const bindLoading = ref(false);
             const currentSquadIdRef = ref(null);
             const myRole = ref('member');
@@ -5990,7 +6017,8 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                 const f = bindForm.value;
                 if (!f.squadId) return showAppAlert('error', '資料不全', '請選擇分隊。');
                 if (!f.memberId) return showAppAlert('error', '資料不全', '請選擇你的姓名。');
-                if (!f.birthday) return showAppAlert('error', '資料不全', '請輸入生日。');
+                if (!f.idNumber || !/^[A-Z][0-9]{9}$/.test(f.idNumber.trim().toUpperCase())) return showAppAlert('error', '資料不全', '請輸入正確的身分證字號（例如 A123456789）。');
+                if (!f.birthday) return showAppAlert('error', '資料不全', bindBdText.value ? '生日看不懂，請輸入像 19900417 或 79.04.17。' : '請輸入生日。');
                 bindLoading.value = true;
                 try {
                     const { data, error } = await sbClient.rpc('bind_member', {
@@ -8723,7 +8751,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, bindBdText, bindBdParsed, bindBdLabel, bindBdFix, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
