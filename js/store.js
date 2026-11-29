@@ -51,7 +51,7 @@ export const query = (ref, ...clauses) => {
 // ---------------------------------------------------------------------
 // 讀取：每個集合整包載入目前分隊的資料到記憶體（一個分隊約幾十人，量不大）
 // ---------------------------------------------------------------------
-const EMPTY_COLLECTIONS = new Set(['push_logs', 'system_news', 'mohw_records']);
+const EMPTY_COLLECTIONS = new Set(['push_logs', 'system_news']);
 const pad = (n) => String(n).padStart(2, '0');
 const hhmm = (t) => (t ? String(t).slice(0, 5) : '');
 const memberName = (id) => membersRows.find((m) => m.id === id)?.name || '';
@@ -82,6 +82,13 @@ const LOADERS = {
   async members() {
     membersRows = check(await sb.from('members').select(MEMBER_READ_COLS).eq('squad_id', squadId).order('sort_order').order('name'));
     return membersRows.map((r) => ({ id: r.id, data: memberToDoc(r) }));
+  },
+  // 衛福部受訓紀錄（爬蟲寫入）。文件 id 用姓名，跟舊平台一樣；表還沒建立時當作沒有資料
+  async mohw_records() {
+    const { data, error } = await sb.from('mohw_records').select('member_id, basic_info, training_data, extend_data, status, fetched_at').eq('squad_id', squadId);
+    if (error) return [];
+    await membersReady;
+    return data.filter((r) => r.status === 'ok').map((r) => ({ id: memberName(r.member_id), data: { basic_info: r.basic_info || {}, training_data: r.training_data || [], extend_data: r.extend_data || [], fetched_at: r.fetched_at } })).filter((i) => i.id);
   },
   async shifts() {
     const rows = check(await sb.from('shifts').select('*').eq('squad_id', squadId));
