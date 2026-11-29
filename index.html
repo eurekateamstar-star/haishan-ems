@@ -753,6 +753,22 @@
         .hr-t.big .gh b{font-size:15px}.hr-t.big .gh .n{font-size:17px}.hr-t.big .gh small{font-size:11px}
         .hr-t .pr td.lo{color:#dc2626;background:#fee2e2}.hr-t .pr td.hi{color:#15803d;background:#dcfce7}
         .hr-t td.tt{font-size:13px;font-weight:900;text-align:right;padding-right:2px}
+        /* 協勤時數：報表風（F1 只用字色） */
+        .hr-t.rpt{border-spacing:0;background:#fff;border-radius:8px;box-shadow:0 0 0 1px #cbd5e1;overflow:hidden}
+        .hr-t.rpt td{border-radius:0!important;border-bottom:1px solid #e2e8f0;border-right:1px solid #f1f5f9}
+        .hr-t.rpt td:last-child{border-right:0}
+        .hr-t.rpt .hd td{background:#f1f5f9;color:#334155;border-bottom:1px solid #cbd5e1}.hr-t.rpt .hd td.now{background:#0f172a;color:#fff}
+        .hr-t.rpt .gh td{padding:0;border-right:0;border-bottom:2px solid #0f172a}
+        .hr-t.rpt .gh button{background:#fff!important;background-image:none!important;box-shadow:none;color:#0f172a;border-radius:0;padding:10px 10px 8px}
+        .hr-t.rpt .gh .dot{width:10px;height:10px;border-radius:3px;flex:none}
+        .hr-t.rpt .gh .cnt{margin-left:auto;opacity:1;color:#475569}.hr-t.rpt .gh .ar{opacity:.6}
+        .hr-t.rpt .pr td,.hr-t.rpt .pr td.lo,.hr-t.rpt .pr td.hi,.hr-t.rpt .pr td.lv,.hr-t.rpt .pr td.fu{background:transparent}
+        .hr-t.rpt .pr td.lo{color:#dc2626}.hr-t.rpt .pr td.hi{color:#059669}.hr-t.rpt .pr td.lv{color:#d97706}
+        .hr-t.rpt .pr.me td{background:#f8fbff}.hr-t.rpt .pr.me td.nm{background:#eff6ff}
+        .hr-t.rpt .sub td{background:#f8fafc;font-weight:900;border-top:2px solid #0f172a;color:#0f172a}
+        .hr-t.rpt .sub td.nm b{font-size:inherit}
+        .hr-t.rpt.big .sub td{font-size:17px}.hr-t.rpt.big .sub{height:38px}.hr-t.rpt .sub{height:24px}
+        .hr-t.rpt td.tt{padding-right:6px}
         .hr-ft{text-align:center;font-size:10px;font-weight:800;color:#94a3b8;margin-top:8px}
         /* ===== 歷年時數：里程碑＋年份格 ===== */
         .hy{display:flex;flex-direction:column;gap:12px}
@@ -1297,17 +1313,18 @@
                                 <section class="hr">
                                     <div class="hr-hero tex tex-graphite"><svg aria-hidden="true" class="wbg" width="100%" height="100%" viewBox="0 0 354 196" preserveAspectRatio="none"><ellipse cx="300" cy="40" rx="60" ry="36" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="76" ry="47" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="92" ry="58" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="108" ry="69" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="124" ry="80" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="140" ry="91" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="156" ry="102" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="172" ry="113" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="188" ry="124" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="204" ry="135" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="220" ry="146" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="236" ry="157" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="252" ry="168" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="268" ry="179" fill="none" stroke="rgba(255,255,255,0.07)"/></svg><span class="wsheen"></span><div class="tex-top"><span class="wemb"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="flex flex-col"><span class="wtitle">{{ new Date().getFullYear() }} 協勤時數</span><span class="wen">TEAM DUTY HOURS</span></span><span class="tot"><b class="wemboss">{{ cleanValue(hrGroups.reduce((a, g) => a + g.total, 0)) }}</b> hr</span></div><div class="lg"><em class="lo">&lt;8 不足</em><em class="hi">&gt;25 超過</em><em>假 請假</em><small>點小隊標題可收合</small></div></div>
                                     <div class="hr-mode"><span>顯示</span><button :class="{ on: hrMode === '4' }" @click="hrMode = '4'">近 4 個月</button><button :class="{ on: hrMode === 'all' }" @click="hrMode = 'all'">全年</button></div>
-                                    <table class="hr-t" :class="{ big: hrMode === '4' }">
+                                    <table class="hr-t rpt" :class="{ big: hrMode === '4' }">
                                         <colgroup><col class="nm"><col v-for="i in hrMonths" :key="'c' + i"><col class="tt"></colgroup>
                                         <tr class="hd"><td></td><td v-for="i in hrMonths" :key="'h' + i" :class="{ now: i === hrNowM }">{{ hrMode === '4' ? i + '月' : i }}</td><td>{{ hrMode === '4' ? '全年' : '計' }}</td></tr>
                                         <template v-for="g in hrGroups" :key="g.name">
-                                            <tr class="gh"><td :colspan="hrMonths.length + 2"><button @click="hrToggle(g.name)" :style="{ background: g.c }"><b>{{ g.name }}</b><small>{{ g.list.length }} 人</small><span class="n">{{ cleanValue(g.total) }}</span><small>hr {{ hrClosed[g.name] ? '▾' : '▴' }}</small></button></td></tr>
+                                            <tr class="gh"><td :colspan="hrMonths.length + 2"><button @click="hrToggle(g.name)"><i class="dot" :style="{ background: g.c }"></i><b>{{ g.name }}</b><small class="cnt">{{ g.list.length }} 人・合計 {{ cleanValue(g.total) }} hr</small><small class="ar">{{ hrClosed[g.name] ? '▾' : '▴' }}</small></button></td></tr>
                                             <template v-cloak v-if="!hrClosed[g.name]">
                                                 <tr v-for="m in g.list" :key="m.姓名" class="pr" :class="{ me: m.姓名 === userData.姓名 }">
                                                     <td class="nm" :style="{ boxShadow: 'inset 3px 0 0 ' + g.c }"><b>{{ m.姓名 }}</b><small>{{ m.duty_title || '隊員' }}</small></td>
                                                     <td v-for="i in hrMonths" :key="i" :class="hrCls(m, i)" :style="hrBg(m, i)">{{ hrTxt(m, i) }}</td>
                                                     <td class="tt" :style="{ color: g.c }">{{ cleanValue(dynamicMemberHours[m.姓名]?.total || 0) }}</td>
                                                 </tr>
+                                                <tr class="sub"><td class="nm"><b>小計</b></td><td v-for="i in hrMonths" :key="'s' + i">{{ i > hrNowM ? '' : cleanValue(hrSub(g, i)) }}</td><td class="tt">{{ cleanValue(g.total) }}</td></tr>
                                             </template>
                                         </template>
                                     </table>
@@ -6079,6 +6096,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const hrTxt = (m, i) => isMonthOnLeave(m, i) ? '假' : (i > hrNowM ? '' : cleanValue(hrVal(m, i)));
             const hrCls = (m, i) => { if (isMonthOnLeave(m, i)) return 'lv'; if (i > hrNowM) return 'fu'; const v = hrVal(m, i); return v > 25 ? 'hi' : (v < 8 && i < hrNowM ? 'lo' : ''); };
             const hrBg = () => null;
+            const hrSub = (g, i) => g.list.reduce((t, m) => t + hrVal(m, i), 0);
             const hyYears = computed(() => yearlyHistoryList.value.map((t) => ({ ...t, h: Number(t.hours) || 0 })).filter((t) => t.h > 0 || t.isCurrent));
             const hyTotal = computed(() => hyYears.value.reduce((a, t) => a + t.h, 0));
             const hyAvg = computed(() => hyYears.value.length ? Math.round(hyTotal.value / hyYears.value.length) : 0);
@@ -8705,7 +8723,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
