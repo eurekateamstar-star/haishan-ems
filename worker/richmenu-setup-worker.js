@@ -19,9 +19,10 @@ const richMenu = {
   name: MENU_NAME,
   chatBarText: '開啟系統',
   areas: [
-    { bounds: { x: 0,    y: 0, width: 833, height: 843 }, action: { type: 'uri', label: '首頁', uri: LIFF } },
-    { bounds: { x: 833,  y: 0, width: 834, height: 843 }, action: { type: 'uri', label: '排班', uri: LIFF + '?page=schedule' } },
-    { bounds: { x: 1667, y: 0, width: 833, height: 843 }, action: { type: 'uri', label: '協勤', uri: LIFF + '?page=assistance' } },
+    { bounds: { x: 0,    y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '首頁', uri: LIFF } },
+    { bounds: { x: 625,  y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '排班', uri: LIFF + '?page=schedule' } },
+    { bounds: { x: 1250, y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '協勤', uri: LIFF + '?page=assistance' } },
+    { bounds: { x: 1875, y: 0, width: 625, height: 843 }, action: { type: 'uri', label: '救護', uri: LIFF + '?page=rescue' } },
   ],
 };
 
