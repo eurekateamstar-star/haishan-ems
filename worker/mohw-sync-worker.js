@@ -54,7 +54,8 @@ function findToken(html) {
     const v = tag.match(/value\s*=\s*["']([^"']+)["']/i);
     if (v) return v[1];
   }
-  const js = html.match(/__RequestVerificationToken["']?\s*[:=,]\s*["']([A-Za-z0-9_\-]{40,})["']/);
+  // 衛福部是寫在 JS 裡：xhr.setRequestHeader('RequestVerificationToken', '…')
+  const js = html.match(/RequestVerificationToken["']?\s*[:=,]\s*["']([A-Za-z0-9_\-:]{20,})["']/);
   return js ? js[1] : '';
 }
 
@@ -92,7 +93,7 @@ async function queryMohw(sess, idNumber, birthday) {
   const r = await fetch(MOHW_QUERY_URL, {
     method: 'POST', body,
     headers: {
-      'User-Agent': UA, Cookie: sess.cookies, Referer: MOHW_PAGE, Origin: MOHW_PAGE.replace(/\/$/, ''),
+      'User-Agent': UA, Cookie: sess.cookies, Referer: MOHW_PAGE, RequestVerificationToken: sess.token, Origin: MOHW_PAGE.replace(/\/$/, ''),
       'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*; q=0.01',
       'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
     },

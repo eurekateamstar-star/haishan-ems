@@ -88,17 +88,17 @@ class Supabase:
 def get_token(session):
     r = session.get(MOHW_PAGE, timeout=30)
     r.raise_for_status()
-    m = TOKEN_RE.search(r.text)
+    m = TOKEN_RE.search(r.text) or re.search(r"RequestVerificationToken['\"]?\s*[:=,]\s*['\"]([A-Za-z0-9_\-:]{20,})['\"]", r.text)
     if not m:
         raise RuntimeError('首頁找不到 __RequestVerificationToken，網站可能改版了')
-    return m.group(1) or m.group(2)
+    return next(g for g in m.groups() if g)
 
 
 def query_mohw(session, token, id_number, birthday):
     """回傳 (basic_info, training_data, extend_data)；查不到回傳 None"""
     r = session.post(MOHW_QUERY_URL, timeout=30,
                      data={'ID': id_number.upper(), 'BIRTHDAY': birthday, '__RequestVerificationToken': token},
-                     headers={'Referer': MOHW_PAGE, 'Origin': MOHW_PAGE.rstrip('/'), 'X-Requested-With': 'XMLHttpRequest',
+                     headers={'RequestVerificationToken': token, 'Referer': MOHW_PAGE, 'Origin': MOHW_PAGE.rstrip('/'), 'X-Requested-With': 'XMLHttpRequest',
                               'Accept': 'application/json, text/javascript, */*; q=0.01'})
     r.raise_for_status()
     try:
