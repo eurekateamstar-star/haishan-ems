@@ -20,6 +20,29 @@
     <style>[v-cloak]{display:none !important;}</style>
     <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script>
+    // LINE 裡往下滑會把整個平台縮小（LIFF 最小化）。
+    // 做法：手指往下拉、而且上面已經沒有東西可捲時，不讓這個拖曳傳到 LINE 的視窗。
+    (function () {
+        var startY = 0, startX = 0;
+        var canScrollUp = function (el) {
+            for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+                var cs = getComputedStyle(el);
+                if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) return true;
+            }
+            return false;
+        };
+        document.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1) return;
+            startY = e.touches[0].clientY; startX = e.touches[0].clientX;
+        }, { passive: true });
+        document.addEventListener('touchmove', function (e) {
+            if (e.touches.length !== 1) return;
+            var dy = e.touches[0].clientY - startY, dx = e.touches[0].clientX - startX;
+            if (dy > 0 && Math.abs(dy) > Math.abs(dx) && !canScrollUp(e.target) && e.cancelable) e.preventDefault();
+        }, { passive: false });
+    })();
+    </script>
+    <script>
         // ===== 新系統設定 =====
         window.APP_CONFIG = {
             liffId: "2012765865-adJrZdwg",
