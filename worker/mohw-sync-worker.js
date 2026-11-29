@@ -1,0 +1,145 @@
+// =====================================================================
+// 海山救護系統：衛福部 EMT 受訓紀錄自動同步（Cloudflare Worker，排程執行）
+//
+// 每次排程執行：挑「最久沒更新」的幾位隊員（BATCH 人），到衛福部
+// 「受訓紀錄及效期查詢」查詢，結果寫進 Supabase 的 mohw_records。
+// 每小時跑一次、每次 BATCH 人，全隊幾個小時內就會輪完一圈；
+// 每個人 MIN_AGE_HOURS 小時內查過就不重查。
+//
+// Cloudflare Worker 的「設定 → 變數和機密」：
+//   SUPABASE_URL          （一般變數）https://xxxx.supabase.co
+//   SUPABASE_SERVICE_KEY  （機密 Secret）Supabase service_role 金鑰
+//   RUN_KEY               （機密 Secret）自己設一串亂碼，手動執行時用
+// 「設定 → 觸發事件 → Cron 觸發」：0 * * * *（每小時）
+//
+// 手動執行一次：開 https://<worker 網址>/run?key=<RUN_KEY>
+// 記錄只會出現人數與結果，不會出現姓名、身分證、生日。
+// =====================================================================
+
+const MOHW_PAGE = 'https://ems.mohw.gov.tw/';
+const MOHW_QUERY_URL = 'https://ems.mohw.gov.tw/EMTHome/QueryEMTTrainInfo';
+const BATCH = 8;               // 每次最多查幾人（免費方案每次最多 50 個對外請求）
+const MIN_AGE_HOURS = 24 * 6;  // 6 天內查過的人先跳過
+const DELAY_MS = [3000, 6000]; // 每個人之間隨機停幾毫秒，避免造成衛福部網站負擔
+const DROP_FIELDS = new Set(['R_NNI_ID', 'R_NNI_NAME', 'R_NNI_BIRTHDAY', 'R_TRAIN_COURSE_PARAM']);
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rand = ([a, b]) => a + Math.floor(Math.random() * (b - a));
+
+function sb(env) {
+  const base = env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/';
+  const h = { apikey: env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_KEY, 'Content-Type': 'application/json' };
+  return {
+    async get(path) {
+      const r = await fetch(base + path, { headers: h });
+      if (!r.ok) throw new Error('Supabase 讀取失敗 ' + r.status + '：' + (await r.text()).slice(0, 200));
+      return r.json();
+    },
+    async upsert(rows) {
+      if (!rows.length) return;
+      const r = await fetch(base + 'mohw_records?on_conflict=member_id', {
+        method: 'POST', headers: { ...h, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows),
+      });
+      if (!r.ok) throw new Error('Supabase 寫入失敗 ' + r.status + '：' + (await r.text()).slice(0, 200));
+    },
+  };
+}
+
+// 衛福部會在首頁發一組防偽驗證碼（cookie + 頁面上的隱藏欄位），查詢時要一起帶回去
+async function openSession() {
+  const r = await fetch(MOHW_PAGE, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
+  if (!r.ok) throw new Error('衛福部首頁回應 ' + r.status);
+  const html = await r.text();
+  const m = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/) || html.match(/value="([^"]+)"[^>]*name="__RequestVerificationToken"/);
+  if (!m) throw new Error('首頁找不到 __RequestVerificationToken，網站可能改版了');
+  const cookies = (r.headers.getSetCookie ? r.headers.getSetCookie() : [r.headers.get('set-cookie') || ''])
+    .map((c) => c.split(';')[0]).filter(Boolean).join('; ');
+  return { token: m[1], cookies };
+}
+
+async function queryMohw(sess, idNumber, birthday) {
+  const body = new URLSearchParams({ ID: idNumber.toUpperCase(), BIRTHDAY: birthday, __RequestVerificationToken: sess.token });
+  const r = await fetch(MOHW_QUERY_URL, {
+    method: 'POST', body,
+    headers: {
+      'User-Agent': UA, Cookie: sess.cookies, Referer: MOHW_PAGE, Origin: MOHW_PAGE.replace(/\/$/, ''),
+      'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json, text/javascript, */*; q=0.01',
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+    },
+  });
+  if (!r.ok) throw new Error('衛福部查詢回應 ' + r.status);
+  let j;
+  try { j = await r.json(); } catch { throw new Error('回應不是 JSON（驗證碼可能過期）'); }
+  if (!j.Success) return null;
+  const s = (k) => (typeof j[k] === 'string' ? j[k].trim() : j[k] ?? '');
+  const clean = (rows) => (rows || []).map((x) => Object.fromEntries(Object.entries(x || {}).filter(([k, v]) => !DROP_FIELDS.has(k) && v !== null)));
+  return {
+    basic_info: {
+      '姓名': s('EMT_NAME'), '資格': s('EMT_TYPE'), '服務狀態': s('EMT_SERVICE_TYPE'), '服務單位': s('EMT_SERVICE_DEPT'),
+      '累計時數': s('EMT_NNI_SUM_HOUR'), '必修時數': s('EMT_NNI_REQUIRED_HOUR'),
+      '系統有效期間': s('EMT_NNI_EDATE') ? `${s('EMT_NNI_SDATE')} 至 ${s('EMT_NNI_EDATE')}` : '',
+      '證書有效期間': s('NEW_NNI_EDATE') ? `${s('NEW_NNI_SDATE')} 至 ${s('NEW_NNI_EDATE')}` : '',
+      '說明': s('EMT_NNI_SUM_HOUR_TXT'),
+    },
+    training_data: clean(j.EMT_TRAIN_HISTORY),
+    extend_data: clean(j.EMT_NURSE_EXTEND),
+  };
+}
+
+async function runSync(env, { force = false } = {}) {
+  const db = sb(env);
+  const people = await db.get('members?select=id,squad_id,birthday,id_number&is_suspended=eq.false&id_number=not.is.null&birthday=not.is.null');
+  const done = await db.get('mohw_records?select=member_id,fetched_at');
+  const last = new Map(done.map((d) => [d.member_id, Date.parse(d.fetched_at) || 0]));
+  const cutoff = Date.now() - MIN_AGE_HOURS * 3600e3;
+  const todo = people
+    .filter((p) => force || (last.get(p.id) || 0) < cutoff)
+    .sort((a, b) => (last.get(a.id) || 0) - (last.get(b.id) || 0))
+    .slice(0, BATCH);
+  const stat = { total: people.length, picked: todo.length, ok: 0, not_found: 0, error: 0 };
+  if (!todo.length) return stat;
+
+  let sess = await openSession();
+  const rows = [];
+  for (let i = 0; i < todo.length; i++) {
+    const p = todo[i];
+    const row = { member_id: p.id, squad_id: p.squad_id, fetched_at: new Date().toISOString() };
+    try {
+      let res;
+      try { res = await queryMohw(sess, p.id_number, p.birthday); }
+      catch (e) { if (!/JSON/.test(e.message)) throw e; sess = await openSession(); res = await queryMohw(sess, p.id_number, p.birthday); }
+      if (res) { Object.assign(row, res, { status: 'ok', message: null }); stat.ok++; }
+      else { Object.assign(row, { status: 'not_found', message: '衛福部查無資料' }); stat.not_found++; }
+    } catch (e) {
+      Object.assign(row, { status: 'error', message: String(e.message || e).slice(0, 300) }); stat.error++;
+    }
+    rows.push(row);
+    if (i < todo.length - 1) await sleep(rand(DELAY_MS));
+  }
+  // 一次寫回，減少對外請求數（同一批的欄位要一樣）
+  const full = rows.map((r) => ({ basic_info: {}, training_data: [], extend_data: [], ...r }));
+  const okRows = full.filter((r) => r.status === 'ok');
+  const badRows = rows.filter((r) => r.status !== 'ok'); // 失敗的不要蓋掉之前成功的資料
+  await db.upsert(okRows);
+  await db.upsert(badRows.map(({ member_id, squad_id, fetched_at, status, message }) => ({ member_id, squad_id, fetched_at, status, message })));
+  return stat;
+}
+
+export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runSync(env).then((s) => console.log('同步結果', JSON.stringify(s))).catch((e) => console.log('同步失敗', e.message)));
+  },
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname !== '/run' || !env.RUN_KEY || url.searchParams.get('key') !== env.RUN_KEY) {
+      return new Response('Not found', { status: 404 });
+    }
+    try {
+      const s = await runSync(env, { force: url.searchParams.get('force') === '1' });
+      return new Response(JSON.stringify({ ok: true, 結果: s }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    } catch (e) {
+      return new Response(JSON.stringify({ ok: false, error: e.message }), { status: 500, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+    }
+  },
+};
