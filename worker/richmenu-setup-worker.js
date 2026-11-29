@@ -25,7 +25,7 @@ const MENUS = [
     },
   },
   {
-    image: RAW + 'richmenu-member-illus.jpg', type: 'image/jpeg', isDefault: false,
+    image: RAW + 'richmenu-member-illus2.jpg', type: 'image/jpeg', isDefault: false,
     body: {
       size: { width: 2500, height: 1686 }, selected: true, name: 'ems-system-menu', chatBarText: '開啟系統',
       areas: [
@@ -110,11 +110,11 @@ export default {
           log.push('已設為預設選單（所有人先看到入口）');
         } else {
           // 2b. 四格選單：原本已經換成四格的人，整批換到新選單（不用重新登入）
-          for (const o of olds) {
-            // 這個 API 的 requestId 放在回應的 header（X-Line-Request-Id）
+          //     所有舊選單放在同一次請求裡（LINE 這個 API 一小時只能用幾次）
+          if (olds.length) {
             const br = await fetch('https://api.line.me/v2/bot/richmenu/batch', {
               method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ operations: [{ type: 'link', from: o.richMenuId, to: richMenuId }] }) });
+              body: JSON.stringify({ operations: olds.map((o) => ({ type: 'link', from: o.richMenuId, to: richMenuId })) }) });
             const requestId = br.ok ? br.headers.get('x-line-request-id') : null;
             if (!br.ok) log.push('整批換選單失敗：' + br.status + ' ' + (await br.text()).slice(0, 200));
             let phase = requestId ? 'ongoing' : 'failed';
