@@ -91,14 +91,22 @@ def get_token(session):
     m = TOKEN_RE.search(r.text) or re.search(r"RequestVerificationToken['\"]?\s*[:=,]\s*['\"]([A-Za-z0-9_\-:]{20,})['\"]", r.text)
     if not m:
         raise RuntimeError('首頁找不到 __RequestVerificationToken，網站可能改版了')
-    return next(g for g in m.groups() if g)
+    tok = next(g for g in m.groups() if g)
+    # 「cookie 驗證碼:表單驗證碼」：前半放 cookie、後半放表單
+    if ':' in tok and '__RequestVerificationToken' not in session.cookies:
+        c, f = tok.split(':', 1)
+        session.cookies.set('__RequestVerificationToken', c, domain='ems.mohw.gov.tw')
+        session.header_token = tok
+        return f
+    session.header_token = tok
+    return tok
 
 
 def query_mohw(session, token, id_number, birthday):
     """回傳 (basic_info, training_data, extend_data)；查不到回傳 None"""
     r = session.post(MOHW_QUERY_URL, timeout=30,
                      data={'ID': id_number.upper(), 'BIRTHDAY': birthday, '__RequestVerificationToken': token},
-                     headers={'RequestVerificationToken': token, 'Referer': MOHW_PAGE, 'Origin': MOHW_PAGE.rstrip('/'), 'X-Requested-With': 'XMLHttpRequest',
+                     headers={'RequestVerificationToken': getattr(session, 'header_token', token), 'Referer': MOHW_PAGE, 'Origin': MOHW_PAGE.rstrip('/'), 'X-Requested-With': 'XMLHttpRequest',
                               'Accept': 'application/json, text/javascript, */*; q=0.01'})
     r.raise_for_status()
     try:
