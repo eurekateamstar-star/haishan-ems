@@ -194,7 +194,7 @@
     
         /* ===== 新版介面（卡片錢包＋膠囊分頁） ===== */
         .ui-i{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.ui-i .d{fill:currentColor;fill-opacity:.2;stroke:none}
-        .wallet-wrap{flex-shrink:0;padding:2px 20px 0}
+        .wallet-wrap{flex-shrink:0;padding:2px 20px 10px}
         .wallet{position:relative;transition:height .38s cubic-bezier(.4,0,.2,1);border-radius:20px;overflow:hidden}
         .wcard{position:absolute;left:0;right:0;height:196px;border-radius:20px;box-sizing:border-box;padding:8px 18px 14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:top .38s cubic-bezier(.4,0,.2,1),opacity .3s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35),0 -4px 14px rgba(15,23,42,.16)}
         .wcard>*{position:relative}
@@ -1139,7 +1139,7 @@
         <!-- 首頁 -->
         <div v-cloak v-if="currPage === 'dashboard'" class="dashboard-wrapper fade-in pg-blue">
            <!-- 新版：卡片錢包 -->
-           <div class="wallet-wrap">
+           <div class="wallet-wrap" @touchstart="onPageTouchStart($event)" @touchmove="onPageTouchMove($event)">
                 <div class="wallet" :style="{ height: cardsExpanded ? '276px' : '50px' }">
                     <div class="wcard w-red" :style="walletStyle(2)">
                         <svg aria-hidden="true" class="wbg" width="100%" height="100%" viewBox="0 0 354 196" preserveAspectRatio="none"><ellipse cx="300" cy="40" rx="60" ry="36" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="76" ry="47" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="92" ry="58" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="108" ry="69" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="124" ry="80" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="140" ry="91" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="156" ry="102" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="172" ry="113" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="188" ry="124" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="204" ry="135" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="220" ry="146" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="236" ry="157" fill="none" stroke="rgba(255,255,255,0.07)"/><ellipse cx="300" cy="40" rx="252" ry="168" fill="none" stroke="rgba(255,255,255,0.045)"/><ellipse cx="300" cy="40" rx="268" ry="179" fill="none" stroke="rgba(255,255,255,0.07)"/></svg><span class="wmark"><svg aria-hidden="true" width="170" height="170" viewBox="0 0 24 24"><g fill="#ffffff"><rect x="9.6" y="1.5" width="4.8" height="21" rx=".6"></rect><rect x="9.6" y="1.5" width="4.8" height="21" rx=".6" transform="rotate(60 12 12)"></rect><rect x="9.6" y="1.5" width="4.8" height="21" rx=".6" transform="rotate(120 12 12)"></rect></g><path d="M12 5.5v13" stroke="rgba(0,0,0,0)" stroke-width="1.1" stroke-linecap="round"></path><path d="M10.6 8c1.8.6 1.8 1.8 0 2.4s-1.8 1.8 0 2.4 1.8 1.8 0 2.4" fill="none" stroke="rgba(0,0,0,0)" stroke-width="1" stroke-linecap="round"></path></svg></span><span class="wsheen"></span>
@@ -1163,7 +1163,6 @@
                         <button v-cloak v-if="walletTappable(0)" class="wtap" @click="walletTap(0)" :aria-label="cardsExpanded ? '切換到救護義消・協勤卡' : '展開卡片'"></button>
                     </div>
                 </div>
-                <button class="whandle" @click="cardsExpanded = !cardsExpanded" :aria-label="cardsExpanded ? '收合卡片' : '展開卡片'"><span></span>{{ cardsExpanded ? '收合' : '展開' }}</button>
            </div>
 
            <!-- 新版：首頁總覽 -->
@@ -6019,10 +6018,10 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const syncTabScroll = (index, container) => { nextTick(() => { if (!container) return; const tabEls = container.querySelectorAll('.tab-item'); if (tabEls[index]) tabEls[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }); };
             const onSliderScroll = () => { if (!slider.value) return; const index = Math.round(slider.value.scrollLeft / slider.value.clientWidth); if (dashboardTabs[index]) { activeDashboardTab.value = dashboardTabs[index].id; syncTabScroll(index, tabsScrollRef.value); } };
             const onScheduleSliderScroll = () => { if (!scheduleSlider.value) return; const index = Math.round(scheduleSlider.value.scrollLeft / scheduleSlider.value.clientWidth); if (visibleScheduleTabs.value[index]) { activeScheduleTab.value = visibleScheduleTabs.value[index].id; syncTabScroll(index, scheduleTabsScrollRef.value); } };
-            const onPageScroll = (event, idx) => { if (event.target.scrollTop > 80) cardsExpanded.value = false; };
+            const onPageScroll = (event, idx) => { if (event.target.scrollTop > 12) cardsExpanded.value = false; };
             let touchStartY = 0;
             const onPageTouchStart = (event) => { touchStartY = event.touches[0].clientY; };
-            const onPageTouchMove = (event) => { const el = event.currentTarget; const dy = event.touches[0].clientY - touchStartY; if (el.scrollTop === 0 && dy > 40 && !cardsExpanded.value) cardsExpanded.value = true; };
+            const onPageTouchMove = (event) => { const el = event.currentTarget; const dy = event.touches[0].clientY - touchStartY; if (dy < -24 && cardsExpanded.value) { cardsExpanded.value = false; return; } if (el.scrollTop === 0 && dy > 40 && !cardsExpanded.value && !el.classList.contains('wallet-wrap')) cardsExpanded.value = true; }; // 往上滑收合卡片；點卡片展開
             
             const TITLE_ORDER_WEIGHTS = ['分隊長', '副分隊長', '幹事', '助理幹事', '小隊長', '副小隊長', '隊員'];
             const getTitleWeight = (title) => {
