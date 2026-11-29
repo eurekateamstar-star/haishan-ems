@@ -3772,7 +3772,6 @@
         <div class="me-hd"><span class="av"><img v-if="meAvatar" :src="meAvatar" referrerpolicy="no-referrer" alt="" @error="meAvatarBad = true"><template v-else>{{ userData.姓名?.charAt(0) }}</template></span><div><b>{{ userData.姓名 }}</b><small>{{ currentSquadName ? currentSquadName + '分隊' : '' }}・{{ userData['duty_title'] || '隊員' }}</small></div></div>
         <button v-if="isAdmin" @click="meOpenConsole"><i class="fa-solid fa-satellite-dish"></i>隊員主控台<em class="go">›</em></button>
         <button @click="meMenu = false; openNewsModal()"><i class="fa-solid fa-bell"></i>最新消息<em v-if="unreadCount > 0" class="bd">{{ unreadCount }}</em></button>
-        <button @click="hideNums = !hideNums"><i class="fa-solid" :class="hideNums ? 'fa-eye-slash' : 'fa-eye'"></i>隱藏首頁數字<em class="sw" :class="{ on: hideNums }"><i></i></em></button>
         <label v-if="isSuperAdmin" class="me-row"><i class="fa-solid fa-right-left"></i>切換分隊
             <select :value="currentSquadIdRef" @change="meMenu = false; switchSquad($event.target.value)"><option v-for="sq in squads" :key="sq.id" :value="sq.id">{{ sq.name }}分隊</option></select></label>
         <button class="out" @click="meMenu = false; logout()"><i class="fa-solid fa-power-off"></i>登出</button>
