@@ -86,8 +86,12 @@ export default {
         } else {
           // 2b. 四格選單：原本已經換成四格的人，整批換到新選單（不用重新登入）
           for (const o of olds) {
-            const { requestId } = await call('POST', 'https://api.line.me/v2/bot/richmenu/batch',
-              JSON.stringify({ operations: [{ type: 'link', from: o.richMenuId, to: richMenuId }] }), { 'Content-Type': 'application/json' }).catch(() => ({}));
+            // 這個 API 的 requestId 放在回應的 header（X-Line-Request-Id）
+            const br = await fetch('https://api.line.me/v2/bot/richmenu/batch', {
+              method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ operations: [{ type: 'link', from: o.richMenuId, to: richMenuId }] }) });
+            const requestId = br.ok ? br.headers.get('x-line-request-id') : null;
+            if (!br.ok) log.push('整批換選單失敗：' + br.status + ' ' + (await br.text()).slice(0, 200));
             let phase = requestId ? 'ongoing' : 'failed';
             for (let i = 0; i < 15 && phase === 'ongoing'; i++) {
               await new Promise((r) => setTimeout(r, 1500));
