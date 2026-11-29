@@ -1069,19 +1069,20 @@
         .ems-splash{position:fixed;inset:0;z-index:9000;background:linear-gradient(180deg,#fff,#f4f7fb);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:60px;color:#1e293b}
         .ems-splash .glow{position:absolute;left:50%;top:calc(50% - 140px);width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.18),transparent 65%);animation:esGw 4s ease infinite}
         .ems-splash svg{width:170px;height:170px;overflow:visible;position:relative}
-        .ems-splash .sol{position:relative;width:170px;height:170px;-webkit-mask:url(img/star-of-life.png) center/contain no-repeat;mask:url(img/star-of-life.png) center/contain no-repeat;animation:esPop 4s cubic-bezier(.2,.8,.2,1) infinite}
-        .ems-splash .sol .fill{position:absolute;inset:0;background:linear-gradient(180deg,#2563eb,#1d4ed8 55%,#1e3a8a);clip-path:inset(100% 0 0 0);animation:esFill 4s cubic-bezier(.65,0,.35,1) infinite}
-        .ems-splash .sol .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;animation:esShine 4s ease-in-out infinite}
-        @keyframes esPop{0%{transform:scale(.82);opacity:0}12%{opacity:1}40%,85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
-        @keyframes esFill{0%,8%{clip-path:inset(100% 0 0 0)}45%,100%{clip-path:inset(0 0 0 0)}}
-        @keyframes esShine{0%,50%{background-position:150% 0}75%,100%{background-position:-60% 0}}
-        .ems-splash .arm{fill:#1d4ed8;stroke:#1d4ed8;stroke-width:2;stroke-dasharray:600;stroke-dashoffset:600;fill-opacity:0;animation:esDr 4s cubic-bezier(.65,0,.35,1) infinite}
-        .ems-splash .rod{stroke:#fff;stroke-width:5;stroke-linecap:round;fill:none;opacity:0;animation:esRd 4s ease infinite}
-        .ems-splash .snake{stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:esSn 4s ease infinite}
-        @keyframes esDr{0%{stroke-dashoffset:600;fill-opacity:0}35%{stroke-dashoffset:0;fill-opacity:0}50%,85%{stroke-dashoffset:0;fill-opacity:1}100%{stroke-dashoffset:0;fill-opacity:0;opacity:0}}
-        @keyframes esRd{0%,45%{opacity:0}55%,85%{opacity:1}100%{opacity:0}}
-        @keyframes esSn{0%,50%{stroke-dashoffset:120}70%,85%{stroke-dashoffset:0;opacity:1}100%{opacity:0}}
         @keyframes esGw{0%,40%{opacity:0;transform:scale(.8)}60%,85%{opacity:1;transform:scale(1)}100%{opacity:0}}
+        .ems-splash .arm{fill:#1d4ed8;fill-opacity:0;stroke:#1d4ed8;stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:esDr 4s cubic-bezier(.65,0,.35,1) infinite}
+        .ems-splash .inl{fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:esIn 4s ease infinite}
+        .ems-splash .rod{fill:#fff;stroke:#1e3a8a;stroke-width:.8;transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:esRd 4s ease infinite}
+        .ems-splash .snk-b,.ems-splash .snk{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:esSn 4s ease infinite}
+        .ems-splash .snk-b{stroke:#1e3a8a;stroke-width:6.4}.ems-splash .snk{stroke:#fff;stroke-width:4.2}
+        .ems-splash .head{fill:#fff;stroke:#1e3a8a;stroke-width:1;opacity:0;animation:esHd 4s ease infinite}
+        .ems-splash svg.sol2{width:170px;height:170px;overflow:visible;position:relative;animation:esOut 4s ease infinite}
+        @keyframes esDr{0%{stroke-dashoffset:100;fill-opacity:0}30%{stroke-dashoffset:0;fill-opacity:0}40%,100%{stroke-dashoffset:0;fill-opacity:1}}
+        @keyframes esIn{0%,38%{stroke-dashoffset:100}50%,100%{stroke-dashoffset:0}}
+        @keyframes esRd{0%,48%{transform:scaleY(0)}58%,100%{transform:scaleY(1)}}
+        @keyframes esSn{0%,55%{stroke-dashoffset:-100;opacity:0}57%{stroke-dashoffset:-100;opacity:1}78%,100%{stroke-dashoffset:0;opacity:1}}
+        @keyframes esHd{0%,55%{opacity:0}60%,100%{opacity:1}}
+        @keyframes esOut{0%,88%{opacity:1}100%{opacity:0}}
         .ems-splash .tt{margin-top:46px;text-align:center}
         .ems-splash .tt b{display:block;font-size:30px;font-weight:900;letter-spacing:-.5px}
         .ems-splash .tt span{display:block;margin-top:6px;font-size:14px;font-weight:800;color:#64748b;letter-spacing:4px}
@@ -1098,7 +1099,13 @@
     <!-- 登入動畫（Vue 載入前就會顯示；登入完成後消失） -->
     <transition name="esfade"><div v-if="authLoading || splashHold" class="ems-splash" aria-label="LINE 登入中">
         <div class="glow"></div>
-        <div class="sol"><i class="fill"></i><i class="shine"></i></div>
+        <svg class="sol2" viewBox="-60 -60 120 120">
+            <path class="arm" pathLength="100" d="M-9-55h18v39.4l34.1-19.7 9 15.6L18 0l34.1 19.7-9 15.6L9 15.6V55H-9V15.6l-34.1 19.7-9-15.6L-18 0l-34.1-19.7 9-15.6L-9-15.6z"/>
+            <path class="inl" pathLength="100" d="M-9-55h18v39.4l34.1-19.7 9 15.6L18 0l34.1 19.7-9 15.6L9 15.6V55H-9V15.6l-34.1 19.7-9-15.6L-18 0l-34.1-19.7 9-15.6L-9-15.6z" transform="scale(.86)"/>
+            <rect class="rod" x="-3.6" y="-43" width="7.2" height="86" rx="3.6"/>
+            <path class="snk-b" pathLength="100" d="M-6,-28 C2,-33 10,-27 6,-21 C2,-16 -9,-15 -9,-8 C-9,-1 9,0 9,7 C9,14 -8,14 -8,21 C-8,27 5,28 5,33 C5,37 1,39 -1,40"/><path class="snk" pathLength="100" d="M-6,-28 C2,-33 10,-27 6,-21 C2,-16 -9,-15 -9,-8 C-9,-1 9,0 9,7 C9,14 -8,14 -8,21 C-8,27 5,28 5,33 C5,37 1,39 -1,40"/>
+            <ellipse class="head" cx="-7" cy="-27.6" rx="4.4" ry="2.7" transform="rotate(-20 -7 -27.6)"/>
+        </svg>
         <div class="tt"><b>EMS PLATFORM</b><span>救護義消協勤平台</span></div>
         <div class="ld"><div class="ln"><i></i></div><small>LINE 登入中</small></div>
     </div></transition>
