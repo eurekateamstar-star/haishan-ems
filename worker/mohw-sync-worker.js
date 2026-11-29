@@ -48,15 +48,25 @@ function sb(env) {
 }
 
 // 衛福部會在首頁發一組防偽驗證碼（cookie + 頁面上的隱藏欄位），查詢時要一起帶回去
+// 在 <input ...> 裡找 __RequestVerificationToken 的值（屬性順序、單雙引號都可以）
+function findToken(html) {
+  for (const tag of html.match(/<input[^>]*__RequestVerificationToken[^>]*>/gi) || []) {
+    const v = tag.match(/value\s*=\s*["']([^"']+)["']/i);
+    if (v) return v[1];
+  }
+  const js = html.match(/__RequestVerificationToken["']?\s*[:=,]\s*["']([A-Za-z0-9_\-]{40,})["']/);
+  return js ? js[1] : '';
+}
+
 async function openSession() {
   const r = await fetch(MOHW_PAGE, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
   if (!r.ok) throw new Error('衛福部首頁回應 ' + r.status);
   const html = await r.text();
-  const m = html.match(/name="__RequestVerificationToken"[^>]*value="([^"]+)"/) || html.match(/value="([^"]+)"[^>]*name="__RequestVerificationToken"/);
-  if (!m) throw new Error('首頁找不到 __RequestVerificationToken，網站可能改版了');
+  const token = findToken(html);
+  if (!token) throw new Error('首頁找不到 __RequestVerificationToken（回應 ' + r.status + '、' + html.length + ' 字，可能被擋或網站改版）');
   const cookies = (r.headers.getSetCookie ? r.headers.getSetCookie() : [r.headers.get('set-cookie') || ''])
     .map((c) => c.split(';')[0]).filter(Boolean).join('; ');
-  return { token: m[1], cookies };
+  return { token, cookies };
 }
 
 async function queryMohw(sess, idNumber, birthday) {
@@ -133,6 +143,17 @@ export default {
   },
   async fetch(req, env) {
     const url = new URL(req.url);
+    // 診斷：看 Worker 打開衛福部首頁拿到什麼（公開網頁，沒有個人資料）
+    if (url.pathname === '/debug' && env.RUN_KEY && url.searchParams.get('key') === env.RUN_KEY) {
+      const r = await fetch(MOHW_PAGE, { headers: { 'User-Agent': UA, Accept: 'text/html' } });
+      const html = await r.text();
+      const at = html.indexOf('RequestVerificationToken');
+      return new Response(JSON.stringify({
+        status: r.status, length: html.length, colo: req.cf?.colo, title: (html.match(/<title>([^<]*)/i) || [])[1] || '',
+        hasToken: !!findToken(html), tokenContext: at >= 0 ? html.slice(Math.max(0, at - 120), at + 60).replace(/value="[^"]{20,}"/g, 'value="…"') : '',
+        head: html.slice(0, 400),
+      }, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
     if (url.pathname !== '/run' || !env.RUN_KEY || url.searchParams.get('key') !== env.RUN_KEY) {
       return new Response('Not found', { status: 404 });
     }
