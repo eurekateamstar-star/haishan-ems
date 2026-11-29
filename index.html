@@ -1069,10 +1069,12 @@
         .ems-splash{position:fixed;inset:0;z-index:9000;background:linear-gradient(180deg,#fff,#f4f7fb);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:60px;color:#1e293b}
         .ems-splash .glow{position:absolute;left:50%;top:calc(50% - 140px);width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.18),transparent 65%);animation:esGw 4s ease infinite}
         .ems-splash svg{width:170px;height:170px;overflow:visible;position:relative}
+        .ems-splash .inl{fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:miter;opacity:0;animation:esInl 4s ease infinite}
+        @keyframes esInl{0%,40%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
         .ems-splash .arm{fill:#1d4ed8;stroke:#1d4ed8;stroke-width:2;stroke-dasharray:600;stroke-dashoffset:600;fill-opacity:0;animation:esDr 4s cubic-bezier(.65,0,.35,1) infinite}
         .ems-splash .rod{stroke:#fff;stroke-width:5;stroke-linecap:round;fill:none;opacity:0;animation:esRd 4s ease infinite}
         .ems-splash .snake{stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:esSn 4s ease infinite}
-        @keyframes esDr{0%{stroke-dashoffset:600;fill-opacity:0}35%{stroke-dashoffset:0;fill-opacity:0}50%,85%{stroke-dashoffset:0;fill-opacity:1}100%{stroke-dashoffset:0;fill-opacity:0;opacity:0}}
+        @keyframes esDr{0%{stroke-dashoffset:600;fill-opacity:0;opacity:1}35%{stroke-dashoffset:0;fill-opacity:0;opacity:1}50%,85%{stroke-dashoffset:0;fill-opacity:1;opacity:1}100%{stroke-dashoffset:0;fill-opacity:0;opacity:0}}
         @keyframes esRd{0%,45%{opacity:0}55%,85%{opacity:1}100%{opacity:0}}
         @keyframes esSn{0%,50%{stroke-dashoffset:120}70%,85%{stroke-dashoffset:0;opacity:1}100%{opacity:0}}
         @keyframes esGw{0%,40%{opacity:0;transform:scale(.8)}60%,85%{opacity:1;transform:scale(1)}100%{opacity:0}}
@@ -1092,7 +1094,7 @@
     <!-- 登入動畫（Vue 載入前就會顯示；登入完成後消失） -->
     <transition name="esfade"><div v-if="authLoading || splashHold" class="ems-splash" aria-label="LINE 登入中">
         <div class="glow"></div>
-        <svg viewBox="-60 -60 120 120"><path class="arm" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path class="rod" d="M0-34V36"/><path class="snake" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/></svg>
+        <svg viewBox="-60 -60 120 120"><path class="arm" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path class="inl" d="M-11.0,-51.0 11.0,-51.0 11.0,-19.1 38.7,-35.0 49.7,-16.0 22.0,-0.0 49.7,16.0 38.7,35.0 11.0,19.1 11.0,51.0 -11.0,51.0 -11.0,19.1 -38.7,35.0 -49.7,16.0 -22.0,0.0 -49.7,-16.0 -38.7,-35.0 -11.0,-19.1z"/><path class="rod" d="M0-34V36"/><path class="snake" d="M0-24c10 0 10 10 0 12s-10 12 0 14 10 12 0 14-8 10 0 12"/></svg>
         <div class="tt"><b>EMS PLATFORM</b><span>救護義消協勤平台</span></div>
         <div class="ld"><div class="ln"><i></i></div><small>LINE 登入中</small></div>
     </div></transition>
