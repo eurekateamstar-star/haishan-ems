@@ -321,6 +321,7 @@ async function updateWithExtra(table, id, data, cols) {
 }
 
 export async function addDoc(ref, data) {
+  if (globalThis.__viewAs) throw new Error('目前是「檢視隊員畫面」模式（唯讀），請先按「回到自己」再修改資料');
   let id;
   switch (ref.name) {
     case 'shifts': {
@@ -356,6 +357,7 @@ export async function addDoc(ref, data) {
 
 // setDoc 只用在新增隊員（舊平台以姓名當文件 id）
 export async function setDoc(ref, data) {
+  if (globalThis.__viewAs) throw new Error('目前是「檢視隊員畫面」模式（唯讀），請先按「回到自己」再修改資料');
   if (ref.name !== 'members') throw new Error('新系統不支援 setDoc：' + ref.name);
   const row = await memberPatch({ 姓名: ref.id, ...data }, null);
   check(await withoutMissingId(row, (r) => sb.from('members').insert({ squad_id: squadId, ...r })));
@@ -363,6 +365,7 @@ export async function setDoc(ref, data) {
 }
 
 export async function updateDoc(ref, data) {
+  if (globalThis.__viewAs) throw new Error('目前是「檢視隊員畫面」模式（唯讀），請先按「回到自己」再修改資料');
   switch (ref.name) {
     case 'members': {
       const current = membersRows.find((m) => String(m.id) === String(ref.id));
@@ -380,6 +383,7 @@ export async function updateDoc(ref, data) {
 }
 
 export async function deleteDoc(ref) {
+  if (globalThis.__viewAs) throw new Error('目前是「檢視隊員畫面」模式（唯讀），請先按「回到自己」再修改資料');
   const table = { members: 'members', shifts: 'shifts', official_tasks: 'tasks', meeting_tasks: 'tasks',
     registrations: 'registrations', assistance_records: 'assistance_records' }[ref.name];
   if (!table) throw new Error('新系統不支援刪除：' + ref.name);

@@ -857,6 +857,16 @@
         .nc-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:40px 0;color:#fff;text-align:center}.nc-empty i{font-size:28px;opacity:.8}.nc-empty b{font-size:15px}.nc-empty small{font-size:12px;opacity:.8}
         .nc-ft{display:flex;justify-content:center;gap:8px;margin-top:12px}.nc-ft button{border:0;border-radius:14px;padding:9px 18px;font-size:13px;font-weight:900}
         .nc-ft .clr{background:rgba(255,255,255,.2);color:#fff}.nc-ft .ok{background:#fff;color:#0f172a}
+        .va-sheet{--c:#0369a1}.va-who{display:flex;align-items:center;gap:12px;padding:4px 4px 12px;border-bottom:1px solid #f1f3f6;margin-bottom:8px}
+        .va-who .av{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;background:#f8fafc;color:#94a3b8;border:1.5px dashed #cbd5e1;overflow:hidden}.va-who .av.on{border:2px solid #22c55e;color:#16a34a;background:#f0fdf4}.va-who .av img{width:100%;height:100%;object-fit:cover}
+        .va-who b{display:block;font-size:17px;font-weight:900;color:#0f172a}.va-who small{font-size:12px;font-weight:800;color:#64748b}
+        .va-go{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#f0f9ff;border:1px solid #bae6fd;margin-bottom:8px}.va-go.ed{background:#fff;border-color:#e7eaf0}
+        .va-go>i{width:36px;height:36px;border-radius:12px;background:#0369a1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}.va-go.ed>i{background:#f1f5f9;color:#475569}
+        .va-go div{flex:1}.va-go b{display:block;font-size:14px;font-weight:900;color:#0f172a}.va-go small{font-size:11px;font-weight:800;color:#64748b}.va-go em{font-style:normal;font-weight:900;color:#94a3b8}
+        .va-bar{position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);z-index:1200;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 14px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#0c4a6e,#0369a1);box-shadow:0 10px 24px rgba(3,105,161,.35)}
+        .va-bar span{flex:1;min-width:0;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.va-bar b{font-weight:900}
+        .va-bar button{border:0;border-radius:10px;padding:6px 10px;background:#fff;color:#0369a1;font-size:12px;font-weight:900;white-space:nowrap}
+        body:has(.va-bar) .dashboard-wrapper{padding-top:58px}
         /* ===== 新版（質感版） ===== */
         html, body, #app, header.bg-\[\#f1f5f9\], .tabs-section{background-color:#f3f5f9!important}
         .pg-blue-off{background:radial-gradient(130% 32% at 50% 0%,rgba(29,78,216,.08),rgba(255,255,255,0))}
@@ -1602,11 +1612,17 @@
                             <div class="cm-tabs"><button v-for="f in cmTabs" :key="f.key" :class="{ on: adminFilter === f.key }" @click="adminFilter = f.key">{{ f.label }}<b>{{ f.n }}</b></button></div>
                             <section class="cm-wall">
                                 <div v-if="cmList.length === 0" class="cm-empty">此篩選條件無資料</div>
-                                <button v-for="m in cmList" :key="m.姓名" class="cm-c" :class="{ off: m.is_suspended }" @click="memOpen(m)">
+                                <button v-for="m in cmList" :key="m.姓名" class="cm-c" :class="{ off: m.is_suspended }" @click="cmPick = m">
                                     <span class="av" :class="m.is_suspended ? 'sus' : (m.hasBind ? 'on' : '')"><img v-if="m.line_picture_url" :src="m.line_picture_url" referrerpolicy="no-referrer" alt=""><template v-else>{{ m.姓名.charAt(0) }}</template><i v-if="m.weekActivities.length" class="act"></i></span>
                                     <b>{{ m.姓名 }}<i v-if="m.is_admin || m.is_super_admin" class="fa-solid fa-crown"></i></b><small>{{ m.is_suspended ? '停用' : (m.duty_title || '隊員') }}</small>
                                 </button>
                             </section>
+                            <div v-if="cmPick" class="rsheet-bg" style="z-index:96" @click.self="cmPick = null"><div class="rsheet va-sheet">
+                                <div class="grab"></div>
+                                <div class="va-who"><span class="av" :class="cmPick.hasBind ? 'on' : ''"><img v-if="cmPick.line_picture_url" :src="cmPick.line_picture_url" referrerpolicy="no-referrer" alt=""><template v-else>{{ cmPick.姓名.charAt(0) }}</template></span><div><b>{{ cmPick.姓名 }}</b><small>{{ cmPick.duty_group || '未分組' }}・{{ cmPick.duty_title || '隊員' }}</small></div></div>
+                                <button class="va-go" @click="viewAs(cmPick)"><i class="fa-solid fa-eye"></i><div><b>檢視他看到的畫面</b><small>切換成他的身分看首頁、排班、紀錄（唯讀，不會改到資料）</small></div><em>›</em></button>
+                                <button class="va-go ed" @click="memOpen(cmPick); cmPick = null"><i class="fa-solid fa-user-pen"></i><div><b>編輯資料</b><small>姓名、職稱、證照、獎章、時數</small></div><em>›</em></button>
+                            </div></div>
                             <div class="cm-leg"><span><i class="g"></i>綠框＝已綁 LINE</span><span><i class="d"></i>虛線＝未綁</span><span><i class="b"></i>本週有活動</span></div>
 
                             <!-- 說明備註 -->
@@ -3721,6 +3737,7 @@
         </div>
     </div>
 
+    <div v-if="viewAsReal" class="va-bar"><i class="fa-solid fa-eye"></i><span>正在以 <b>{{ userData.姓名 }}</b> 的身分檢視・唯讀</span><button @click="viewAsExit">回到自己</button></div>
     <div v-if="meMenu" class="me-bg" @click="meMenu = false"></div>
     <div v-if="meMenu" class="me-pop">
         <div class="me-hd"><span class="av"><img v-if="meAvatar" :src="meAvatar" referrerpolicy="no-referrer" alt="" @error="meAvatarBad = true"><template v-else>{{ userData.姓名?.charAt(0) }}</template></span><div><b>{{ userData.姓名 }}</b><small>{{ currentSquadName ? currentSquadName + '分隊' : '' }}・{{ userData['duty_title'] || '隊員' }}</small></div></div>
@@ -3760,8 +3777,8 @@ window.__openBook = function (a, e) {
 };
 </script>
 <script type="module">
-    import * as Store from './js/store.js?v=202611281800';
-    import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611281800';
+    import * as Store from './js/store.js?v=202611291030';
+    import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611291030';
     import { startAuth, logout as lineLogout } from './js/auth.js?v=202611281445';
 
     // 舊程式還會呼叫到的 Firebase 名稱，留空殼避免出錯
@@ -3838,7 +3855,8 @@ window.__openBook = function (a, e) {
             const bindLoading = ref(false);
             const currentSquadIdRef = ref(null);
             const myRole = ref('member');
-            const isSuperAdmin = computed(() => myRole.value === 'super_admin');
+            const viewAsReal = ref('');
+            const isSuperAdmin = computed(() => myRole.value === 'super_admin' && !viewAsReal.value);
             const currentSquadName = computed(() => squads.value.find(s => s.id === currentSquadIdRef.value)?.name || '');
             let sbClient = null;
 
@@ -4117,6 +4135,7 @@ const userData = computed(() => members.value.find(m => m.姓名 === loginUserNa
 
             // 判斷是否為管理員 (劉奕昕為防呆最高權限，其他依據資料庫 is_admin 欄位)
             const isAdmin = computed(() => {
+                if (viewAsReal.value) return userData.value?.is_admin === true;
                 if (isSuperAdmin.value) return true;
                 return userData.value?.is_admin === true;
             });
@@ -6009,6 +6028,25 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const meSeeTasks = () => {
                 const ids = pendingTasks.value.map((p) => String(p.t.id));
                 meShownTasks.value = ids;
+            };
+            const cmPick = ref(null);
+            const viewAs = (m) => {
+                if (!isAdmin.value || !m) return;
+                cmPick.value = null;
+                if (!viewAsReal.value) viewAsReal.value = loginUserName.value;
+                window.__viewAs = true;
+                loginUserName.value = m.姓名;
+                myAssistanceRecords.value = allAssistanceRecords.value.filter((r) => r.userName === m.姓名);
+                meMenu.value = false; processNews();
+                currPage.value = 'dashboard'; window.scrollTo(0, 0);
+            };
+            const viewAsExit = () => {
+                if (!viewAsReal.value) return;
+                loginUserName.value = viewAsReal.value; viewAsReal.value = '';
+                window.__viewAs = false;
+                myAssistanceRecords.value = allAssistanceRecords.value.filter((r) => r.userName === loginUserName.value);
+                processNews();
+                currPage.value = 'console'; window.scrollTo(0, 0);
             };
             const isUnderHours = (val, mIdx) => { const currM = new Date().getMonth()+1; return (Number(val)||0) < 8 && mIdx <= currM; };
 
@@ -8501,7 +8539,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                assistanceStep, assistanceForm, afTried, afConfirm, afHours, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
