@@ -1097,6 +1097,25 @@
         .ems-splash .ln i{position:absolute;top:0;bottom:0;width:40%;background:#1d4ed8;border-radius:2px;animation:esSl 1.6s cubic-bezier(.65,0,.35,1) infinite}
         .ems-splash>svg{animation:esHaze 4s ease infinite}
         @keyframes esHaze{0%,84%{filter:blur(0);transform:scale(1)}100%{filter:blur(8px);transform:scale(1.05)}}
+        /* 案件明細（精簡列表＋每月長條圖） */
+        .cd-chart{background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:18px;padding:12px 12px 8px;margin:0 2px 10px;color:#fff}
+        .cd-ch-hd{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.cd-ch-hd b{font-size:12px;font-weight:900}.cd-ch-hd span{font-size:10px;font-weight:800;color:#94a3b8}
+        .cd-bars{display:flex;align-items:flex-end;gap:4px;height:84px}
+        .cd-bars button{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;transition:opacity .2s}
+        .cd-bars i{display:block;width:100%;max-width:18px;border-radius:5px;background:linear-gradient(180deg,#fb7185,#e11d48)}
+        .cd-bars em{font-style:normal;font-size:10px;font-weight:900;color:#fecdd3;line-height:1}
+        .cd-bars small{font-size:9px;font-weight:800;color:#64748b}
+        .cd-bars .on i{background:linear-gradient(180deg,#fde68a,#f59e0b)}.cd-bars .on small{color:#fff}.cd-bars .dim{opacity:.35}
+        .cd-seg{display:flex;gap:6px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none}.cd-seg::-webkit-scrollbar{display:none}
+        .cd-seg button{flex:none;font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;background:#f1f5f9;color:#64748b}
+        .cd-seg button.on{background:#0f172a;color:#fff}.cd-seg button.yr.on{background:#2563eb}
+        .cd-it{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid #f1f5f9}
+        .cd-cal{width:48px;flex:none;border-radius:12px;overflow:hidden;text-align:center;box-shadow:0 0 0 1px #e2e8f0;background:#fff}
+        .cd-cal i{display:block;font-style:normal;background:#e11d48;color:#fff;font-size:10px;font-weight:900;padding:2px 0}.cd-cal b{display:block;font-size:20px;font-weight:900;padding:2px 0;color:#0f172a;font-variant-numeric:tabular-nums}
+        .cd-md{flex:1;min-width:0}.cd-ad{font-size:15px;font-weight:900;color:#1e293b;line-height:1.35}
+        .cd-tm{font-size:12px;font-weight:800;color:#64748b;margin-top:3px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+        .cd-tag{font-size:10px;font-weight:900;padding:2px 7px;border-radius:7px}.cd-tag.ok{background:#dcfce7;color:#047857}.cd-tag.no{background:#fee2e2;color:#b91c1c}
+        .cd-nt{margin-top:6px;font-size:12.5px;font-weight:700;color:#334155;background:#f8fafc;border-radius:10px;padding:7px 10px;line-height:1.5}.cd-nt i{color:#94a3b8;margin-right:5px}
         .esfade-leave-active{transition:opacity .9s ease,filter .9s ease,transform .9s ease}.esfade-leave-to{opacity:0;filter:blur(14px);transform:scale(1.06)}
         @keyframes esSl{0%{left:-40%}100%{left:100%}}
         .ems-splash .ld small{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:4px}
@@ -2781,18 +2800,18 @@
                 </div>
           </div>
                 </div>
-<!-- 年度統計：案件詳細列表 Modal -->
+<!-- 年度統計：案件詳細列表 Modal（精簡列表＋每月長條圖） -->
 <div class="bottom-sheet-overlay" :class="{ active: isCaseDetailModalOpen }" @click="isCaseDetailModalOpen = false"></div>
-<div class="bottom-sheet" :class="{ active: isCaseDetailModalOpen }">
-    <div class="flex justify-between items-center mb-6 shrink-0 px-1">
+<div class="bottom-sheet cd-sheet" :class="{ active: isCaseDetailModalOpen }">
+    <div class="flex justify-between items-center mb-3 shrink-0 px-1">
         <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-2xl shadow-sm border border-blue-100">
                 <i :class="['fa-solid', caseTypes.find(c => c.name === selectedCaseType)?.icon || 'fa-truck-medical']"></i>
             </div>
             <div>
                 <h4 class="text-xl font-black text-slate-800">{{ selectedCaseType }}</h4>
-                <p class="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">
-                    累計執行 <span class="text-blue-600 font-num text-sm mx-1">{{ selectedCaseDetails.length }}</span> 件
+                <p class="text-[11px] font-bold text-slate-400 mt-1">
+                    累計執行 <b class="text-blue-600 font-num">{{ selectedCaseDetails.length }}</b> 件・救出 <b class="text-emerald-600 font-num">{{ cdRescued }}</b> 人
                 </p>
             </div>
         </div>
@@ -2801,33 +2820,32 @@
         </button>
     </div>
 
-    <div class="modal-scroll-area space-y-3">
-        <div v-cloak v-if="selectedCaseDetails.length === 0" class="py-10 text-center text-slate-300">
-            <i class="fa-solid fa-folder-open text-4xl mb-3"></i>
-            <p class="text-sm font-black">無此類別的歷史紀錄</p>
+    <div v-cloak v-if="selectedCaseDetails.length" class="cd-chart shrink-0">
+        <div class="cd-ch-hd"><b>{{ cdYear }} 年每月件數</b><span v-if="cdMonth">{{ cdMonth }} 月・點同一根取消</span><span v-else>點長條只看那個月</span></div>
+        <div class="cd-bars">
+            <button v-for="(v, i) in cdMonthly" :key="i" @click="cdMonth = cdMonth === i + 1 ? 0 : i + 1" :class="{ on: cdMonth === i + 1, dim: cdMonth && cdMonth !== i + 1 }">
+                <em v-if="v">{{ v }}</em><i :style="{ height: (v ? Math.max(8, v / cdMax * 54) : 3) + 'px', opacity: v ? 1 : .25 }"></i><small>{{ i + 1 }}</small>
+            </button>
         </div>
+    </div>
 
-        <div v-for="(detail, idx) in selectedCaseDetails" :key="idx" class="list-card p-4 bg-white border border-slate-100 shadow-sm relative">
-            <div class="flex justify-between items-start mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-[10px] font-black bg-slate-800 text-white px-2 py-0.5 rounded shadow-sm">{{ detail.date }}</span>
-                    <span class="text-xs font-num text-slate-500">
-                        <i class="fa-solid fa-clock text-blue-400 mr-1"></i>{{ detail.caseStart || '--:--' }} - {{ detail.caseEnd || '--:--' }}
-                    </span>
-                </div>
-                <span class="text-[10px] font-black bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded border border-emerald-100">
-                    救出 {{ detail.rescuedCount }} 人
-                </span>
-            </div>
+    <div v-cloak v-if="selectedCaseDetails.length" class="cd-seg shrink-0">
+        <button :class="{ on: !cdNoteOnly }" @click="cdNoteOnly = false">全部 {{ cdYearList.length }}</button>
+        <button :class="{ on: cdNoteOnly }" @click="cdNoteOnly = true">有處置紀錄 {{ cdYearList.filter(d => d.description).length }}</button>
+        <button v-for="y in cdYears" :key="y" :class="{ on: cdYear === y, yr: true }" @click="cdYear = y; cdMonth = 0">{{ y }}</button>
+    </div>
 
-            <div class="flex gap-2 text-xs font-bold text-slate-600">
-                <i class="fa-solid fa-location-dot text-rose-400 w-3 text-center mt-0.5"></i>
-                <span class="flex-1">{{ detail.district }} {{ detail.address }}</span>
-            </div>
-
-            <div v-cloak v-if="detail.description" class="mt-3 pt-3 border-t border-slate-100">
-                <p class="text-[10px] font-black text-slate-400 uppercase mb-1">狀況及處置</p>
-                <p class="text-[11px] text-slate-600 font-bold leading-relaxed">{{ detail.description }}</p>
+    <div class="modal-scroll-area">
+        <div v-cloak v-if="cdShown.length === 0" class="py-10 text-center text-slate-300">
+            <i class="fa-solid fa-folder-open text-4xl mb-3"></i>
+            <p class="text-sm font-black">{{ selectedCaseDetails.length ? '這個條件沒有紀錄' : '無此類別的歷史紀錄' }}</p>
+        </div>
+        <div v-for="(detail, idx) in cdShown" :key="idx" class="cd-it">
+            <div class="cd-cal"><i>{{ +detail.date.slice(5, 7) }}月</i><b>{{ detail.date.slice(8, 10) }}</b></div>
+            <div class="cd-md">
+                <div class="cd-ad">{{ detail.district }} {{ detail.address }}</div>
+                <div class="cd-tm">{{ detail.caseStart || '--:--' }}–{{ detail.caseEnd || '--:--' }}<span :class="['cd-tag', detail.rescuedCount ? 'ok' : 'no']">{{ detail.rescuedCount ? '救出 ' + detail.rescuedCount + ' 人' : '未救出' }}</span></div>
+                <div v-if="detail.description" class="cd-nt"><i class="fa-solid fa-pen-to-square"></i>{{ detail.description }}</div>
             </div>
         </div>
     </div>
@@ -5787,6 +5805,16 @@ const sortedCashHistory = computed(() => {
                 // 依據日期新到舊排序
                 return details.sort((a, b) => new Date(b.date) - new Date(a.date));
             });
+
+            // 案件明細：年份、每月長條、篩選
+            const cdYear = ref(''); const cdMonth = ref(0); const cdNoteOnly = ref(false);
+            const cdYears = computed(() => [...new Set(selectedCaseDetails.value.map((d) => String(d.date).slice(0, 4)))].sort().reverse());
+            watch([selectedCaseType, isCaseDetailModalOpen], () => { cdYear.value = cdYears.value[0] || String(new Date().getFullYear()); cdMonth.value = 0; cdNoteOnly.value = false; });
+            const cdYearList = computed(() => selectedCaseDetails.value.filter((d) => String(d.date).startsWith(cdYear.value)));
+            const cdMonthly = computed(() => { const m = Array(12).fill(0); cdYearList.value.forEach((d) => { const i = +String(d.date).slice(5, 7) - 1; if (i >= 0 && i < 12) m[i]++; }); return m; });
+            const cdMax = computed(() => Math.max(1, ...cdMonthly.value));
+            const cdRescued = computed(() => selectedCaseDetails.value.reduce((t, d) => t + (+d.rescuedCount || 0), 0));
+            const cdShown = computed(() => cdYearList.value.filter((d) => (!cdNoteOnly.value || d.description) && (!cdMonth.value || +String(d.date).slice(5, 7) === cdMonth.value)));
             // 👆 新增代碼結束 👆
 
 // --- 動態計算隊員協勤時數 (按月、按年加總) ---
@@ -8772,7 +8800,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
                  authLoading, splashHold, googleUser, isBoundGoogleUser, loginWithGoogle, bindAndLogin, unbindGoogleAccount, binding, lineProfileRef, squads, bindableMembers, bindForm, bindLoading, loadBindable, bootLine, isSuperAdmin, currentSquadName, currentSquadIdRef, switchSquad, myRole,adminEditSections,isAdminMemberMenuOpen, adminSelectedMember, openAdminMemberMenu,showFinanceAmount,
                 // 全域 UI 工具與搜尋
-                appAlert, appConfirm, showAppAlert, showAppConfirm, handleAddressInput, selectStreet, hideSuggestions, squadFinance, sortedCashHistory, personalCaseCounts, isCaseDetailModalOpen, selectedCaseType, 
+                appAlert, appConfirm, showAppAlert, showAppConfirm, handleAddressInput, selectStreet, hideSuggestions, squadFinance, sortedCashHistory, personalCaseCounts, isCaseDetailModalOpen, selectedCaseType, cdYear, cdMonth, cdNoteOnly, cdYears, cdYearList, cdMonthly, cdMax, cdRescued, cdShown, 
     selectedCaseDetails, openCaseDetailModal, personalYearlyStats, toggleAdminStatus,isAddMemberModalOpen, newMemberForm, openAddMemberModal, submitAddMember,exportPaperFormatToExcel, exportShiftAssignmentToExcel, isExportModalOpen,
 isDeleteMemberConfirmOpen, memberToDelete, confirmDeleteMember, executeDeleteMember, toggleSuspendMember,showLoginPassword,isEmtRecordModalOpen, isLoadingMohw, mohwRecordData, openEmtRecordModal,
                 assistSearchQuery, assistFilterYear, assistFilterMonth, filteredAllAssistanceRecords, exportAssistanceToExcel
