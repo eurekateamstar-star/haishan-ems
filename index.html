@@ -1142,6 +1142,13 @@
         .pt-time{display:flex;align-items:center;gap:8px;margin-top:8px}.pt-time label{flex:1;display:flex;align-items:center;gap:8px;border-radius:14px;background:#f8fafc;box-shadow:inset 0 0 0 1.5px #e2e8f0;padding:4px 12px}.pt-time small{font-size:11px;font-weight:900;color:#94a3b8;flex:none}
         .pt-time select{flex:1;min-width:0;background:transparent;border:0;outline:none;font-size:20px;font-weight:900;padding:6px 0;font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;text-align:center}.pt-time span{color:#94a3b8;font-weight:900}
         .pt-step{display:flex;align-items:center;gap:12px}.pt-step button{width:46px;height:46px;border-radius:14px;background:#f1f5f9;font-size:22px;font-weight:900;color:#334155}.pt-step b{font-size:26px;font-weight:900;min-width:40px;text-align:center;font-variant-numeric:tabular-nums}.pt-step span{font-size:12px;font-weight:800;color:#94a3b8}
+        .h1-big{width:100%;min-height:112px;flex:none;border-radius:20px;background:#f8fafc;border:0;box-shadow:inset 0 0 0 2px #6366f1;padding:14px;font-size:17px;font-weight:800;line-height:1.6;outline:none;resize:none}
+        .h1-btns{display:flex;gap:8px}.h1-btns button{flex:1;border-radius:12px;padding:10px;font-size:13px;font-weight:900;background:#f1f5f9;color:#334155}.h1-btns button.ai{background:#eef2ff;color:#4338ca}.h1-btns button:disabled{opacity:.45}
+        .h1-live{font-size:11px;font-weight:900;color:#94a3b8;margin:2px 2px 0}
+        .h1-tags{display:flex;flex-wrap:wrap;gap:6px}.h1-tags span{border-radius:11px;padding:7px 10px;font-size:13.5px;font-weight:900;max-width:100%;word-break:break-word}.h1-tags .ok{background:#ecfdf5;color:#047857}.h1-tags .miss{background:#fffbeb;color:#b45309;box-shadow:inset 0 0 0 1.5px #fcd34d}
+        .h1-in{display:block;width:100%;margin-top:6px;border-radius:10px;background:#fff;border:0;box-shadow:inset 0 0 0 1px #fde68a;padding:8px 10px;font-size:14px;font-weight:800;outline:none}
+        .h1-done{align-self:flex-end;font-size:12px;font-weight:900;color:#4f46e5;padding:2px 6px}
+        .h1-ex{border-radius:14px;background:#f1f5f9;padding:10px 12px;font-size:12px;font-weight:700;color:#64748b;line-height:1.8}
         .esfade-leave-active{transition:opacity .9s ease,filter .9s ease,transform .9s ease}.esfade-leave-to{opacity:0;filter:blur(14px);transform:scale(1.06)}
         @keyframes esSl{0%{left:-40%}100%{left:100%}}
         .ems-splash .ld small{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:4px}
@@ -2631,35 +2638,36 @@
                 <button @click="isPostModalOpen = false" class="w-10 h-10 flex items-center justify-center text-slate-400"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <div v-cloak v-if="!editingTaskId" class="pt-tabs shrink-0">
-                <button :class="{ on: postMode === 'ai' }" @click="postMode = 'ai'"><i class="fa-solid fa-wand-magic-sparkles"></i> AI 幫我填</button>
+                <button :class="{ on: postMode === 'ai' }" @click="postMode = 'ai'"><i class="fa-solid fa-comment-dots"></i> 一句話</button>
                 <button :class="{ on: postMode === 'self' }" @click="postMode = 'self'"><i class="fa-solid fa-pen"></i> 自己填</button>
             </div>
-            <!-- AI 頁：剪貼簿＋對話 -->
+            <!-- 一句話頁：邊打邊辨識（手機本機辨識，不花 AI 費用；長訊息或按鈕才用 AI） -->
             <div v-cloak v-if="postMode === 'ai' && !editingTaskId" class="modal-scroll-area pt-ai">
-                <button v-if="!aiChat.length" class="pt-clip" @click="aiFromClipboard"><span class="ic"><i class="fa-solid fa-clipboard"></i></span><span class="tx"><b>從剪貼簿貼上 LINE 訊息</b><small>在 LINE 長按訊息「複製」後，按這裡就好</small></span><span class="go">貼上</span></button>
-                <p v-if="!aiChat.length" class="pt-or">或在下面直接貼上、打字說明</p>
-                <template v-for="(m, i) in aiChat" :key="i">
-                    <div v-if="m.role === 'me'" class="pt-bub me">{{ m.text }}</div>
-                    <div v-else-if="m.role === 'bot'" class="pt-bub bot"><i class="fa-solid fa-wand-magic-sparkles"></i> {{ m.text }}<div v-if="m.fields && m.fields.length" class="kv"><span v-for="f in m.fields" :key="f">{{ f }}</span></div></div>
-                </template>
-                <div v-if="isAiProcessing" class="pt-bub bot"><i class="fa-solid fa-spinner fa-spin"></i> 整理中…</div>
-                <template v-if="aiChat.length && !isAiProcessing">
-                    <div v-if="postType === 'duty' && !aiGot.includes('quota')" class="pt-bub ask">訊息裡沒寫<b>名額</b>，要幾位？<div class="pt-chips"><button v-for="n in [1,2,3,4,5,6]" :key="n" :class="{ on: +newTask.quota === n }" @click="newTask.quota = n; aiMark('quota')">{{ n }}</button></div></div>
-                    <div v-if="!aiGot.includes('startTime')" class="pt-bub ask">沒看到<b>時間</b>，選一個時段：<div class="pt-chips"><button v-for="p in timePresets" :key="p[2]" :class="{ on: newTask.startTime === p[0] && newTask.endTime === p[1] }" @click="newTask.startTime = p[0]; newTask.endTime = p[1]; aiMark('startTime')">{{ p[2] }} {{ p[0] }}–{{ p[1] }}</button></div></div>
-                    <div v-if="!aiGot.includes('location') && recentLocs.length" class="pt-bub ask">沒看到<b>地點</b>，常用的：<div class="pt-chips"><button v-for="l in recentLocs" :key="l" :class="{ on: newTask.location === l }" @click="newTask.location = l; aiMark('location')">{{ l }}</button></div></div>
-                    <div class="pt-sum">
-                        <div><span>名稱</span><b>{{ newTask.title || '（未填）' }}</b></div>
-                        <div><span>日期</span><b>{{ newTask.date }}</b></div>
-                        <div><span>時間</span><b>{{ newTask.startTime }}–{{ newTask.endTime }}</b></div>
-                        <div v-if="postType === 'duty'"><span>名額</span><b>{{ newTask.quota }} 人</b></div>
-                        <div><span>地點</span><b>{{ newTask.location || '（未填）' }}</b></div>
-                        <div v-if="newTask.note"><span>備註</span><b>{{ newTask.note }}</b></div>
-                        <button @click="postMode = 'self'">到「自己填」檢查或修改 ›</button>
+                <textarea v-model="aiRawInput" class="h1-big" rows="4" placeholder="打一句話就好，例如：&#10;12/13 早上 8 點到 12 點 慈惠宮遶境救護，需要 3 個人"></textarea>
+                <div class="h1-btns">
+                    <button @click="aiFromClipboard"><i class="fa-solid fa-clipboard"></i> 貼上 LINE 訊息</button>
+                    <button @click="hAskAi" :disabled="isAiProcessing || !aiRawInput.trim()" class="ai"><i class="fa-solid" :class="isAiProcessing ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'"></i> {{ isAiProcessing ? '整理中…' : '請 AI 整理' }}</button>
+                </div>
+                <template v-if="aiRawInput.trim()">
+                    <p class="h1-live">{{ hAiNote || '一邊打一邊辨識・黃色的點一下補上' }}</p>
+                    <div class="h1-tags">
+                        <span :class="hGot.title ? 'ok' : 'miss'" @click="hOpen = 'title'">📝 {{ hGot.title ? newTask.title : '缺名稱' }}</span>
+                        <span :class="hGot.date ? 'ok' : 'miss'" @click="hOpen = 'date'">📅 {{ hGot.date ? prettyDate(newTask.date) : '缺日期' }}</span>
+                        <span :class="hGot.startTime ? 'ok' : 'miss'" @click="hOpen = 'time'">🕗 {{ hGot.startTime ? newTask.startTime + '–' + newTask.endTime : '缺時間' }}</span>
+                        <span v-if="postType === 'duty'" :class="hGot.quota ? 'ok' : 'miss'" @click="hOpen = 'quota'">👥 {{ hGot.quota ? newTask.quota + ' 人' : '缺名額' }}</span>
+                        <span :class="hGot.location ? 'ok' : 'miss'" @click="hOpen = 'loc'">📍 {{ hGot.location ? newTask.location : '缺地點' }}</span>
+                        <span v-if="newTask.note" class="ok">👕 {{ newTask.note }}</span>
                     </div>
+                    <div v-if="hOpen === 'title' || (!hOpen && !hGot.title)" class="pt-bub ask">名稱：<input v-model="newTask.title" @input="aiMark('title')" class="h1-in" placeholder="任務名稱"><div v-if="recentTitles.length" class="pt-chips"><button v-for="t in recentTitles" :key="t" :class="{ on: newTask.title === t }" @click="newTask.title = t; aiMark('title')">{{ t }}</button></div></div>
+                    <div v-else-if="hOpen === 'date' || (!hOpen && !hGot.date)" class="pt-bub ask">哪一天？<div class="pt-days"><button v-for="d in dateStrip" :key="d.v" :class="{ on: newTask.date === d.v, we: d.we }" @click="newTask.date = d.v; aiMark('date')"><small>{{ d.w }}</small><b>{{ d.d }}</b><i v-if="d.m">{{ d.m }}</i></button><label class="pt-other"><small>其他</small><b><i class="fa-regular fa-calendar"></i></b><input v-model="newTask.date" type="date" @change="aiMark('date')"></label></div></div>
+                    <div v-else-if="hOpen === 'time' || (!hOpen && !hGot.startTime)" class="pt-bub ask">幾點？<div class="pt-chips"><button v-for="p in timePresets" :key="p[2]" :class="{ on: newTask.startTime === p[0] && newTask.endTime === p[1] }" @click="newTask.startTime = p[0]; newTask.endTime = p[1]; aiMark('startTime')">{{ p[2] }} {{ p[0] }}–{{ p[1] }}</button></div><div class="pt-time"><label><small>開始</small><select v-model="newTask.startTime" @change="aiMark('startTime')"><option v-for="t in timeOpts" :key="t" :value="t">{{ t }}</option></select></label><span>→</span><label><small>結束</small><select v-model="newTask.endTime" @change="aiMark('startTime')"><option v-for="t in timeOpts" :key="t" :value="t">{{ t }}</option></select></label></div></div>
+                    <div v-else-if="postType === 'duty' && (hOpen === 'quota' || (!hOpen && !hGot.quota))" class="pt-bub ask">要幾位？<div class="pt-chips"><button v-for="n in [1,2,3,4,5,6,8,10]" :key="n" :class="{ on: +newTask.quota === n }" @click="newTask.quota = n; aiMark('quota')">{{ n }}</button></div></div>
+                    <div v-else-if="hOpen === 'loc' || (!hOpen && !hGot.location)" class="pt-bub ask">在哪裡？<input v-model="newTask.location" @input="aiMark('location')" class="h1-in" placeholder="輸入地點"><div v-if="recentLocs.length" class="pt-chips"><button v-for="l in recentLocs" :key="l" :class="{ on: newTask.location === l }" @click="newTask.location = l; aiMark('location')">{{ l }}</button></div></div>
+                    <button v-if="hOpen" class="h1-done" @click="hOpen = ''">完成</button>
                 </template>
-                <div class="pt-in"><textarea v-model="aiRawInput" rows="2" :placeholder="aiChat.length ? '再補充或修改，例如「改成 4 個人」' : '貼上 LINE 訊息內容…'"></textarea><button @click="aiSend" :disabled="isAiProcessing || !aiRawInput.trim()"><i class="fa-solid fa-arrow-up"></i></button></div>
-                <div v-if="aiChat.length && !isAiProcessing" class="pt-line"><input type="checkbox" id="postToLineAI" v-model="postToLine"><label for="postToLineAI"><i class="fa-brands fa-line"></i> 同時發布到 LINE 群組</label></div>
-                <button v-if="aiChat.length && !isAiProcessing" @click="handlePostTask" class="w-full py-4 rounded-2xl bg-indigo-600 text-white font-black text-lg shadow-lg active:scale-95 transition-all mt-2">確認發佈</button>
+                <div v-else class="h1-ex">可以這樣打：<br>「下週六下午 慈惠宮 2 人」<br>「12/20 18:00-22:00 耶誕城救護站 4 位」<br>也可以在鍵盤按 🎤 用說的</div>
+                <div v-if="aiRawInput.trim()" class="pt-line"><input type="checkbox" id="postToLineAI" v-model="postToLine"><label for="postToLineAI"><i class="fa-brands fa-line"></i> 同時發布到 LINE 群組</label></div>
+                <button v-if="aiRawInput.trim()" @click="handlePostTask" class="w-full py-4 rounded-2xl bg-indigo-600 text-white font-black text-lg shadow-lg active:scale-95 transition-all mt-1">發佈</button>
             </div>
             <div v-cloak v-if="postMode === 'self' || editingTaskId" class="modal-scroll-area space-y-4">
                 <div v-cloak v-if="postType==='meeting'" class="space-y-4">
@@ -5360,7 +5368,8 @@ const openEmtRecordModal = () => {
                 // 地點
                 if ((m = t.match(/(?:地點|地址|集合地點|集合|位置)\s*[:：]?\s*([^\n，,。]+)/))) r.location = m[1].trim();
                 // 名額
-                if ((m = t.match(/(?:需|需要|徵|缺|名額|共)?\s*(\d{1,2})\s*(?:名|位|人)/))) r.quota = parseInt(m[1]);
+                if ((m = t.match(/(?:需|需要|徵|缺|名額|共)?\s*(\d{1,2})\s*個?\s*(?:名|位|人)/))) r.quota = parseInt(m[1]);
+                if (!r.startTime) { const P = [[/全天|整天/, '08:00', '17:00'], [/上午|早上|早班/, '08:00', '12:00'], [/下午|午班/, '13:00', '17:00'], [/晚上|夜間|晚班/, '18:00', '22:00']]; for (const [re, a, b] of P) if (re.test(t)) { r.startTime = a; r.endTime = b; break; } }
                 // 備註
                 const notes = [];
                 if ((m = t.match(/(?:備註|注意|服裝|穿著)\s*[:：]?\s*([^\n]+)/))) notes.push(m[0].trim());
@@ -5376,7 +5385,7 @@ const openEmtRecordModal = () => {
                             .replace(/(?:地點|地址|集合地點|集合)\s*[:：].*$/, '')
                             .replace(/(?:今天|明天|後天|(?:下下|下|本|這)?\s*(?:週|周|星期|禮拜)[一二三四五六日天])/g, '')
                             .replace(/(?:上午|早上|中午|下午|晚上|傍晚)?\s*\d{1,2}\s*(?:點|時)半?\s*(?:-|~|～|至|到)\s*(?:上午|早上|中午|下午|晚上|傍晚)?\s*\d{1,2}\s*(?:點|時)?半?/g, '')
-                            .replace(/[，,]?\s*(?:需要?|徵|缺)\s*\d{1,2}\s*(?:名|位|人).*$/, '')
+                            .replace(/[，,]?\s*(?:需要?|徵|缺)\s*\d{1,2}\s*個?\s*(?:名|位|人).*$/, '')
                             .replace(/\d{2,4}\s*[年\/\-.]\s*\d{1,2}\s*[月\/\-.]\s*\d{1,2}\s*日?/g, '')
                             .replace(/\d{1,2}\s*[月\/]\s*\d{1,2}\s*日?/g, '')
                             .replace(/[（(]\s*[一二三四五六日天]\s*[）)]/g, '')
@@ -5480,10 +5489,30 @@ const openEmtRecordModal = () => {
                 isAiProcessing.value = false;
             };
             const aiFromClipboard = async () => {
-                try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) return showAppAlert('error', '剪貼簿是空的', '請先在 LINE 長按訊息、按「複製」，再回來按一次。'); aiRawInput.value = t.trim(); aiSend(); }
+                try { const t = await navigator.clipboard.readText(); if (!t || !t.trim()) return showAppAlert('error', '剪貼簿是空的', '請先在 LINE 長按訊息、按「複製」，再回來按一次。'); aiRawInput.value = t.trim(); if (t.length > 40 || /\n/.test(t.trim())) hAskAi(); }
                 catch (e) { showAppAlert('error', '沒辦法讀取剪貼簿', '請在下面的輸入框長按、選「貼上」。'); }
             };
-            watch(isPostModalOpen, (v) => { if (v) { postMode.value = editingTaskId.value ? 'self' : 'ai'; aiChat.value = []; aiGot.value = []; aiCtx = ''; aiRawInput.value = ''; } });
+            watch(isPostModalOpen, (v) => { if (v) { postMode.value = editingTaskId.value ? 'self' : 'ai'; aiChat.value = []; aiGot.value = []; aiCtx = ''; aiRawInput.value = ''; hOpen.value = ''; hAiNote.value = ''; hLocal.value = {}; } });
+
+            // 一句話：本機即時辨識
+            const hOpen = ref(''); const hAiNote = ref(''); const hLocal = ref({});
+            const hGot = computed(() => { const g = {}; ['title', 'date', 'startTime', 'quota', 'location'].forEach((k) => { g[k] = !!hLocal.value[k] || aiGot.value.includes(k); }); return g; });
+            let hTimer = null;
+            watch(aiRawInput, (v) => { if (postMode.value !== 'ai' || editingTaskId.value) return; clearTimeout(hTimer); hTimer = setTimeout(() => {
+                const text = (v || '').trim(); const l = text ? localParseTask(text) : {};
+                if (!l.location) { const hit = recentLocs.value.find((x) => text.includes(x) || (x.length >= 3 && text.includes(x.slice(0, 3)))); if (hit) l.location = hit; }
+                const keep = {}; aiGot.value.forEach((k) => { keep[k] = true; });
+                Object.keys(l).forEach((k) => { if (keep[k === 'endTime' ? 'startTime' : k]) delete l[k]; });
+                applyParsed(l); hLocal.value = l; }, 250); });
+            const hAskAi = async () => {
+                const text = (aiRawInput.value || '').trim(); if (!text || isAiProcessing.value) return;
+                isAiProcessing.value = true; hAiNote.value = '';
+                try { const d = await callAiParse(text); applyParsed(d); const got = new Set(aiGot.value);
+                    ['title', 'date', 'startTime', 'location', 'quota', 'note'].forEach((k) => { if (d && d[k] !== undefined && d[k] !== null && d[k] !== '') got.add(k); });
+                    aiGot.value = [...got]; hAiNote.value = '✨ AI 整理好了，黃色的點一下補上'; }
+                catch (e) { hAiNote.value = 'AI 暫時沒回應，先用手機辨識的結果'; }
+                finally { isAiProcessing.value = false; }
+            };
             const handleAiParse = async () => {
                 const text = (aiRawInput.value || '').trim();
                 if (!text) return showAppAlert('error', '提示', "請先貼上文字內容");
@@ -8872,7 +8901,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 isAdminPriceEditOpen, editingReg, adminBreakdown, openAdminPriceEdit, submitAdminPriceEdit, calculateBasePrice, computedAdminTotal, resetAdminBreakdown,
                  logout, cleanValue, filterByGroup, getGroupTotal, calculateDays, onSliderScroll, onScheduleSliderScroll,
                 scrollToTab, scrollToScheduleTab, onPageScroll, formatNumber, hasMedal, findMedalValue, isUnderHours,
-                activeReminders, getTimeDistanceLabel, onPageTouchStart, onPageTouchMove, expandCards, isSuccessStatusOpen, aiRawInput, isAiProcessing, handleAiParse, postMode, aiChat, aiGot, aiMark, timePresets, timeOpts, dateStrip, prettyDate, recentTitles, recentLocs, aiSend, aiFromClipboard,
+                activeReminders, getTimeDistanceLabel, onPageTouchStart, onPageTouchMove, expandCards, isSuccessStatusOpen, aiRawInput, isAiProcessing, handleAiParse, postMode, aiChat, aiGot, aiMark, timePresets, timeOpts, dateStrip, prettyDate, recentTitles, recentLocs, aiSend, aiFromClipboard, hOpen, hAiNote, hGot, hAskAi,
                 lastPushStats, isAdminEditMemberOpen, adminEditTarget, adminEditForm, showEditPassword, handleNewsAction,
                 openAdminEditMember, submitAdminEditMember,assessmentUrl, currentRocYear, yearlyHistoryList,
                 pushLogs, yesterdayStr, adminFilter, adminFilters, adminMembersData, filteredAdminMembers, adminStats,
