@@ -2672,7 +2672,6 @@
                     </div>
                 </template>
                 <div v-else class="h1-ex">可以這樣打：<br>「下週六下午 慈惠宮 2 人」<br>「12/20 18:00-22:00 耶誕城救護站 4 位」<br>也可以在鍵盤按 🎤 用說的</div>
-                <div v-if="aiRawInput.trim()" class="pt-line"><input type="checkbox" id="postToLineAI" v-model="postToLine"><label for="postToLineAI"><i class="fa-brands fa-line"></i> 同時發布到 LINE 群組</label></div>
                 <button v-if="aiRawInput.trim()" @click="handlePostTask" class="w-full py-4 rounded-2xl bg-indigo-600 text-white font-black text-lg shadow-lg active:scale-95 transition-all mt-1">發佈</button>
             </div>
             <div v-cloak v-if="postMode === 'self' || editingTaskId" class="modal-scroll-area space-y-4">
@@ -2708,11 +2707,7 @@
                     <div v-if="recentLocs.length" class="pt-chips mt-1"><button v-for="l in recentLocs" :key="l" :class="{ on: newTask.location === l }" @click="newTask.location = l">{{ l }}</button></div></div>
          <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 ml-1">備註資訊 (服裝等)</label><textarea v-model="newTask.note" placeholder="例如：穿著黑色POLO衫..." class="med-input w-full h-24"></textarea></div>
                 
-                <!-- 新增模式：同時發布到 LINE 群組 -->
-                <div v-cloak v-if="!editingTaskId" class="flex items-center gap-2 mt-2 bg-green-50 p-3 rounded-xl border border-green-100">
-                    <input type="checkbox" id="postToLineCB" v-model="postToLine" class="w-4 h-4 text-green-600 rounded border-slate-300 focus:ring-green-500">
-                    <label for="postToLineCB" class="text-xs font-black text-slate-600 cursor-pointer flex-1 select-none"><i class="fa-brands fa-line text-green-500 mr-1"></i>同時發布到 LINE 群組</label>
-                </div>
+
 
                 <!-- 新增：編輯模式專屬的推播勾選框 -->
                 <div v-cloak v-if="editingTaskId" class="flex items-center gap-2 mt-2 bg-slate-50 p-3 rounded-xl border border-slate-100">
@@ -4304,6 +4299,8 @@ const extractInfo = (body, type) => {
                     const push = (id, title, body, time) => { if (dismissedIds.includes(id)) return; const isRead = readIds.includes(id); if (!isRead) unread++; fetchedNews.push({ id, title, body, date: new Date(time).toISOString().slice(0, 10), isRead, msgTime: time, taskId: t.id, kind }); };
                     if (made > weekAgo) push('task-' + t.id, (kind === 'duty' ? '📣 新公差：' : '📅 新會議：') + t.title, fmtT(t) + (kind === 'duty' && t.quota ? '，名額 ' + t.quota + ' 人' : '') + '，請到排班登記。', made);
                     const bc = t.broadcastAt ? new Date(t.broadcastAt).getTime() : 0;
+                    const rm = t.remindAt ? new Date(t.remindAt).getTime() : 0;
+                    if (kind === 'meeting' && rm > weekAgo && !isUserSignedUp(t.id)) push('rm-' + t.id + '-' + rm, '🔔 尚未填寫：' + t.title, fmtT(t) + '，您還沒填出席調查，請到排班完成登記，謝謝！', rm);
                     if (bc > weekAgo) push('bc-' + t.id + '-' + bc, '🚨 缺額募集：' + t.title, fmtT(t) + '，目前尚缺 ' + (t.broadcastShortage || '') + ' 人，有空的學長姐請踴躍登記！', bc);
                 }));
                 fetchedNews.sort((a, b) => (b.msgTime || 0) - (a.msgTime || 0));
@@ -4581,47 +4578,19 @@ const userData = computed(() => members.value.find(m => m.姓名 === loginUserNa
                 });
             };
 
-            // 🌟 2. 會議：單獨私訊給未填寫的人
+            // 🌟 2. 會議：提醒未填寫的人（發到他們的「最新消息」，不發 LINE）
             const remindUnfilledMeeting = (task) => {
                 const unfilledNames = getUnfilledMembersList(task.id);
                 if (unfilledNames.length === 0) return;
-
-                showAppConfirm('提醒未填寫人員', `即將在背景逐一發送私訊推播給尚未填寫的 ${unfilledNames.length} 人，確定執行嗎？`, async () => {
+                showAppConfirm('提醒未填寫人員', `會在尚未填寫的 ${unfilledNames.length} 人的「最新消息」發出提醒，他們打開 App 就會看到。確定發送嗎？`, async () => {
                     isReminding.value = task.id;
-                    let successCount = 0;
-                    let failCount = 0;
-
-                    for (const name of unfilledNames) {
-                        const targetMember = members.value.find(m => m.姓名 === name);
-                        if (!targetMember || !targetMember.pushSubscription) {
-                            failCount++;
-                            continue; // 沒訂閱直接跳過
-                        }
-
-                        const title = `🔔 尚未填寫提醒：${task.title}`;
-                        const body = `您尚未填寫「${task.title}」的出席調查表，為了方便幹部統計人數，請盡速至 App 內完成登記，謝謝！`;
-
-                        try {
-                            const response = await fetch(CLOUD_RUN_URL + 'push-single', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({
-                                    userName: name,
-                                    subscription: targetMember.pushSubscription,
-                                    title: title,
-                                    body: body
-                                })
-                            });
-                            const result = await response.json();
-                            if (result.ok) successCount++;
-                            else failCount++;
-                        } catch (e) {
-                            failCount++;
-                        }
-                    }
-
-                    isReminding.value = '';
-                    showAppAlert('success', '批次提醒完成', `✅ 成功傳送給 ${successCount} 人\n❌ 未開啟通知或失效 ${failCount} 人`);
+                    try {
+                        const now = new Date().toISOString();
+                        await updateDoc(doc(db, 'meeting_tasks', task.id), { remindAt: now });
+                        const t = meetingTasks.value.find((x) => x.id === task.id); if (t) t.remindAt = now;
+                        showAppAlert('success', '已發送', `已提醒 ${unfilledNames.length} 位尚未填寫的人。`);
+                    } catch (e) { showAppAlert('error', '發送失敗', e.message); }
+                    finally { isReminding.value = ''; }
                 });
             };
             const selectedMemberDutyHistory = computed(() => {
@@ -4662,7 +4631,7 @@ const openEditTaskModal = (task, type) => {
     };
     isPostModalOpen.value = true;
 };
-            const postToLine = ref(true);
+            const postToLine = ref(false); // 不再發到 LINE 群組，改由「最新消息」顯示新公差／會議
 
             // 🌟 一鍵帶入當月常訓（讀取「常訓」分頁的排程 training_data_年份/月份）
             const isFillingTraining = ref(false);
