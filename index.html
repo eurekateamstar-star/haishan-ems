@@ -1118,7 +1118,7 @@
         .cd-nt{margin-top:6px;font-size:12.5px;font-weight:700;color:#334155;background:#f8fafc;border-radius:10px;padding:7px 10px;line-height:1.5}.cd-nt i{color:#94a3b8;margin-right:5px}
         /* 發佈公差：AI 頁＋自己填頁 */
         .pt-tabs{display:flex;background:#f1f5f9;border-radius:14px;padding:4px;margin-bottom:12px}.pt-tabs button{flex:1;padding:10px 0;border-radius:11px;font-size:14px;font-weight:900;color:#64748b}.pt-tabs button.on{background:#fff;color:#0f172a;box-shadow:0 2px 6px rgba(15,23,42,.1)}.pt-tabs button.on i{color:#4f46e5}
-        .pt-ai{display:flex;flex-direction:column;gap:8px}
+        .pt-ai{display:flex;flex-direction:column;gap:8px}.pt-ai>*{flex-shrink:0}
         .pt-clip{display:flex;align-items:center;gap:12px;text-align:left;border-radius:18px;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:14px}.pt-clip .ic{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
         .pt-clip .tx{flex:1;min-width:0}.pt-clip b{display:block;font-size:14px;font-weight:900}.pt-clip small{display:block;font-size:11px;color:#94a3b8;font-weight:700;margin-top:2px}.pt-clip .go{flex:none;background:#fff;color:#0f172a;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:900}
         .pt-or{text-align:center;font-size:11px;font-weight:800;color:#94a3b8}
@@ -1149,6 +1149,15 @@
         .h1-in{display:block;width:100%;margin-top:6px;border-radius:10px;background:#fff;border:0;box-shadow:inset 0 0 0 1px #fde68a;padding:8px 10px;font-size:14px;font-weight:800;outline:none}
         .h1-done{align-self:flex-end;font-size:12px;font-weight:900;color:#4f46e5;padding:2px 6px}
         .h1-ex{border-radius:14px;background:#f1f5f9;padding:10px 12px;font-size:12px;font-weight:700;color:#64748b;line-height:1.8}
+        .h1-form{border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px #e2e8f0;overflow:hidden}
+        .h1-form .r{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #f1f5f9;min-height:52px}.h1-form .r:first-child{border-top:0}
+        .h1-form .r.top{align-items:flex-start}.h1-form .r>span{width:36px;flex:none;font-size:13px;font-weight:900;color:#64748b;padding-top:1px}
+        .h1-form .r.miss{background:#fffbeb;box-shadow:inset 4px 0 0 #f59e0b}.h1-form .r.miss>span{color:#b45309}
+        .h1-form .r input,.h1-form .r textarea{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:15px;font-weight:800;color:#0f172a;line-height:1.5;resize:none;padding:0}
+        .h1-form .r textarea.auto{field-sizing:content;min-height:24px}
+        .h1-form .r b{flex:1;font-size:15px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums}.h1-form .r em{font-style:normal;font-size:12px;font-weight:900;color:#4f46e5}
+        .h1-form .st{display:flex;align-items:center;gap:10px}.h1-form .st button{width:32px;height:32px;border-radius:10px;background:#f1f5f9;font-weight:900;font-size:16px}.h1-form .st b{flex:none;min-width:24px;text-align:center;font-size:17px}.h1-form .st small{font-size:12px;color:#94a3b8;font-weight:800}
+        .h1-form .pk{padding:4px 14px 12px;background:#f8fafc}
         .esfade-leave-active{transition:opacity .9s ease,filter .9s ease,transform .9s ease}.esfade-leave-to{opacity:0;filter:blur(14px);transform:scale(1.06)}
         @keyframes esSl{0%{left:-40%}100%{left:100%}}
         .ems-splash .ld small{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:4px}
@@ -2649,21 +2658,18 @@
                     <button @click="hAskAi" :disabled="isAiProcessing || !aiRawInput.trim()" class="ai"><i class="fa-solid" :class="isAiProcessing ? 'fa-spinner fa-spin' : 'fa-wand-magic-sparkles'"></i> {{ isAiProcessing ? '整理中…' : '請 AI 整理' }}</button>
                 </div>
                 <template v-if="aiRawInput.trim()">
-                    <p class="h1-live">{{ hAiNote || '一邊打一邊辨識・黃色的點一下補上' }}</p>
-                    <div class="h1-tags">
-                        <span :class="hGot.title ? 'ok' : 'miss'" @click="hOpen = 'title'">📝 {{ hGot.title ? newTask.title : '缺名稱' }}</span>
-                        <span :class="hGot.date ? 'ok' : 'miss'" @click="hOpen = 'date'">📅 {{ hGot.date ? prettyDate(newTask.date) : '缺日期' }}</span>
-                        <span :class="hGot.startTime ? 'ok' : 'miss'" @click="hOpen = 'time'">🕗 {{ hGot.startTime ? newTask.startTime + '–' + newTask.endTime : '缺時間' }}</span>
-                        <span v-if="postType === 'duty'" :class="hGot.quota ? 'ok' : 'miss'" @click="hOpen = 'quota'">👥 {{ hGot.quota ? newTask.quota + ' 人' : '缺名額' }}</span>
-                        <span :class="hGot.location ? 'ok' : 'miss'" @click="hOpen = 'loc'">📍 {{ hGot.location ? newTask.location : '缺地點' }}</span>
-                        <span v-if="newTask.note" class="ok">👕 {{ newTask.note }}</span>
+                    <p class="h1-live">{{ hAiNote || '辨識結果，每一項都可以直接改' }}</p>
+                    <div class="h1-form">
+                        <div class="r" :class="{ miss: !newTask.title }"><span>名稱</span><input v-model="newTask.title" @input="aiMark('title')" placeholder="未填，請輸入"></div>
+                        <div class="r" :class="{ miss: !hGot.date }" @click="hOpen = hOpen === 'date' ? '' : 'date'"><span>日期</span><b>{{ prettyDate(newTask.date) }}</b><em>{{ hOpen === 'date' ? '收起' : '更改' }}</em></div>
+                        <div v-if="hOpen === 'date'" class="pk"><div class="pt-days"><button v-for="d in dateStrip" :key="d.v" :class="{ on: newTask.date === d.v, we: d.we }" @click="newTask.date = d.v; aiMark('date')"><small>{{ d.w }}</small><b>{{ d.d }}</b><i v-if="d.m">{{ d.m }}</i></button><label class="pt-other"><small>其他</small><b><i class="fa-regular fa-calendar"></i></b><input v-model="newTask.date" type="date" @change="aiMark('date')"></label></div></div>
+                        <div class="r" :class="{ miss: !hGot.startTime }" @click="hOpen = hOpen === 'time' ? '' : 'time'"><span>時間</span><b>{{ newTask.startTime }} – {{ newTask.endTime }}</b><em>{{ hOpen === 'time' ? '收起' : '更改' }}</em></div>
+                        <div v-if="hOpen === 'time'" class="pk"><div class="pt-chips"><button v-for="p in timePresets" :key="p[2]" :class="{ on: newTask.startTime === p[0] && newTask.endTime === p[1] }" @click="newTask.startTime = p[0]; newTask.endTime = p[1]; aiMark('startTime')">{{ p[2] }} {{ p[0] }}–{{ p[1] }}</button></div><div class="pt-time"><label><small>開始</small><select v-model="newTask.startTime" @change="aiMark('startTime')"><option v-for="t in timeOpts" :key="t" :value="t">{{ t }}</option></select></label><span>→</span><label><small>結束</small><select v-model="newTask.endTime" @change="aiMark('startTime')"><option v-for="t in timeOpts" :key="t" :value="t">{{ t }}</option></select></label></div></div>
+                        <div v-if="postType === 'duty'" class="r" :class="{ miss: !hGot.quota }"><span>名額</span><div class="st"><button @click="newTask.quota = Math.max(1, (+newTask.quota || 1) - 1); aiMark('quota')">－</button><b>{{ newTask.quota }}</b><button @click="newTask.quota = (+newTask.quota || 0) + 1; aiMark('quota')">＋</button><small>人</small></div></div>
+                        <div class="r top" :class="{ miss: !newTask.location }"><span>地點</span><textarea v-model="newTask.location" @input="aiMark('location')" rows="1" placeholder="未填，請輸入" class="auto"></textarea></div>
+                        <div v-if="!newTask.location && recentLocs.length" class="pk"><div class="pt-chips"><button v-for="l in recentLocs" :key="l" @click="newTask.location = l; aiMark('location')">{{ l }}</button></div></div>
+                        <div class="r top"><span>備註</span><textarea v-model="newTask.note" @input="aiMark('note')" rows="3" placeholder="服裝、內容等（可不填）" class="auto"></textarea></div>
                     </div>
-                    <div v-if="hOpen === 'title' || (!hOpen && !hGot.title)" class="pt-bub ask">名稱：<input v-model="newTask.title" @input="aiMark('title')" class="h1-in" placeholder="任務名稱"><div v-if="recentTitles.length" class="pt-chips"><button v-for="t in recentTitles" :key="t" :class="{ on: newTask.title === t }" @click="newTask.title = t; aiMark('title')">{{ t }}</button></div></div>
-                    <div v-else-if="hOpen === 'date' || (!hOpen && !hGot.date)" class="pt-bub ask">哪一天？<div class="pt-days"><button v-for="d in dateStrip" :key="d.v" :class="{ on: newTask.date === d.v, we: d.we }" @click="newTask.date = d.v; aiMark('date')"><small>{{ d.w }}</small><b>{{ d.d }}</b><i v-if="d.m">{{ d.m }}</i></button><label class="pt-other"><small>其他</small><b><i class="fa-regular fa-calendar"></i></b><input v-model="newTask.date" type="date" @change="aiMark('date')"></label></div></div>
-                    <div v-else-if="hOpen === 'time' || (!hOpen && !hGot.startTime)" class="pt-bub ask">幾點？<div class="pt-chips"><button v-for="p in timePresets" :key="p[2]" :class="{ on: newTask.startTime === p[0] && newTask.endTime === p[1] }" @click="newTask.startTime = p[0]; newTask.endTime = p[1]; aiMark('startTime')">{{ p[2] }} {{ p[0] }}–{{ p[1] }}</button></div><div class="pt-time"><label><small>開始</small><select v-model="newTask.startTime" @change="aiMark('startTime')"><option v-for="t in timeOpts" :key="t" :value="t">{{ t }}</option></select></label><span>→</span><label><small>結束</small><select v-model="newTask.endTime" @change="aiMark('startTime')"><option v-for="t in timeOpts" :key="t" :value="t">{{ t }}</option></select></label></div></div>
-                    <div v-else-if="postType === 'duty' && (hOpen === 'quota' || (!hOpen && !hGot.quota))" class="pt-bub ask">要幾位？<div class="pt-chips"><button v-for="n in [1,2,3,4,5,6,8,10]" :key="n" :class="{ on: +newTask.quota === n }" @click="newTask.quota = n; aiMark('quota')">{{ n }}</button></div></div>
-                    <div v-else-if="hOpen === 'loc' || (!hOpen && !hGot.location)" class="pt-bub ask">在哪裡？<input v-model="newTask.location" @input="aiMark('location')" class="h1-in" placeholder="輸入地點"><div v-if="recentLocs.length" class="pt-chips"><button v-for="l in recentLocs" :key="l" :class="{ on: newTask.location === l }" @click="newTask.location = l; aiMark('location')">{{ l }}</button></div></div>
-                    <button v-if="hOpen" class="h1-done" @click="hOpen = ''">完成</button>
                 </template>
                 <div v-else class="h1-ex">可以這樣打：<br>「下週六下午 慈惠宮 2 人」<br>「12/20 18:00-22:00 耶誕城救護站 4 位」<br>也可以在鍵盤按 🎤 用說的</div>
                 <div v-if="aiRawInput.trim()" class="pt-line"><input type="checkbox" id="postToLineAI" v-model="postToLine"><label for="postToLineAI"><i class="fa-brands fa-line"></i> 同時發布到 LINE 群組</label></div>
@@ -5368,7 +5374,7 @@ const openEmtRecordModal = () => {
                 // 地點
                 if ((m = t.match(/(?:地點|地址|集合地點|集合|位置)\s*[:：]?\s*([^\n，,。]+)/))) r.location = m[1].trim();
                 // 名額
-                if ((m = t.match(/(?:需|需要|徵|缺|名額|共)?\s*(\d{1,2})\s*個?\s*(?:名|位|人)/))) r.quota = parseInt(m[1]);
+                if ((m = t.match(/(?:支援|需要?|徵|缺|名額)[^\d\n]{0,8}(\d{1,2})\s*個?\s*(?:名|位|人)/)) || (m = t.replace(/^.*(?:人數|參加|住民|學員|民眾).*$/gm, '').match(/(\d{1,2})\s*個?\s*(?:名|位|人)/))) r.quota = parseInt(m[1]);
                 if (!r.startTime) { const P = [[/全天|整天/, '08:00', '17:00'], [/上午|早上|早班/, '08:00', '12:00'], [/下午|午班/, '13:00', '17:00'], [/晚上|夜間|晚班/, '18:00', '22:00']]; for (const [re, a, b] of P) if (re.test(t)) { r.startTime = a; r.endTime = b; break; } }
                 // 備註
                 const notes = [];
@@ -5503,6 +5509,14 @@ const openEmtRecordModal = () => {
                 if (!l.location) { const hit = recentLocs.value.find((x) => text.includes(x) || (x.length >= 3 && text.includes(x.slice(0, 3)))); if (hit) l.location = hit; }
                 const keep = {}; aiGot.value.forEach((k) => { keep[k] = true; });
                 Object.keys(l).forEach((k) => { if (keep[k === 'endTime' ? 'startTime' : k]) delete l[k]; });
+                if (/\n/.test(text) && !aiGot.value.includes('note')) {
+                    const rest = text.split('\n').map((x) => x.trim()).filter((x) => x
+                        && !/^(地點|地址|集合|位置|時間|日期|名稱|活動|任務|主旨|事由)\s*[:：]/.test(x)
+                        && !/\d{1,2}\s*[\/月]\s*\d{1,2}/.test(x)
+                        && !/\d{1,2}[:：]\d{2}/.test(x)
+                        && !(l.title && (x === l.title || x.replace(/[【】\s]/g, '') === String(l.title).replace(/\s/g, ''))));
+                    if (rest.length) l.note = rest.join('\n');
+                }
                 applyParsed(l); hLocal.value = l; }, 250); });
             const hAskAi = async () => {
                 const text = (aiRawInput.value || '').trim(); if (!text || isAiProcessing.value) return;
