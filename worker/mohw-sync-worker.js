@@ -165,8 +165,16 @@ async function runSync(env, { force = false } = {}) {
 }
 
 export default {
+  // 每天執行一次（排程 0 19 * * * = 台灣時間凌晨 3 點）
+  //  1. 叫醒資料庫：Supabase 免費方案一週沒活動會被暫停，每天讀一下就不會
+  //  2. 同步衛福部訓練紀錄（只查新隊員、資料有改、或超過 30 天沒更新的人）
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(runSync(env).then((s) => console.log('同步結果', JSON.stringify(s))).catch((e) => console.log('同步失敗', e.message)));
+    ctx.waitUntil((async () => {
+      try { const r = await sb(env).get('squads?select=id&limit=1'); console.log('叫醒資料庫 OK', r.length); }
+      catch (e) { console.log('叫醒資料庫失敗', e.message); }
+      try { console.log('同步結果', JSON.stringify(await runSync(env))); }
+      catch (e) { console.log('同步失敗', e.message); }
+    })());
   },
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -184,6 +192,11 @@ export default {
         cookieNames, occurrences: all, queryScript: qi >= 0 ? mask(html.slice(Math.max(0, qi - 500), qi + 900)) : '',
         hasToken: !!findToken(html), paths: candidatePaths(html), tokenMentions: (html.match(/.{0,60}Token.{0,40}/g) || []).slice(0, 6), tokenContext: at >= 0 ? html.slice(Math.max(0, at - 120), at + 60).replace(/value="[^"]{20,}"/g, 'value="…"') : '',
       }, null, 2), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+    }
+    // 叫醒資料庫（不用密碼、不回傳資料）：給外部監控或手動測試用
+    if (url.pathname === '/ping') {
+      try { await sb(env).get('squads?select=id&limit=1'); return new Response('ok', { headers: { 'Cache-Control': 'no-store' } }); }
+      catch (e) { return new Response('db error', { status: 500 }); }
     }
     if (url.pathname !== '/run' || !env.RUN_KEY || url.searchParams.get('key') !== env.RUN_KEY) {
       return new Response('Not found', { status: 404 });
