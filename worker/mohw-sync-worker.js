@@ -170,7 +170,7 @@ export default {
   //  2. 同步衛福部訓練紀錄（只查新隊員、資料有改、或超過 30 天沒更新的人）
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
-      try { const r = await sb(env).get('squads?select=id&limit=1'); console.log('叫醒資料庫 OK', r.length); }
+      try { const r = await sb(env).get('mohw_records?select=member_id&limit=1'); console.log('叫醒資料庫 OK', r.length); }
       catch (e) { console.log('叫醒資料庫失敗', e.message); }
       try { console.log('同步結果', JSON.stringify(await runSync(env))); }
       catch (e) { console.log('同步失敗', e.message); }
@@ -195,7 +195,7 @@ export default {
     }
     // 叫醒資料庫（不用密碼、不回傳資料）：給外部監控或手動測試用
     if (url.pathname === '/ping') {
-      try { await sb(env).get('squads?select=id&limit=1'); return new Response('ok', { headers: { 'Cache-Control': 'no-store' } }); }
+      try { await sb(env).get('mohw_records?select=member_id&limit=1'); return new Response('ok', { headers: { 'Cache-Control': 'no-store' } }); }
       catch (e) { return new Response('db error', { status: 500 }); }
     }
     if (url.pathname !== '/run' || !env.RUN_KEY || url.searchParams.get('key') !== env.RUN_KEY) {
