@@ -960,6 +960,7 @@
         .ssd .r{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#334155;margin-top:5px}.ssd .r i{width:14px;color:#94a3b8;font-size:12px;text-align:center}
         .ssd .q{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:9px 12px;border-radius:10px;background:#fff1f2;font-size:13px;font-weight:900;color:#e11d48}.ssd .q em{font-style:normal;color:#64748b;font-size:12px}
         .ssd .go{margin-top:12px;background:#e11d48;color:#fff;border-radius:10px;height:42px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+        .ssd.mt small,.ssd.mt .q{color:#7c3aed}.ssd.mt .q{background:#f5f3ff}.ssd.mt .go{background:#7c3aed}
         .ssa{position:relative;max-width:300px;margin:0 auto;border-radius:18px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 12px 28px -14px rgba(15,23,42,.55)}.ssa>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
         .ssa .tag{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);color:#fff;font-size:10px;font-weight:900;border-radius:20px;padding:5px 11px 5px 7px}.ssa .tag img{width:16px;height:16px}
         .ssa .ov{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;background:linear-gradient(0deg,rgba(11,26,62,.95),rgba(11,26,62,.6) 55%,rgba(11,26,62,0))}.ssa small{color:#fdba74;font-size:11px;font-weight:900}.ssa b{display:block;color:#fff;font-size:24px;font-weight:900;margin-top:4px}.ssa p{color:#e2e8f0;font-size:12px;font-weight:600;margin-top:4px}.ssa .go{margin-top:14px;background:#fff;color:#0b1a3e;border-radius:24px;height:42px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
@@ -1652,7 +1653,7 @@
                                     <div class="lh"><span class="dot"></span><span class="t">{{ L.t }}</span><span class="n">{{ L.items.length }}</span><span class="h">{{ L.h }}</span></div>
                                     <div v-for="t in L.items" :key="t.id" :id="'tk-' + t.id" class="tk" :class="{ ended: L.k === 'done', flash: tkFlash === t.id }" style="--c:#7c3aed">
                                         <div class="stub"><span class="k">會議</span><span class="d">{{ t.date.split('-')[1] }}/{{ t.date.split('-')[2] }}</span><span class="w">{{ getWeekday(t.date) }}</span></div><div class="perf"></div><span class="notch t"></span><span class="notch b"></span>
-                                        <div v-cloak v-if="isAdmin" class="adm"><button @click.stop="openEditTaskModal(t, 'meeting')" aria-label="編輯"><i class="fa-solid fa-pen-to-square"></i></button><button @click.stop="confirmDeleteTask(t, 'meeting')" aria-label="刪除"><i class="fa-solid fa-trash-can"></i></button></div>
+                                        <div v-cloak v-if="isAdmin" class="adm"><button v-if="L.k !== 'done'" @click.stop="openShareDuty(t, 'meeting')" aria-label="分享到 LINE" style="color:#06c755"><i class="fa-brands fa-line"></i></button><button @click.stop="openEditTaskModal(t, 'meeting')" aria-label="編輯"><i class="fa-solid fa-pen-to-square"></i></button><button @click.stop="confirmDeleteTask(t, 'meeting')" aria-label="刪除"><i class="fa-solid fa-trash-can"></i></button></div>
                                         <div class="bd">
                                             <span class="type-tag w-fit" :class="getCategoryClass(t.category)">{{ t.category || '一般會議' }}</span>
                                             <div class="ttl">{{ t.title }}</div>
@@ -2790,24 +2791,24 @@
         <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: shareShiftOpen }">
             <div class="modal-scroll-area" style="padding-bottom:24px">
                 <h4 class="text-lg font-black text-slate-800 pt-2">分享小卡到 LINE</h4>
-                <div v-if="shareKind !== 'duty'" class="ssc-seg"><button :class="{ on: shareKind === 'shift' }" @click="shareKind = 'shift'">排班小卡</button><button :class="{ on: shareKind === 'assist' }" @click="shareKind = 'assist'">協勤登記小卡</button></div>
-                <p class="text-[13px] font-bold text-slate-400 mt-1 mb-1">{{ shareKind === 'shift' ? '隊員點哪一天，就直接打開那天的登記排班。' : shareKind === 'duty' ? '隊員點小卡，就直接打開這個公差，按一下就報名。' : '隊員點小卡，就直接打開「登錄協勤」填這次的紀錄。' }}</p>
+                <div v-if="shareKind !== 'duty' && shareKind !== 'meeting'" class="ssc-seg"><button :class="{ on: shareKind === 'shift' }" @click="shareKind = 'shift'">排班小卡</button><button :class="{ on: shareKind === 'assist' }" @click="shareKind = 'assist'">協勤登記小卡</button></div>
+                <p class="text-[13px] font-bold text-slate-400 mt-1 mb-1">{{ shareKind === 'shift' ? '隊員點哪一天，就直接打開那天的登記排班。' : shareKind === 'duty' ? '隊員點小卡，就直接打開這個公差，按一下就報名。' : shareKind === 'meeting' ? '隊員點小卡，就直接打開這個會議，填出席調查。' : '隊員點小卡，就直接打開「登錄協勤」填這次的紀錄。' }}</p>
                 <div v-if="shareKind === 'shift'" class="ssc-seg"><button :class="{ on: shareWeek === 0 }" @click="shareWeek = 0">本週</button><button :class="{ on: shareWeek === 1 }" @click="shareWeek = 1">下週</button><button :class="{ on: shareWeek === 2 }" @click="shareWeek = 2">下下週</button></div>
                 <div v-if="shareKind === 'shift'" class="ssc">
                     <div class="h"><small>排班招募・新北市救護義消</small><b class="font-num">{{ shareShiftRange }}</b><span>{{ shareShiftSummary }}</span></div>
                     <div v-for="d in shareShiftDays" :key="d.date" class="r" :class="{ past: d.past }"><span class="font-num">{{ d.label }}</span><em :style="{ color: d.color }">{{ d.status }}</em></div>
                     <div class="f"><div>我要排班</div></div>
                 </div>
-                <div v-else-if="shareKind === 'duty' && shareTask" class="ssd">
-                    <img src="assets/card-duty.jpg" alt="">
+                <div v-else-if="(shareKind === 'duty' || shareKind === 'meeting') && shareTask" class="ssd" :class="{ mt: shareKind === 'meeting' }">
+                    <img :src="shareKind === 'meeting' ? 'assets/card-meeting.jpg' : 'assets/card-duty.jpg'" alt="">
                     <div class="b">
-                        <small>公差招募・新北市救護義消</small>
+                        <small>{{ shareKind === 'meeting' ? '會議通知' : '公差招募' }}・新北市救護義消</small>
                         <b>{{ shareTask.title }}</b>
                         <div class="r"><i class="fa-solid fa-calendar-day"></i>{{ dutyCardInfo.date }}</div>
                         <div class="r"><i class="fa-solid fa-clock"></i>{{ dutyCardInfo.time }}</div>
                         <div class="r"><i class="fa-solid fa-location-dot"></i>{{ dutyCardInfo.loc }}</div>
                         <div class="q"><span>{{ dutyCardInfo.need }}</span><em>{{ dutyCardInfo.cap }}</em></div>
-                        <div class="go">我要報名</div>
+                        <div class="go">{{ dutyCardInfo.btn }}</div>
                     </div>
                 </div>
                 <div v-else class="ssa">
@@ -4200,8 +4201,9 @@ window.__openBook = function (a, e) {
                 const tid = new URLSearchParams(location.search).get('task');
                 if (page === 'schedule' && tid) {
                     currPage.value = 'schedule';
-                    const tryGo = () => { const t = officialTasks.value.find((x) => String(x.id) === tid); if (t) { goTask({ t, kind: 'duty' }); return true; } return false; };
-                    if (!tryGo()) { const stop = watch(officialTasks, () => { if (tryGo()) stop(); }); setTimeout(() => stop(), 15000); }
+                    const isMt = new URLSearchParams(location.search).get('kind') === 'meeting';
+                    const tryGo = () => { const t = (isMt ? meetingTasks : officialTasks).value.find((x) => String(x.id) === tid); if (t) { goTask({ t, kind: isMt ? 'meeting' : 'duty' }); return true; } return false; };
+                    if (!tryGo()) { const stop = watch(isMt ? meetingTasks : officialTasks, () => { if (tryGo()) stop(); }); setTimeout(() => stop(), 15000); }
                 }
                 if (page === 'assistance' && new URLSearchParams(location.search).get('go') === 'new') nextTick(() => openAssistTab(0));
             };
@@ -4392,7 +4394,7 @@ const extractInfo = (body, type) => {
                     if (!t || !t.date || t.date < getTodayStr()) return;
                     const made = t.timestamp ? new Date(t.timestamp).getTime() : 0;
                     const push = (id, title, body, time) => { if (dismissedIds.includes(id)) return; const isRead = readIds.includes(id); if (!isRead) unread++; fetchedNews.push({ id, title, body, date: new Date(time).toISOString().slice(0, 10), isRead, msgTime: time, taskId: t.id, kind }); };
-                    if (made > weekAgo) push('task-' + t.id, (kind === 'duty' ? '📣 新公差：' : '📅 新會議：') + t.title, fmtT(t) + (kind === 'duty' && t.quota ? '，名額 ' + t.quota + ' 人' : '') + '，請到排班登記。', made);
+                    if (made > weekAgo && !(t.creator && t.creator === loginUserName.value)) push('task-' + t.id, (kind === 'duty' ? '📣 新公差：' : '📅 新會議：') + t.title, fmtT(t) + (kind === 'duty' && t.quota ? '，名額 ' + t.quota + ' 人' : '') + '，請到排班登記。', made);
                     const bc = t.broadcastAt ? new Date(t.broadcastAt).getTime() : 0;
                     const rm = t.remindAt ? new Date(t.remindAt).getTime() : 0;
                     if (kind === 'meeting' && rm > weekAgo && !isUserSignedUp(t.id)) push('rm-' + t.id + '-' + rm, '🔔 尚未填寫：' + t.title, fmtT(t) + '，您還沒填出席調查，請到排班完成登記，謝謝！', rm);
@@ -5324,7 +5326,7 @@ const openEmtRecordModal = () => {
             let newsTaskPrimed = false;
             watch([officialTasks, meetingTasks], () => {
                 const before = unreadCount.value; processNews();
-                if (newsTaskPrimed && unreadCount.value > before && currPage.value !== 'login') setTimeout(() => { if (typeof window.forceOpenNews === 'function') window.forceOpenNews(); }, 500);
+                if (newsTaskPrimed && unreadCount.value > before && currPage.value !== 'login') setTimeout(() => { if (shareShiftOpen.value || isConfirmModalOpenSafe()) return; if (typeof window.forceOpenNews === 'function') window.forceOpenNews(); }, 500);
                 if ((officialTasks.value || []).length || (meetingTasks.value || []).length) newsTaskPrimed = true;
             }, { deep: true });
             const filteredMeetingTasks = computed(() => filterOldTasks(meetingTasks.value));
@@ -5656,9 +5658,10 @@ const openEmtRecordModal = () => {
             // 新增模式
             const docRef = await addDoc(collection(db, collName), { ...newTask.value, creator: userData.value.姓名, timestamp: new Date() });
             isPostModalOpen.value = false;
-            if (postType.value === 'duty') {
+            {
+                const kind = postType.value === 'duty' ? 'duty' : 'meeting', label = kind === 'duty' ? '公差' : '會議';
                 const posted = { id: docRef.id, ...newTask.value };
-                setTimeout(() => showAppConfirm('公差已發佈', '要把這個公差做成小卡，分享到 LINE 群組嗎？', () => openShareDuty(officialTasks.value.find((x) => x.id === docRef.id) || posted)), 300);
+                setTimeout(() => showAppConfirm(label + '已發佈', '要把這個' + label + '做成小卡，分享到 LINE 群組嗎？', () => openShareDuty((kind === 'duty' ? officialTasks : meetingTasks).value.find((x) => x.id === docRef.id) || posted, kind)), 300);
             }
             if (postToLine.value) announceToLineGroup(docRef.id, postType.value === 'duty' ? 'task' : 'meeting', { ...newTask.value });
             const response = await fetch(CLOUD_RUN_URL, {
@@ -5670,7 +5673,7 @@ const openEmtRecordModal = () => {
                 })
             });
             const result = await response.json();
-            if (result.stats && postType.value !== 'duty') { isSuccessStatusOpen.value = true; }
+            /* 舊的「推播成功」畫面不再顯示，改問要不要分享小卡 */
         }
     } catch (e) { showAppAlert('error', '錯誤', '操作失敗'); }
 };
@@ -9003,20 +9006,27 @@ const goToConfirmStep = (onlyShift = false) => {
             const shareShiftOpen = ref(false), shareWeek = ref(0), shareShiftBusy = ref(false), shareKind = ref('shift');
                         const assistLink = LIFF_URL + '?page=assistance&go=new';
             const shareTask = ref(null);
-            const dutyLink = (t) => LIFF_URL + '?page=schedule&task=' + encodeURIComponent(t.id);
+            const dutyLink = (t) => LIFF_URL + '?page=schedule&task=' + encodeURIComponent(t.id) + (shareKind.value === 'meeting' ? '&kind=meeting' : '');
+            const isConfirmModalOpenSafe = () => !!(appConfirm.value && appConfirm.value.show);
             const dutyCardInfo = computed(() => {
                 const t = shareTask.value; if (!t) return {};
                 const [y, m, d] = (t.date || '').split('-');
                 const n = getTaskRegCount(t.id), q = Number(t.quota) || 0;
+                if (shareKind.value === 'meeting') return {
+                    date: Number(m) + '/' + Number(d) + ' ' + getWeekday(t.date),
+                    time: (t.startTime || '') + ' – ' + (t.endTime || ''),
+                    loc: t.location || '地點待確認',
+                    need: '請填寫出席調查', cap: '已填 ' + n + ' 人', btn: '填寫出席調查', tag: '會議通知', color: '#7c3aed', bg: '#f5f3ff', img: 'assets/card-meeting.jpg',
+                };
                 return {
                     date: Number(m) + '/' + Number(d) + ' ' + getWeekday(t.date),
                     time: (t.startTime || '') + ' – ' + (t.endTime || ''),
                     loc: t.location || '地點待確認',
                     need: q - n > 0 ? '尚缺 ' + (q - n) + ' 人' : '名額已滿，可候補聯絡幹部',
-                    cap: '已報名 ' + n + ' / ' + q,
+                    cap: '已報名 ' + n + ' / ' + q, btn: '我要報名', tag: '公差招募', color: '#e11d48', bg: '#fff1f2', img: 'assets/card-duty.jpg',
                 };
             });
-            const openShareDuty = (t) => { if (!isAdmin.value || !t) return; shareTask.value = t; shareKind.value = 'duty'; shareShiftOpen.value = true; };
+            const openShareDuty = (t, kind) => { if (!isAdmin.value || !t) return; shareTask.value = t; shareKind.value = kind === 'meeting' ? 'meeting' : 'duty'; shareShiftOpen.value = true; };
             const buildDutyFlex = () => {
                 const t = shareTask.value, i = dutyCardInfo.value, link = dutyLink(t);
                 const row = (icon, text) => ({ type: 'box', layout: 'horizontal', spacing: 'md', margin: 'sm', contents: [
@@ -9025,22 +9035,22 @@ const goToConfirmStep = (onlyShift = false) => {
                 ] });
                 return {
                     type: 'flex',
-                    altText: '公差招募：' + t.title + '｜' + i.date + ' ' + i.time + '｜' + i.need,
+                    altText: i.tag + '：' + t.title + '｜' + i.date + ' ' + i.time + '｜' + i.need,
                     contents: {
                         type: 'bubble', size: 'mega',
-                        action: { type: 'uri', label: '報名公差', uri: link },
-                        hero: { type: 'image', url: SITE + 'assets/card-duty.jpg', size: 'full', aspectRatio: '20:13', aspectMode: 'cover' },
+                        action: { type: 'uri', label: i.btn, uri: link },
+                        hero: { type: 'image', url: SITE + i.img, size: 'full', aspectRatio: '20:13', aspectMode: 'cover' },
                         body: { type: 'box', layout: 'vertical', paddingAll: '16px', contents: [
-                            { type: 'text', text: '公差招募・新北市救護義消', size: 'xxs', color: '#e11d48', weight: 'bold' },
+                            { type: 'text', text: i.tag + '・新北市救護義消', size: 'xxs', color: i.color, weight: 'bold' },
                             { type: 'text', text: t.title || '公差', size: 'lg', color: '#0f172a', weight: 'bold', wrap: true, margin: 'xs' },
                             { type: 'box', layout: 'vertical', margin: 'md', contents: [row('📅', i.date), row('⏰', i.time), row('📍', i.loc)] },
-                            { type: 'box', layout: 'horizontal', margin: 'lg', backgroundColor: '#fff1f2', cornerRadius: '10px', paddingAll: '10px', contents: [
-                                { type: 'text', text: i.need, size: 'sm', color: '#e11d48', weight: 'bold', wrap: true },
+                            { type: 'box', layout: 'horizontal', margin: 'lg', backgroundColor: i.bg, cornerRadius: '10px', paddingAll: '10px', contents: [
+                                { type: 'text', text: i.need, size: 'sm', color: i.color, weight: 'bold', wrap: true },
                                 { type: 'text', text: i.cap, size: 'xs', color: '#64748b', align: 'end', gravity: 'center', flex: 0 },
                             ] },
                         ] },
                         footer: { type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '0px', contents: [
-                            { type: 'button', style: 'primary', color: '#e11d48', height: 'sm', action: { type: 'uri', label: '我要報名', uri: link } },
+                            { type: 'button', style: 'primary', color: i.color, height: 'sm', action: { type: 'uri', label: i.btn, uri: link } },
                         ] },
                     },
                 };
@@ -9122,10 +9132,10 @@ const goToConfirmStep = (onlyShift = false) => {
                     ] },
                 },
             });
-            const shareShiftText = () => shareKind.value === 'duty' ? '【公差招募】' + shareTask.value.title + '\n' + dutyCardInfo.value.date + ' ' + dutyCardInfo.value.time + '\n地點：' + dutyCardInfo.value.loc + '\n' + dutyCardInfo.value.need + '\n點這裡報名：' + dutyLink(shareTask.value) : shareKind.value === 'assist' ? '【協勤登記】出勤完成後，點這裡登記這次的協勤紀錄：' + assistLink : '【排班招募】' + shareShiftRange.value + '\n' + shareShiftDays.value.filter((d) => !d.past).map((d) => d.label + '　' + d.status).join('\n') + '\n點這裡排班：' + shiftLink();
+            const shareShiftText = () => (shareKind.value === 'duty' || shareKind.value === 'meeting') ? '【' + dutyCardInfo.value.tag + '】' + shareTask.value.title + '\n' + dutyCardInfo.value.date + ' ' + dutyCardInfo.value.time + '\n地點：' + dutyCardInfo.value.loc + '\n' + dutyCardInfo.value.need + '\n點這裡' + dutyCardInfo.value.btn + '：' + dutyLink(shareTask.value) : shareKind.value === 'assist' ? '【協勤登記】出勤完成後，點這裡登記這次的協勤紀錄：' + assistLink : '【排班招募】' + shareShiftRange.value + '\n' + shareShiftDays.value.filter((d) => !d.past).map((d) => d.label + '　' + d.status).join('\n') + '\n點這裡排班：' + shiftLink();
             const copyShareShiftLink = async () => {
                 if (!isAdmin.value) return;
-                try { await navigator.clipboard.writeText(shareShiftText()); showAppAlert('success', '已複製', (shareKind.value === 'assist' ? '協勤登記' : shareKind.value === 'duty' ? '公差' : '排班') + '文字和連結已複製，可以直接貼到 LINE 群組。'); }
+                try { await navigator.clipboard.writeText(shareShiftText()); showAppAlert('success', '已複製', (shareKind.value === 'assist' ? '協勤登記' : shareKind.value === 'duty' ? '公差' : shareKind.value === 'meeting' ? '會議' : '排班') + '文字和連結已複製，可以直接貼到 LINE 群組。'); }
                 catch (_) { showAppAlert('error', '無法複製', '這個瀏覽器不能自動複製，請改用「選擇群組或好友分享」。'); }
             };
             const shareShiftCard = async () => {
@@ -9137,7 +9147,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 }
                 shareShiftBusy.value = true;
                 try {
-                    const res = await liff.shareTargetPicker([shareKind.value === 'assist' ? buildAssistFlex() : shareKind.value === 'duty' ? buildDutyFlex() : buildShiftFlex()], { isMultiple: true });
+                    const res = await liff.shareTargetPicker([shareKind.value === 'assist' ? buildAssistFlex() : (shareKind.value === 'duty' || shareKind.value === 'meeting') ? buildDutyFlex() : buildShiftFlex()], { isMultiple: true });
                     if (res) { shareShiftOpen.value = false; showAppAlert('success', '已分享', '小卡已送出。'); }
                 } catch (e) {
                     showAppAlert('error', '分享失敗', String((e && e.message) || e));
