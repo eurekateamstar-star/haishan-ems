@@ -3209,8 +3209,11 @@
                             <p class="text-sm font-black text-slate-800 truncate">{{ t.title }}</p>
                             <p class="text-[10px] text-slate-400 font-bold mt-0.5">{{ t.startTime }}-{{ t.endTime }} ・ {{ t.location }}</p>
                         </div>
-                        <div class="shrink-0">
-                            <span v-cloak v-if="isTargetSignedUp(t.id)" class="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">已登記</span>
+                        <div class="shrink-0 flex flex-col items-end gap-1">
+                            <template v-if="isTargetSignedUp(t.id)">
+                                <span class="text-[10px] font-black text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">{{ adminActionLoading === 'cancel_' + t.id ? '取消中…' : '已登記' }}</span>
+                                <span class="text-[10px] font-black text-rose-500"><i class="fa-solid fa-xmark mr-0.5"></i>點此取消</span>
+                            </template>
                             <i v-cloak v-else class="fa-solid fa-plus text-slate-300"></i>
                         </div>
                     </div>
@@ -3250,7 +3253,10 @@
                         </div>
                     </template>
                     <button @click="submitAdminMeetingReg" :disabled="adminActionLoading === 'reg'" class="w-full py-3 rounded-2xl bg-purple-600 text-white font-black text-sm shadow-lg active:scale-95 transition-all disabled:opacity-30">
-                        {{ adminActionLoading === 'reg' ? '登記中...' : '確認代為登記' }}
+                        {{ adminActionLoading === 'reg' ? '登記中...' : (isTargetSignedUp(adminMeetingRegTask.id) ? '更新登記' : '確認代為登記') }}
+                    </button>
+                    <button v-if="isTargetSignedUp(adminMeetingRegTask.id)" @click="cancelAdminReg(adminMeetingRegTask, 'meeting')" :disabled="!!adminActionLoading" class="w-full py-3 rounded-2xl bg-white border-2 border-rose-200 text-rose-500 font-black text-sm active:scale-95 transition-all disabled:opacity-30">
+                        <i class="fa-solid fa-xmark mr-1"></i>{{ adminActionLoading === 'cancel_' + adminMeetingRegTask.id ? '取消中…' : '取消這筆登記' }}
                     </button>
                 </div>
             </div>
@@ -6516,7 +6522,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             const submitAdminReg = async (task) => {
                 const m = adminOpTarget.value;
                 if (!m) return;
-                if (isTargetSignedUp(task.id)) { showAppAlert('error', '提示', `${m.姓名} 已登記此公差`); return; }
+                if (isTargetSignedUp(task.id)) { cancelAdminReg(task, 'duty'); return; }
                 adminActionLoading.value = 'reg';
                 try {
                     await addDoc(collection(db, "registrations"), {
@@ -6532,6 +6538,30 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
                     isAdminAddRegOpen.value = false;
                 } catch(e) { showAppAlert('error', '提示', "登記失敗：" + e.message); }
                 finally { adminActionLoading.value = ''; }
+            };
+
+            // 代為取消登記（公差會把公差次數 -1，跟「刪除活動」一樣）
+            const cancelAdminReg = (task, type) => {
+                const m = adminOpTarget.value;
+                if (!m || adminActionLoading.value) return;
+                const label = type === 'duty' ? '公差' : '會議';
+                showAppConfirm(`取消${label}登記`, `確定要取消「${m.姓名}」${task.date.slice(5,7)}/${task.date.slice(8,10)}「${task.title}」的登記嗎？`, async () => {
+                    adminActionLoading.value = 'cancel_' + task.id;
+                    try {
+                        const regs = registrations.value.filter(r => r.taskId === task.id && r.userName === m.姓名);
+                        for (const r of regs) await deleteDoc(doc(db, "registrations", r.id));
+                        if (type === 'duty' && regs.length) {
+                            const mSnap = await getDocs(query(collection(db, "members"), where("姓名", "==", m.姓名)));
+                            for (const mDoc of mSnap.docs) {
+                                const currentCount = Number(mDoc.data().duty_count) || 0;
+                                await updateDoc(doc(db, "members", mDoc.id), { duty_count: Math.max(0, currentCount - regs.length) });
+                            }
+                        }
+                        if (type === 'meeting') adminMeetingRegTask.value = null;
+                        showAppAlert('success', '已取消', `已取消 ${m.姓名} 的${label}登記`);
+                    } catch (e) { showAppAlert('error', '提示', '取消失敗：' + e.message); }
+                    finally { adminActionLoading.value = ''; }
+                });
             };
 
             const openAdminMeetingRegForm = (task) => {
@@ -9042,7 +9072,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
                 UI_ICONS, dashView, walletFront, hideNums, walletOrder, myHours, walletStyle, walletTappable, walletTap, walletRight, dashFuncs, goDashHome, openDashFunc, certReminder, topCases,
-                rescueTabs, activeRescueTab, onRescueTouchStart, onRescueTouchEnd,
+                cancelAdminReg, rescueTabs, activeRescueTab, onRescueTouchStart, onRescueTouchEnd,
                 medTotalPages, medCurrentPage, medPdfLoading, medPdfError, loadMedPdf, onMedSliderScroll,
                 isAdmin, currPage, activeDashboardTab, activeScheduleTab, cardsExpanded, dashboardTabs, scheduleTabs, visibleScheduleTabs,
                 members, loginForm, userData, errMsg, caseTypes, medalList, slider, scheduleSlider, tabsScrollRef, scheduleTabsScrollRef,
