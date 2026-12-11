@@ -955,6 +955,9 @@
         .pstats .v small{font-size:11px;color:#8a94a6;font-weight:700;margin-left:2px}
         .pstats>div:first-child .v{color:var(--acc)}
         .ssc-seg{display:flex;background:#e5e7eb;border-radius:12px;padding:3px;gap:2px;margin:4px 0 12px}.ssc-seg button{flex:1;padding:8px 0;border-radius:10px;font-size:13px;font-weight:800;color:#6b7280;background:transparent;border:0}.ssc-seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+        .ssa{position:relative;max-width:300px;margin:0 auto;border-radius:18px;overflow:hidden;aspect-ratio:3/4;box-shadow:0 12px 28px -14px rgba(15,23,42,.55)}.ssa>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+        .ssa .tag{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);color:#fff;font-size:10px;font-weight:900;border-radius:20px;padding:5px 11px 5px 7px}.ssa .tag img{width:16px;height:16px}
+        .ssa .ov{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;background:linear-gradient(0deg,rgba(11,26,62,.95),rgba(11,26,62,.6) 55%,rgba(11,26,62,0))}.ssa small{color:#fdba74;font-size:11px;font-weight:900}.ssa b{display:block;color:#fff;font-size:24px;font-weight:900;margin-top:4px}.ssa p{color:#e2e8f0;font-size:12px;font-weight:600;margin-top:4px}.ssa .go{margin-top:14px;background:#fff;color:#0b1a3e;border-radius:24px;height:42px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
         .ssc{border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #e5e7eb,0 10px 24px -16px rgba(15,23,42,.35);max-width:300px;margin:0 auto}
         .ssc .h{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:14px 16px}.ssc .h small{display:block;font-size:11px;font-weight:800;opacity:.8;letter-spacing:.04em}.ssc .h b{display:block;font-size:20px;font-weight:900;margin-top:2px}.ssc .h span{font-size:11px;opacity:.85}
         .ssc .r{display:flex;justify-content:space-between;align-items:center;padding:9px 16px;border-top:1px solid #f1f5f9;font-size:13px;font-weight:800;color:#1e293b}.ssc .r em{font-style:normal;font-size:12px}.ssc .r.past{color:#cbd5e1}
@@ -2787,10 +2790,10 @@
                     <div v-for="d in shareShiftDays" :key="d.date" class="r" :class="{ past: d.past }"><span class="font-num">{{ d.label }}</span><em :style="{ color: d.color }">{{ d.status }}</em></div>
                     <div class="f"><div>我要排班</div></div>
                 </div>
-                <div v-else class="ssc">
-                    <div class="h"><small>協勤登記・新北市救護義消</small><b>今天協勤辛苦了</b><span>出勤完成後，記得登記這次的協勤紀錄</span></div>
-                    <div v-for="(t, i) in ASSIST_STEPS" :key="t" class="r"><span>{{ i + 1 }}　{{ t }}</span></div>
-                    <div class="f"><div style="background:#1d4ed8">我要登記協勤</div></div>
+                <div v-else class="ssa">
+                    <img src="assets/card-assist.jpg" alt="">
+                    <span class="tag"><img src="assets/star-w120.png" alt="">NTPC EMS</span>
+                    <div class="ov"><small>協勤登記・新北市救護義消</small><b>今天協勤辛苦了</b><p>出勤完成後，花一分鐘登記這次的時數與案件</p><div class="go">我要登記協勤 →</div></div>
                 </div>
                 <button class="ui-btn mt-4" style="background:#06c755" :disabled="shareShiftBusy" @click="shareShiftCard"><i class="fa-brands fa-line mr-1"></i>{{ shareShiftBusy ? '開啟中…' : '選擇群組或好友分享' }}</button>
                 <button class="ui-btn ghost mt-2" @click="copyShareShiftLink">改成複製文字和連結</button>
@@ -8926,8 +8929,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 return out;
             };
             const shareShiftOpen = ref(false), shareWeek = ref(0), shareShiftBusy = ref(false), shareKind = ref('shift');
-            const ASSIST_STEPS = ['填出勤日期與時間', '填這次處理的案件', '按送出，時數自動統計'];
-            const assistLink = LIFF_URL + '?page=assistance&go=new';
+                        const assistLink = LIFF_URL + '?page=assistance&go=new';
             const shareShiftDays = computed(() => {
                 const base = new Date(getTodayStr() + 'T00:00:00');
                 const dow = base.getDay();
@@ -8979,24 +8981,29 @@ const goToConfirmStep = (onlyShift = false) => {
                     },
                 };
             };
+            const SITE = 'https://ntpc-ems.pages.dev/';
             const buildAssistFlex = () => ({
                 type: 'flex',
                 altText: '協勤登記：出勤完成後，點這裡登記這次的協勤紀錄',
                 contents: {
-                    type: 'bubble', size: 'kilo',
+                    type: 'bubble', size: 'mega',
                     action: { type: 'uri', label: '登記協勤', uri: assistLink },
-                    header: { type: 'box', layout: 'vertical', backgroundColor: '#1d4ed8', paddingAll: '16px', contents: [
-                        { type: 'text', text: '協勤登記・新北市救護義消', size: 'xxs', color: '#dbeafe', weight: 'bold' },
-                        { type: 'text', text: '今天協勤辛苦了', size: 'xl', color: '#ffffff', weight: 'bold', margin: 'xs' },
-                        { type: 'text', text: '出勤完成後，記得登記這次的協勤紀錄', size: 'xxs', color: '#dbeafe', margin: 'xs', wrap: true },
-                    ] },
-                    body: { type: 'box', layout: 'vertical', paddingAll: '16px', spacing: 'md', contents: ASSIST_STEPS.map((t, i) => ({
-                        type: 'box', layout: 'horizontal', spacing: 'md', contents: [
-                            { type: 'text', text: String(i + 1), size: 'sm', weight: 'bold', color: '#1d4ed8', flex: 0 },
-                            { type: 'text', text: t, size: 'sm', weight: 'bold', color: '#1e293b', wrap: true },
-                        ] })) },
-                    footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
-                        { type: 'button', style: 'primary', color: '#1d4ed8', height: 'sm', action: { type: 'uri', label: '我要登記協勤', uri: assistLink } },
+                    body: { type: 'box', layout: 'vertical', paddingAll: '0px', contents: [
+                        { type: 'image', url: SITE + 'assets/card-assist.jpg', size: 'full', aspectMode: 'cover', aspectRatio: '3:4', gravity: 'top' },
+                        { type: 'box', layout: 'horizontal', position: 'absolute', offsetTop: '16px', offsetStart: '16px', backgroundColor: '#00000059', cornerRadius: '20px', paddingAll: '6px', paddingStart: '8px', paddingEnd: '12px', spacing: 'sm', contents: [
+                            { type: 'image', url: SITE + 'assets/star-w120.png', size: '18px', aspectRatio: '1:1', flex: 0 },
+                            { type: 'text', text: 'NTPC EMS', size: 'xxs', color: '#ffffff', weight: 'bold', gravity: 'center', flex: 0 },
+                        ] },
+                        { type: 'box', layout: 'vertical', position: 'absolute', offsetBottom: '0px', offsetStart: '0px', offsetEnd: '0px', paddingAll: '20px', paddingTop: '80px',
+                          background: { type: 'linearGradient', angle: '0deg', startColor: '#0b1a3ef2', centerColor: '#0b1a3e99', endColor: '#0b1a3e00', centerPosition: '55%' },
+                          contents: [
+                            { type: 'text', text: '協勤登記・新北市救護義消', size: 'xxs', color: '#fdba74', weight: 'bold' },
+                            { type: 'text', text: '今天協勤辛苦了', size: 'xxl', color: '#ffffff', weight: 'bold', margin: 'sm' },
+                            { type: 'text', text: '出勤完成後，花一分鐘登記這次的時數與案件', size: 'xs', color: '#e2e8f0', margin: 'sm', wrap: true },
+                            { type: 'box', layout: 'horizontal', margin: 'lg', backgroundColor: '#ffffff', cornerRadius: '24px', height: '44px', justifyContent: 'center', alignItems: 'center', spacing: 'sm',
+                              action: { type: 'uri', label: '我要登記協勤', uri: assistLink },
+                              contents: [ { type: 'text', text: '我要登記協勤  →', size: 'sm', color: '#0b1a3e', weight: 'bold', flex: 0 } ] },
+                          ] },
                     ] },
                 },
             });
@@ -9030,7 +9037,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                shareShiftOpen, shareWeek, shareShiftBusy, shareKind, ASSIST_STEPS, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
