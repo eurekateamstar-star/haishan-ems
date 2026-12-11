@@ -1177,6 +1177,7 @@
         .l2-tl .ln{display:flex;align-items:center;gap:8px;padding-top:2px}.l2-tl .ln b{flex:1;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}.l2-tl .ln em{font-style:normal;font-size:12px;font-weight:900;color:#4f46e5}
         .l2-tl .pm{display:flex;gap:6px}.l2-tl .pm button{width:32px;height:32px;border-radius:10px;background:#f1f5f9;font-weight:900;font-size:16px}
         .l2-tl .pk{margin-top:8px;border-radius:14px;background:#f8fafc;padding:8px 10px}
+        .liff-hop .ems-splash svg,.liff-hop .ems-splash svg *,.liff-hop .ems-splash .glow{animation-play-state:paused!important}
         .ems-splash.out{opacity:0;filter:blur(14px);transform:scale(1.06);pointer-events:none;transition:opacity .5s ease,filter .5s ease,transform .5s ease}.ems-splash.gone{display:none}
         @keyframes esSl{0%{left:-40%}100%{left:100%}}
         .ems-splash .ld small{font-size:12px;font-weight:800;color:#94a3b8;letter-spacing:4px}
@@ -1184,6 +1185,7 @@
 </head>
 <body>
 <!-- 登入動畫：放在 Vue 外面，載入時不會被重畫（避免動畫從頭再跑一次）；登入完成後由程式淡出 -->
+<script>/* LINE 先開 ?liff.state=… 再整頁跳轉一次：這一頁先不畫，避免動畫跑兩次 */ if (/[?&]liff\.state=/.test(location.search)) document.documentElement.classList.add('liff-hop');</script>
 <div id="ems-splash" class="ems-splash" aria-label="LINE 登入中">
         <div class="glow"></div>
         <svg viewBox="-60 -60 120 120"><path class="arm" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path class="inl" d="M-13.7,-53.7 13.7,-53.7 13.7,-23.7 39.7,-38.7 53.4,-15.0 27.4,-0.0 53.4,15.0 39.7,38.7 13.7,23.7 13.7,53.7 -13.7,53.7 -13.7,23.7 -39.7,38.7 -53.4,15.0 -27.4,0.0 -53.4,-15.0 -39.7,-38.7 -13.7,-23.7z"/><g class="cad" transform="scale(.9)" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path class="c-rod" d="M -3.5,-42 C -3.5,-48 3.5,-48 3.5,-42 L 1.5,44 Q 0,49 -1.5,44 Z"/><path class="c-s c-s1" d="M -4,-12 C -10,-17 -13,-23 -11,-29 C -10,-35 -4,-38 1,-36 C 5,-35 4,-32 1,-31 C -3,-30 -7,-29 -6,-24 C -6,-21 -5,-19 -4,-18 Z"/><path class="c-s c-s2" d="M 3.5,-15 C 10,-9 12,-3 7,3 C 3,8 -5,8 -4,15 C -10,10 -8,5 -3,1 C 3,-3 5,-7 3.5,-15 Z"/><path class="c-s c-s3" d="M 2.8,13 C 8,19 7,24 2,28 C -2,31 -4,32 -3,37 C -8,31 -5,26 -1,23 C 3,20 4,17 2.8,13 Z"/><path class="c-s c-s4" d="M 2,37 C 6,41 4,45 0,47 C 2,43 3,40 2,37 Z"/><ellipse class="c-s c-s1" cx="-0.3" cy="-34.5" rx="1.15" ry="0.7" fill="#1d4ed8" stroke="none"/></g></svg>
@@ -4031,7 +4033,7 @@ window.__openBook = function (a, e) {
 <script type="module">
     import * as Store from './js/store.js?v=202611291110';
     import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611291110';
-    import { startAuth, logout as lineLogout, syncRichMenu } from './js/auth.js?v=202611291835';
+    import { startAuth, logout as lineLogout, syncRichMenu } from './js/auth.js?v=202612111520';
 
     // 舊程式還會呼叫到的 Firebase 名稱，留空殼避免出錯
     const auth = { currentUser: null };
@@ -4065,7 +4067,8 @@ window.__openBook = function (a, e) {
             // 登入動畫至少跑完一輪（星畫好＋蛇杖出現）才淡出
             const splashHold = ref(true);
             // 動畫從畫面一出現就開始跑，只補到畫完一輪（約 2.3 秒）為止
-            setTimeout(() => { splashHold.value = false; }, Math.max(0, 2200 - (performance.now() - (window.__splashT0 || 0))));
+            const armSplashHold = () => setTimeout(() => { splashHold.value = false; }, Math.max(0, 2200 - (performance.now() - (window.__splashT0 || 0))));
+            if (document.documentElement.classList.contains('liff-hop')) window.__splashGo = armSplashHold; else armSplashHold();
             {
                 let hideT = null;
                 watch(() => authLoading.value || splashHold.value, (on) => {

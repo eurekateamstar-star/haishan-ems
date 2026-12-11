@@ -59,6 +59,13 @@ export async function startAuth(config) {
   cfg = config;
   if (!window.liff) throw new Error('LIFF SDK 載入失敗，請確認網路後重新整理');
   await window.liff.init({ liffId: cfg.liffId });
+  // 沒有被 LIFF 再跳轉一次的話，現在才開始播登入動畫
+  const root = document.documentElement;
+  if (root.classList.contains('liff-hop')) {
+    root.classList.remove('liff-hop');
+    window.__splashT0 = performance.now();
+    if (window.__splashGo) window.__splashGo();
+  }
   if (!window.liff.isLoggedIn()) {
     window.liff.login({ redirectUri: loginRedirect() });
     await new Promise(() => {}); // 等待跳轉
