@@ -1480,7 +1480,7 @@
                         <span class="ftile" :style="{ background: tabTint(tab.id) + '14', color: tabTint(tab.id) }"><i :class="tab.icon" style="font-size:19px"></i></span>{{ tab.name }}
                     </button>
                 </div>
-                <button v-cloak v-if="isAdmin" class="pbanner" style="--bc:#059669" @click="openShareShift"><span class="ic"><i class="fa-brands fa-line"></i></span><span class="flex-1">分享協勤小卡到 LINE<small style="display:block;font-size:11px;color:#64748b;font-weight:700">只有管理員能分享・大家點小卡就能登記協勤</small></span><i class="fa-solid fa-chevron-right" style="color:#94a3b8;font-size:12px"></i></button>
+                <button v-cloak v-if="isAdmin" class="pbanner" style="--bc:#059669" @click="openShareShift('shift')"><span class="ic"><i class="fa-brands fa-line"></i></span><span class="flex-1">分享小卡到 LINE<small style="display:block;font-size:11px;color:#64748b;font-weight:700">排班小卡、協勤登記小卡・只有管理員能分享</small></span><i class="fa-solid fa-chevron-right" style="color:#94a3b8;font-size:12px"></i></button>
                 <button v-cloak v-if="dutyShortage" class="pbanner" style="--bc:#e11d48" @click="openSchedTab(visibleScheduleTabs.findIndex(t => t.id === 'duty_reg'))"><span class="ic"><i class="fa-solid fa-bullhorn"></i></span><span class="flex-1">公差「{{ dutyShortage.title }}」還缺 {{ dutyShortage.lack }} 人</span><i class="fa-solid fa-chevron-right text-xs text-slate-300"></i></button>
                 <section class="pcard psec">
                     <div class="hd"><span>還沒登記的公差・會議</span><span v-cloak v-if="pendingTasks.length" class="font-num text-xs font-black text-slate-400">{{ pendingTasks.length }} 場</span></div>
@@ -1997,6 +1997,7 @@
                 <div class="ptitle pg-blue-acc"><span class="pemb g-blue"><i class="fa-solid fa-truck-medical"></i></span><div><div class="zh">協勤</div><div class="en">ASSISTANCE RECORDS</div></div><span class="chip">{{ new Date().getFullYear() }} 年度</span></div>
                 <section class="pcard pstats pg-blue-acc" style="--bar:linear-gradient(90deg,#0b2a7a,#3b82f6)"><div><div class="l">協勤時數</div><div class="v">{{ myHours }}<small>hr</small></div></div><div><div class="l">出勤次數</div><div class="v">{{ personalYearlyStats.dispatchCount }}<small>次</small></div></div><div><div class="l">救出人數</div><div class="v">{{ personalYearlyStats.rescueCount }}<small>人</small></div></div></section>
                 <button class="pcta g-blue pg-blue-acc" @click="openAssistTab(0)"><i class="fa-solid fa-plus"></i>登錄今天的協勤</button>
+                <button v-cloak v-if="isAdmin" class="pbanner" style="--bc:#1d4ed8" @click="openShareShift('assist')"><span class="ic"><i class="fa-brands fa-line"></i></span><span class="flex-1">分享協勤登記小卡到 LINE<small style="display:block;font-size:11px;color:#64748b;font-weight:700">只有管理員能分享・大家點小卡就能登記協勤</small></span><i class="fa-solid fa-chevron-right" style="color:#94a3b8;font-size:12px"></i></button>
                 <div class="fgrid">
                     <button v-for="(tab, index) in visibleAssistTabs" :key="tab.id" class="fitem" @click="openAssistTab(index)">
                         <span class="ftile" :style="{ background: tabTint(tab.id) + '14', color: tabTint(tab.id) }"><i :class="tab.icon" style="font-size:19px"></i></span>{{ tab.name }}
@@ -2777,13 +2778,19 @@
         <div v-cloak v-if="isAdmin" class="bottom-sheet-overlay" :class="{ active: shareShiftOpen }" @click="shareShiftOpen = false"></div>
         <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: shareShiftOpen }">
             <div class="modal-scroll-area" style="padding-bottom:24px">
-                <h4 class="text-lg font-black text-slate-800 pt-2">分享協勤小卡</h4>
-                <p class="text-[13px] font-bold text-slate-400 mt-1">分享到群組後，隊員點哪一天就直接打開那天的協勤登記。</p>
-                <div class="ssc-seg"><button :class="{ on: shareWeek === 0 }" @click="shareWeek = 0">本週</button><button :class="{ on: shareWeek === 1 }" @click="shareWeek = 1">下週</button><button :class="{ on: shareWeek === 2 }" @click="shareWeek = 2">下下週</button></div>
-                <div class="ssc">
-                    <div class="h"><small>協勤招募・新北市救護義消</small><b class="font-num">{{ shareShiftRange }}</b><span>{{ shareShiftSummary }}</span></div>
+                <h4 class="text-lg font-black text-slate-800 pt-2">分享小卡到 LINE</h4>
+                <div class="ssc-seg"><button :class="{ on: shareKind === 'shift' }" @click="shareKind = 'shift'">排班小卡</button><button :class="{ on: shareKind === 'assist' }" @click="shareKind = 'assist'">協勤登記小卡</button></div>
+                <p class="text-[13px] font-bold text-slate-400 mt-1 mb-1">{{ shareKind === 'shift' ? '隊員點哪一天，就直接打開那天的登記排班。' : '隊員點小卡，就直接打開「登錄協勤」填這次的紀錄。' }}</p>
+                <div v-if="shareKind === 'shift'" class="ssc-seg"><button :class="{ on: shareWeek === 0 }" @click="shareWeek = 0">本週</button><button :class="{ on: shareWeek === 1 }" @click="shareWeek = 1">下週</button><button :class="{ on: shareWeek === 2 }" @click="shareWeek = 2">下下週</button></div>
+                <div v-if="shareKind === 'shift'" class="ssc">
+                    <div class="h"><small>排班招募・新北市救護義消</small><b class="font-num">{{ shareShiftRange }}</b><span>{{ shareShiftSummary }}</span></div>
                     <div v-for="d in shareShiftDays" :key="d.date" class="r" :class="{ past: d.past }"><span class="font-num">{{ d.label }}</span><em :style="{ color: d.color }">{{ d.status }}</em></div>
-                    <div class="f"><div>我要協勤</div></div>
+                    <div class="f"><div>我要排班</div></div>
+                </div>
+                <div v-else class="ssc">
+                    <div class="h"><small>協勤登記・新北市救護義消</small><b>今天協勤辛苦了</b><span>出勤完成後，記得登記這次的協勤紀錄</span></div>
+                    <div v-for="(t, i) in ASSIST_STEPS" :key="t" class="r"><span>{{ i + 1 }}　{{ t }}</span></div>
+                    <div class="f"><div style="background:#1d4ed8">我要登記協勤</div></div>
                 </div>
                 <button class="ui-btn mt-4" style="background:#06c755" :disabled="shareShiftBusy" @click="shareShiftCard"><i class="fa-brands fa-line mr-1"></i>{{ shareShiftBusy ? '開啟中…' : '選擇群組或好友分享' }}</button>
                 <button class="ui-btn ghost mt-2" @click="copyShareShiftLink">改成複製文字和連結</button>
@@ -4149,6 +4156,7 @@ window.__openBook = function (a, e) {
                 if (['dashboard', 'schedule', 'assistance', 'rescue'].includes(page)) currPage.value = page;
                 const dl = new URLSearchParams(location.search).get('date');
                 if (page === 'schedule' && dl) openShiftDeepLink(dl);
+                if (page === 'assistance' && new URLSearchParams(location.search).get('go') === 'new') nextTick(() => openAssistTab(0));
             };
             window.addEventListener('store-error', (e) => showAppAlert('error', '資料讀取失敗', e.detail));
             const bootLine = async () => {
@@ -8917,7 +8925,9 @@ const goToConfirmStep = (onlyShift = false) => {
                 }
                 return out;
             };
-            const shareShiftOpen = ref(false), shareWeek = ref(0), shareShiftBusy = ref(false);
+            const shareShiftOpen = ref(false), shareWeek = ref(0), shareShiftBusy = ref(false), shareKind = ref('shift');
+            const ASSIST_STEPS = ['填出勤日期與時間', '填這次處理的案件', '按送出，時數自動統計'];
+            const assistLink = LIFF_URL + '?page=assistance&go=new';
             const shareShiftDays = computed(() => {
                 const base = new Date(getTodayStr() + 'T00:00:00');
                 const dow = base.getDay();
@@ -8938,7 +8948,7 @@ const goToConfirmStep = (onlyShift = false) => {
             });
             const shareShiftRange = computed(() => { const d = shareShiftDays.value; return d[0].label.split('（')[0] + ' – ' + d[6].label.split('（')[0]; });
             const shareShiftSummary = computed(() => { const n = shareShiftDays.value.filter((d) => d.gap).length; return n ? '還有 ' + n + ' 天缺人，點日期直接登記' : '這週都排滿了，謝謝大家！'; });
-            const openShareShift = () => { if (!isAdmin.value) return; shareWeek.value = 0; shareShiftOpen.value = true; };
+            const openShareShift = (kind) => { if (!isAdmin.value) return; shareKind.value = kind === 'assist' ? 'assist' : 'shift'; shareWeek.value = 0; shareShiftOpen.value = true; };
             const buildShiftFlex = () => {
                 const days = shareShiftDays.value;
                 const first = days.find((d) => d.gap) || days.find((d) => !d.past) || days[0];
@@ -8954,29 +8964,50 @@ const goToConfirmStep = (onlyShift = false) => {
                 rows.forEach((r, i) => { if (i) body.push({ type: 'separator', color: '#f1f5f9' }); body.push(r); });
                 return {
                     type: 'flex',
-                    altText: '協勤招募 ' + shareShiftRange.value + '：' + shareShiftSummary.value,
+                    altText: '排班招募 ' + shareShiftRange.value + '：' + shareShiftSummary.value,
                     contents: {
                         type: 'bubble', size: 'kilo',
                         header: { type: 'box', layout: 'vertical', backgroundColor: '#1d4ed8', paddingAll: '16px', contents: [
-                            { type: 'text', text: '協勤招募・新北市救護義消', size: 'xxs', color: '#dbeafe', weight: 'bold' },
+                            { type: 'text', text: '排班招募・新北市救護義消', size: 'xxs', color: '#dbeafe', weight: 'bold' },
                             { type: 'text', text: shareShiftRange.value, size: 'xl', color: '#ffffff', weight: 'bold', margin: 'xs' },
                             { type: 'text', text: shareShiftSummary.value, size: 'xxs', color: '#dbeafe', margin: 'xs', wrap: true },
                         ] },
                         body: { type: 'box', layout: 'vertical', paddingAll: '0px', paddingTop: '4px', paddingBottom: '4px', contents: body },
                         footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
-                            { type: 'button', style: 'primary', color: '#059669', height: 'sm', action: { type: 'uri', label: '我要協勤', uri: shiftLink(first.date) } },
+                            { type: 'button', style: 'primary', color: '#059669', height: 'sm', action: { type: 'uri', label: '我要排班', uri: shiftLink(first.date) } },
                         ] },
                     },
                 };
             };
-            const shareShiftText = () => '【協勤招募】' + shareShiftRange.value + '\n' + shareShiftDays.value.filter((d) => !d.past).map((d) => d.label + '　' + d.status).join('\n') + '\n點這裡登記協勤：' + shiftLink();
+            const buildAssistFlex = () => ({
+                type: 'flex',
+                altText: '協勤登記：出勤完成後，點這裡登記這次的協勤紀錄',
+                contents: {
+                    type: 'bubble', size: 'kilo',
+                    action: { type: 'uri', label: '登記協勤', uri: assistLink },
+                    header: { type: 'box', layout: 'vertical', backgroundColor: '#1d4ed8', paddingAll: '16px', contents: [
+                        { type: 'text', text: '協勤登記・新北市救護義消', size: 'xxs', color: '#dbeafe', weight: 'bold' },
+                        { type: 'text', text: '今天協勤辛苦了', size: 'xl', color: '#ffffff', weight: 'bold', margin: 'xs' },
+                        { type: 'text', text: '出勤完成後，記得登記這次的協勤紀錄', size: 'xxs', color: '#dbeafe', margin: 'xs', wrap: true },
+                    ] },
+                    body: { type: 'box', layout: 'vertical', paddingAll: '16px', spacing: 'md', contents: ASSIST_STEPS.map((t, i) => ({
+                        type: 'box', layout: 'horizontal', spacing: 'md', contents: [
+                            { type: 'text', text: String(i + 1), size: 'sm', weight: 'bold', color: '#1d4ed8', flex: 0 },
+                            { type: 'text', text: t, size: 'sm', weight: 'bold', color: '#1e293b', wrap: true },
+                        ] })) },
+                    footer: { type: 'box', layout: 'vertical', paddingAll: '12px', contents: [
+                        { type: 'button', style: 'primary', color: '#1d4ed8', height: 'sm', action: { type: 'uri', label: '我要登記協勤', uri: assistLink } },
+                    ] },
+                },
+            });
+            const shareShiftText = () => shareKind.value === 'assist' ? '【協勤登記】出勤完成後，點這裡登記這次的協勤紀錄：' + assistLink : '【排班招募】' + shareShiftRange.value + '\n' + shareShiftDays.value.filter((d) => !d.past).map((d) => d.label + '　' + d.status).join('\n') + '\n點這裡排班：' + shiftLink();
             const copyShareShiftLink = async () => {
                 if (!isAdmin.value) return;
-                try { await navigator.clipboard.writeText(shareShiftText()); showAppAlert('success', '已複製', '協勤文字和連結已複製，可以直接貼到 LINE 群組。'); }
+                try { await navigator.clipboard.writeText(shareShiftText()); showAppAlert('success', '已複製', (shareKind.value === 'assist' ? '協勤登記' : '排班') + '文字和連結已複製，可以直接貼到 LINE 群組。'); }
                 catch (_) { showAppAlert('error', '無法複製', '這個瀏覽器不能自動複製，請改用「選擇群組或好友分享」。'); }
             };
             const shareShiftCard = async () => {
-                if (!isAdmin.value) { showAppAlert('error', '無法分享', '只有管理員可以分享協勤小卡。'); return; }
+                if (!isAdmin.value) { showAppAlert('error', '無法分享', '只有管理員可以分享小卡。'); return; }
                 const liff = window.liff;
                 if (!liff || !liff.isApiAvailable || !liff.isApiAvailable('shareTargetPicker')) {
                     showAppAlert('error', '這裡不能分享小卡', '請從 LINE 裡打開平台再分享；或按「改成複製文字和連結」。');
@@ -8984,8 +9015,8 @@ const goToConfirmStep = (onlyShift = false) => {
                 }
                 shareShiftBusy.value = true;
                 try {
-                    const res = await liff.shareTargetPicker([buildShiftFlex()], { isMultiple: true });
-                    if (res) { shareShiftOpen.value = false; showAppAlert('success', '已分享', '協勤小卡已送出。'); }
+                    const res = await liff.shareTargetPicker([shareKind.value === 'assist' ? buildAssistFlex() : buildShiftFlex()], { isMultiple: true });
+                    if (res) { shareShiftOpen.value = false; showAppAlert('success', '已分享', '小卡已送出。'); }
                 } catch (e) {
                     showAppAlert('error', '分享失敗', String((e && e.message) || e));
                 } finally { shareShiftBusy.value = false; }
@@ -8999,7 +9030,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                shareShiftOpen, shareWeek, shareShiftBusy, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                shareShiftOpen, shareWeek, shareShiftBusy, shareKind, ASSIST_STEPS, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
