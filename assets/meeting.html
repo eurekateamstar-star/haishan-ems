@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>會議簡報｜救護義消協勤平台</title>
-<link rel="icon" href="icon1.jpg?v=1" type="image/jpeg">
+<link rel="icon" href="/icon1.jpg?v=1" type="image/jpeg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
   try { deck = JSON.parse(localStorage.getItem('ems_deck') || 'null'); } catch (e) {}
   var root = document.getElementById('root');
   if (!deck || !deck.slides || !deck.slides.length) {
-    root.innerHTML = '<div class="nodeck"><i class="fa-solid fa-person-chalkboard" style="font-size:48px"></i>找不到簡報資料<br>請回平台，從右下角自己的名字 →「會議簡報」開啟<a href="./">回到平台</a></div>';
+    root.innerHTML = '<div class="nodeck"><i class="fa-solid fa-person-chalkboard" style="font-size:48px"></i>找不到簡報資料<br>請回平台，從右下角自己的名字 →「會議簡報」開啟<a href="/">回到平台</a></div>';
     return;
   }
   var N = deck.slides.length, cur = Math.max(0, Math.min(N - 1, parseInt(params.get('i') || '0', 10) || 0));
@@ -284,7 +284,7 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
       document.getElementById('bp').onclick = function () { go(cur - 1); };
       document.getElementById('bn').onclick = function () { go(cur + 1); };
       document.getElementById('bf').onclick = function () { toggleFs(); };
-      document.getElementById('bx').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function () { location.href = './'; }, 200); };
+      document.getElementById('bx').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function () { location.href = '/'; }, 200); };
       document.getElementById('bd').onclick = extend;
     }
   }
@@ -303,17 +303,17 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
         await document.documentElement.requestFullscreen({ screen: other });
         view = 'audience';
         var bar = document.getElementById('ui'); if (bar) bar.remove();
-        var w = window.open('present.html?view=presenter', 'emsPresenter', feat(here));
+        var w = window.open(location.pathname + '?view=presenter', 'emsPresenter', feat(here));
         if (!w) toast('投影機已經全螢幕，但「簡報者檢視」視窗被擋住了。請允許這個網站開啟彈出式視窗。', 8000);
         return;
       } catch (e) {
         if (e && e.name === 'NotAllowedError') toast('需要允許「視窗管理」權限，才能自動把簡報放到投影機。也可以改用下面的方式。', 6000);
       }
     }
-    var a = window.open('present.html?view=audience&i=' + cur, 'emsAudience', 'popup=yes,width=1280,height=720');
+    var a = window.open(location.pathname + '?view=audience&i=' + cur, 'emsAudience', 'popup=yes,width=1280,height=720');
     if (!a) { toast('彈出式視窗被擋住了，請允許這個網站開啟彈出式視窗。', 6000); return; }
     view = 'presenter';
-    location.replace('present.html?view=presenter&i=' + cur);
+    location.replace(location.pathname + '?view=presenter&i=' + cur);
     try { a.focus(); } catch (e) {}
   }
   if (view === 'audience' && !document.fullscreenElement) {
