@@ -9713,14 +9713,14 @@ const goToConfirmStep = (onlyShift = false) => {
                     const gcal = (c) => { const st0 = c.st || '18:30', et0 = c.et || '21:30';
                         return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(i.squad + ' ' + c.title) + '&dates=' + gdt(c.d, st0) + '/' + gdt(c.d, et0) + '&ctz=Asia%2FTaipei' + (c.loc ? '&location=' + encodeURIComponent(c.loc) : '') + '&details=' + encodeURIComponent('值班：' + c.team); };
                     const cell = (c) => { const col = TCOL[c.tc] || TCOL.te0;
-                        if (!c.d) return { type: 'box', layout: 'vertical', flex: 1, paddingTop: '14px', paddingBottom: '12px', cornerRadius: '12px', backgroundColor: '#ffffff', borderColor: '#eef2f6', borderWidth: 'light', contents: [txt(c.m + '月', { size: 'md', weight: 'bold', color: '#cbd5e1', align: 'center', wrap: false }), txt('未排定', { size: 'xxs', color: '#cbd5e1', align: 'center', wrap: false })] };
-                        return { type: 'box', layout: 'vertical', flex: 1, paddingTop: '9px', paddingBottom: '8px', paddingStart: '2px', paddingEnd: '2px', cornerRadius: '12px', backgroundColor: '#ffffff', borderColor: '#eef2f6', borderWidth: 'light',
+                        if (!c.d) return { type: 'box', layout: 'vertical', flex: 1, paddingTop: '14px', paddingBottom: '12px', cornerRadius: '12px', backgroundColor: '#ffffff', borderColor: '#eef2f6', borderWidth: 'light', contents: [txt(c.m + '月', { size: '15px', weight: 'bold', color: '#cbd5e1', align: 'center', wrap: false }), txt('未排定', { size: '9px', color: '#cbd5e1', align: 'center', wrap: false })] };
+                        return { type: 'box', layout: 'vertical', flex: 1, paddingTop: '10px', paddingBottom: '9px', paddingStart: '2px', paddingEnd: '2px', cornerRadius: '12px', backgroundColor: '#ffffff', borderColor: '#eef2f6', borderWidth: 'light',
                             action: { type: 'uri', label: '加入行事曆', uri: gcal(c) },
                             contents: [
-                                { type: 'box', layout: 'horizontal', justifyContent: 'center', contents: [{ type: 'box', layout: 'vertical', flex: 0, backgroundColor: col[0], cornerRadius: '4px', paddingStart: '5px', paddingEnd: '5px', contents: [txt(c.team, { size: 'xxs', color: col[1], weight: 'bold', wrap: false })] }] },
-                                txt(c.m + '月' + c.day + '日', { size: 'md', weight: 'bold', color: '#1e293b', align: 'center', margin: 'sm', wrap: false, adjustMode: 'shrink-to-fit' }),
-                                txt('(' + c.w + ')｜' + c.t, { size: 'xxs', color: c.kind !== 'fd' ? '#e11d48' : '#94a3b8', weight: c.kind !== 'fd' ? 'bold' : 'regular', align: 'center', wrap: false, adjustMode: 'shrink-to-fit' }),
-                                { type: 'box', layout: 'vertical', position: 'absolute', offsetTop: '3px', offsetEnd: '3px', width: '14px', height: '14px', cornerRadius: '7px', borderColor: '#bfdbfe', borderWidth: 'light', justifyContent: 'center', contents: [txt('＋', { size: 'xxs', color: '#2563eb', align: 'center', wrap: false })] },
+                                { type: 'box', layout: 'horizontal', justifyContent: 'center', contents: [{ type: 'box', layout: 'vertical', flex: 0, backgroundColor: col[0], cornerRadius: '4px', paddingStart: '5px', paddingEnd: '5px', contents: [txt(c.team, { size: '9px', color: col[1], weight: 'bold', wrap: false })] }] },
+                                txt(c.m + '月' + c.day + '日', { size: '15px', weight: 'bold', color: '#1e293b', align: 'center', margin: '5px', wrap: false, adjustMode: 'shrink-to-fit' }),
+                                txt('(' + c.w + ')｜' + c.t, { size: '9px', color: c.kind !== 'fd' ? '#e11d48' : '#94a3b8', weight: c.kind !== 'fd' ? 'bold' : 'regular', align: 'center', wrap: false, adjustMode: 'shrink-to-fit' }),
+                                { type: 'box', layout: 'vertical', position: 'absolute', offsetTop: '3px', offsetEnd: '3px', width: '12px', height: '12px', cornerRadius: '6px', backgroundColor: '#ffffff', borderColor: '#bfdbfe', borderWidth: 'light', justifyContent: 'center', contents: [txt('+', { size: '8px', color: '#2563eb', align: 'center', weight: 'bold', wrap: false })] },
                             ] }; };
                     const rowsBox = [0, 1, 2].map((r) => ({ type: 'box', layout: 'horizontal', spacing: 'sm', margin: r ? 'sm' : 'lg', contents: i.months.slice(r * 4, r * 4 + 4).map(cell) }));
                     // 全年加入：平台小頁面（下載 .ics＋每場 Google 按鈕）
@@ -9728,12 +9728,12 @@ const goToConfirmStep = (onlyShift = false) => {
                     const calUrl = SITE + 'assets/cal.html?y=' + i.year + '&s=' + encodeURIComponent(i.squad) + '&l=' + encodeURIComponent(i.home) + '&e=' + encodeURIComponent(evs.join('~'));
                     bubble = { type: 'bubble', size: 'giga',
                         body: { type: 'box', layout: 'vertical', paddingAll: '14px', backgroundColor: '#fafafa', contents: [
-                            txt(i.year + '年 常訓日期總覽', { size: 'xl', weight: 'bold', color: '#1e293b', align: 'center' }),
+                            txt(i.year + '年 常訓日期總覽', { size: '19px', weight: 'bold', color: '#1e293b', align: 'center' }),
                             { type: 'box', layout: 'horizontal', justifyContent: 'center', margin: 'sm', contents: [{ type: 'box', layout: 'vertical', width: '170px', height: '4px', cornerRadius: '2px', background: { type: 'linearGradient', angle: '90deg', startColor: '#3b82f6', endColor: '#22d3ee' }, contents: [] }] },
-                            txt('新北市救護義消・' + i.squad + '・點格子加入行事曆', { size: 'xxs', color: '#94a3b8', align: 'center', margin: 'sm' }),
+                            txt('新北市救護義消・' + i.squad + '・點格子加入行事曆', { size: '10px', color: '#94a3b8', align: 'center', margin: 'sm' }),
                             ...rowsBox,
                         ] },
-                        footer: { type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '0px', backgroundColor: '#fafafa', contents: [{ type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '📅 全年 ' + evs.length + ' 場加入行事曆', uri: calUrl.length < 1000 ? calUrl : SITE + 'assets/cal.html?y=' + i.year } }] } };
+                        footer: { type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '2px', backgroundColor: '#fafafa', contents: [{ type: 'box', layout: 'horizontal', backgroundColor: '#ffffff', borderColor: '#dbe3ee', borderWidth: 'normal', cornerRadius: '12px', paddingAll: '11px', justifyContent: 'center', action: { type: 'uri', label: '全年加入行事曆', uri: calUrl.length < 1000 ? calUrl : SITE + 'assets/cal.html?y=' + i.year }, contents: [txt('📅 全年 ' + evs.length + ' 場加入 Google 行事曆', { size: '13px', weight: 'bold', color: '#1e293b', align: 'center', wrap: false })] }] } };
                 }
                 else bubble = { type: 'bubble', size: 'mega', action: { type: 'uri', label: '打開協勤平台', uri: link },
                     body: { type: 'box', layout: 'vertical', paddingAll: '16px', contents: [
