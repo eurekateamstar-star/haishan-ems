@@ -110,6 +110,9 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
 .pv .ctl{grid-column:1/3;display:flex;gap:12px;align-items:center;justify-content:center}
 .pv .ctl button{background:#1f2937;color:#fff;border:0;border-radius:14px;padding:16px 26px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;display:flex;gap:10px;align-items:center}
 .pv .ctl button.main{background:#2563eb;padding:16px 40px}.pv .ctl .pgx{font-size:24px;font-weight:900;min-width:110px;text-align:center}
+.pv .hint{grid-column:1/3;display:flex;align-items:center;gap:14px;background:#1e3a8a;border-radius:14px;padding:12px 18px;font-size:17px;font-weight:600}.pv .hint i{font-size:22px}.pv .hint div{flex:1}.pv .hint button{background:#fff;color:#1e3a8a;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+.pv.wh{grid-template-rows:64px auto 1fr 96px}.pv.wh .hint{grid-row:2}.pv.wh .now,.pv.wh .side{grid-row:3}.pv.wh .ctl{grid-row:4}
+.guide{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.55);z-index:80;pointer-events:none}.guide>div{background:#fff;border-radius:22px;padding:28px 34px;max-width:560px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}.guide i{font-size:40px;color:#2563eb}.guide b{display:block;font-size:26px;margin:10px 0 6px}.guide p{font-size:19px;line-height:1.7;font-weight:600;margin:6px 0}.guide p b{display:inline;font-size:inherit;margin:0;color:#1d4ed8}.guide small{color:#64748b;font-weight:700}
 .nodeck{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cbd5e1;font-size:20px;font-weight:700;gap:14px;text-align:center;padding:30px}
 .nodeck a{color:#93c5fd}
 </style>
@@ -245,15 +248,17 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
     if (m.t === 'go') { black = !!m.black; document.getElementById('black').classList.toggle('on', black && view !== 'presenter'); go(m.i, true); }
     if (m.t === 'hello' && view !== 'audience') send({ t: 'go', i: cur, black: black });
     if (m.t === 'bye' && view === 'audience') { /* 簡報者關掉了，投影畫面留著 */ }
+    if (m.t === 'close' && view === 'audience') { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); window.close(); }
   };
 
-  var render;
+  var render, audWin = null, tick = null;
+  function build() {
   if (view === 'presenter') {
-    root.innerHTML = '<div class="pv"><div class="top"><div><i class="fa-solid fa-person-chalkboard"></i> 簡報者檢視・' + esc(deck.meeting) + '</div><div class="tm num" id="tm">00:00</div><div class="ck num" id="ck"></div></div>' +
+    root.innerHTML = '<div class="pv' + (audWin ? ' wh' : '') + '"><div class="top"><div><i class="fa-solid fa-person-chalkboard"></i> 簡報者檢視・' + esc(deck.meeting) + '</div><div class="tm num" id="tm">00:00</div><div class="ck num" id="ck"></div></div>' +
       '<div class="now" id="now"></div><div class="side"><div><div class="lbl">下一張</div><div class="next" id="nx"></div></div><div style="display:flex;flex-direction:column;min-height:0"><div class="lbl">講稿提示</div><div class="notes" id="nt"></div></div></div>' +
-      '<div class="ctl"><button id="bp"><i class="fa-solid fa-chevron-left"></i>上一張</button><div class="pgx num" id="pg"></div><button class="main" id="bn">下一張<i class="fa-solid fa-chevron-right"></i></button><button id="bb"><i class="fa-solid fa-moon"></i>黑畫面</button><button id="br"><i class="fa-solid fa-rotate-left"></i>計時歸零</button><button id="bx"><i class="fa-solid fa-xmark"></i>結束簡報</button></div></div>';
+      (audWin ? '<div class="hint"><i class="fa-solid fa-display"></i><div><b>投影畫面開在另一個視窗</b>：請把它拖到投影機的畫面上，在投影片上<b>點兩下</b>（或按 F）變全螢幕。</div><button id="hb">顯示投影視窗</button></div>' : '') + '<div class="ctl"><button id="bp"><i class="fa-solid fa-chevron-left"></i>上一張</button><div class="pgx num" id="pg"></div><button class="main" id="bn">下一張<i class="fa-solid fa-chevron-right"></i></button><button id="bb"><i class="fa-solid fa-moon"></i>黑畫面</button><button id="br"><i class="fa-solid fa-rotate-left"></i>計時歸零</button><button id="bx"><i class="fa-solid fa-xmark"></i>結束簡報</button></div></div>';
     var t0 = Date.now();
-    setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); document.getElementById('tm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); document.getElementById('ck').textContent = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }); }, 500);
+    clearInterval(tick); tick = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); document.getElementById('tm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); document.getElementById('ck').textContent = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }); }, 500);
     render = function () {
       mount(document.getElementById('now'), cur); mount(document.getElementById('nx'), cur + 1);
       var s = deck.slides[cur]; document.getElementById('nt').innerHTML = esc((s && s.notes) || '（這張沒有提示）').replace(/\n/g, '<br>');
@@ -264,16 +269,16 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
     document.getElementById('bn').onclick = function () { go(cur + 1); };
     document.getElementById('bb').onclick = function () { setBlack(!black); };
     document.getElementById('br').onclick = function () { t0 = Date.now(); };
-    document.getElementById('bx').onclick = function () { send({ t: 'close' }); window.close(); };
+    document.getElementById('bx').onclick = function () { send({ t: 'close' }); window.close(); setTimeout(function () { location.href = '/'; }, 200); };
+    var hb = document.getElementById('hb'); if (hb) hb.onclick = function () { try { audWin && audWin.focus(); } catch (e) {} };
     window.addEventListener('beforeunload', function () { send({ t: 'bye' }); });
     send({ t: 'hello' });
   } else {
     root.innerHTML = '<div class="stagewrap" id="st"></div>' + (view === 'solo' ? '<div class="bar-ui" id="ui"><button id="bp" title="上一張（←）"><i class="fa-solid fa-chevron-left"></i></button><span class="pgx num" id="pg"></span><button id="bn" title="下一張（→）"><i class="fa-solid fa-chevron-right"></i></button><button id="bf" title="全螢幕（F）"><i class="fa-solid fa-expand"></i>全螢幕</button><button class="main" id="bd"><i class="fa-solid fa-display"></i>延伸雙螢幕</button><button id="bx" title="關閉"><i class="fa-solid fa-xmark"></i></button></div>' : '');
     var st = document.getElementById('st');
     render = function () { mount(st, cur); var pg = document.getElementById('pg'); if (pg) pg.textContent = Math.min(cur + 1, N) + ' / ' + N; };
-    st.addEventListener('click', function () { go(cur + 1); });
+    if (view === 'solo') st.addEventListener('click', function () { go(cur + 1); });
     if (ch && view === 'audience') {
-      ch.addEventListener('message', function (e) { if ((e.data || {}).t === 'close') window.close(); });
       send({ t: 'hello' });
     }
     if (view === 'solo') {
@@ -288,36 +293,59 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
       document.getElementById('bd').onclick = extend;
     }
   }
+  }
+  build();
   var toggleFs = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {}); };
 
   // ===== 延伸雙螢幕 =====
   // 支援的瀏覽器（Chrome / Edge）：這個視窗全螢幕到投影機，另外開一個「簡報者檢視」在筆電螢幕
   // 其他瀏覽器：另開一個投影視窗，拖到投影機後按 F 全螢幕
   async function extend() {
-    var feat = function (s) { return 'popup=yes,left=' + (s.availLeft || 0) + ',top=' + (s.availTop || 0) + ',width=' + (s.availWidth || 1280) + ',height=' + (s.availHeight || 800); };
+    var feat = function (sc) { return 'popup=yes,left=' + (sc.availLeft || 0) + ',top=' + (sc.availTop || 0) + ',width=' + (sc.availWidth || 1280) + ',height=' + (sc.availHeight || 800); };
     if ('getScreenDetails' in window) {
-      try {
-        var sd = await window.getScreenDetails();
-        var here = sd.currentScreen, other = sd.screens.find(function (s) { return s !== here; });
-        if (!other) { toast('只偵測到一個螢幕。<br>請先接上投影機，並按 <b>Windows 鍵 + P</b> 選「<b>延伸</b>」，再按一次這個按鈕。', 7000); return; }
-        await document.documentElement.requestFullscreen({ screen: other });
-        view = 'audience';
-        var bar = document.getElementById('ui'); if (bar) bar.remove();
-        var w = window.open(location.pathname + '?view=presenter', 'emsPresenter', feat(here));
-        if (!w) toast('投影機已經全螢幕，但「簡報者檢視」視窗被擋住了。請允許這個網站開啟彈出式視窗。', 8000);
+      var st = 'prompt';
+      try { st = (await navigator.permissions.query({ name: 'window-management' })).state; } catch (e) {}
+      if (st === 'prompt') {
+        // 第一次：先讓瀏覽器問權限。問完之前那一下點擊已經失效，所以請使用者再按一次
+        try { await window.getScreenDetails(); toast('✅ 已允許。請<b>再按一次「延伸雙螢幕」</b>，投影片就會自動放到投影機。', 8000); }
+        catch (e) { toast('沒有允許「視窗管理」，改用手動方式：等一下把投影視窗拖到投影機。<br>想改成自動：點網址列左邊的<b>鎖頭／設定圖示</b> →「視窗管理」→ 允許。', 9000); manual(); }
         return;
-      } catch (e) {
-        if (e && e.name === 'NotAllowedError') toast('需要允許「視窗管理」權限，才能自動把簡報放到投影機。也可以改用下面的方式。', 6000);
       }
+      if (st === 'granted') {
+        try {
+          var sd = await window.getScreenDetails();
+          var here = sd.currentScreen, other = sd.screens.find(function (x) { return x !== here; });
+          if (!other) { toast('只偵測到一個螢幕。<br>請先接上投影機，按 <b>Windows 鍵 + P</b> 選「<b>延伸</b>」，再按一次這個按鈕。', 8000); return; }
+          await document.documentElement.requestFullscreen({ screen: other });
+          view = 'audience';
+          var bar = document.getElementById('ui'); if (bar) bar.remove();
+          var w = window.open(location.pathname + '?view=presenter&i=' + cur, 'emsPresenter', feat(here));
+          if (!w) toast('投影機已經全螢幕，但「簡報者檢視」視窗被擋住了。請允許這個網站開啟彈出式視窗，再按 Esc 重來。', 9000);
+          return;
+        } catch (e) {
+          toast('自動放到投影機失敗（' + esc(e && (e.name || e.message) || e) + '），改用手動方式。', 7000);
+          manual(); return;
+        }
+      }
+      toast('「視窗管理」權限被封鎖了，改用手動方式。<br>想改成自動：點網址列左邊的<b>鎖頭／設定圖示</b> →「視窗管理」→ 允許。', 9000);
     }
+    manual();
+  }
+  // 手動：另開投影視窗（使用者拖到投影機、點兩下全螢幕），這個視窗原地變成簡報者檢視
+  function manual() {
     var a = window.open(location.pathname + '?view=audience&i=' + cur, 'emsAudience', 'popup=yes,width=1280,height=720');
-    if (!a) { toast('彈出式視窗被擋住了，請允許這個網站開啟彈出式視窗。', 6000); return; }
-    view = 'presenter';
-    location.replace(location.pathname + '?view=presenter&i=' + cur);
+    if (!a) { toast('彈出式視窗被擋住了，請允許這個網站開啟彈出式視窗，再按一次。', 7000); return; }
+    audWin = a; view = 'presenter';
+    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    build(); render();
     try { a.focus(); } catch (e) {}
   }
   if (view === 'audience' && !document.fullscreenElement) {
-    toast('把這個視窗拖到<b>投影機畫面</b>，再按 <b>F</b> 或點兩下變全螢幕', 9000);
+    var guide = document.createElement('div');
+    guide.className = 'guide';
+    guide.innerHTML = '<div><i class="fa-solid fa-up-down-left-right"></i><b>這是投影畫面</b><p>① 用滑鼠按住這個視窗的上緣，拖到<b>投影機</b>的畫面上<br>② 在畫面上<b>點兩下</b>（或按 F）變全螢幕</p><small>換頁請在筆電的「簡報者檢視」操作</small></div>';
+    document.body.appendChild(guide);
+    document.addEventListener('fullscreenchange', function () { guide.style.display = document.fullscreenElement ? 'none' : ''; });
     document.addEventListener('dblclick', toggleFs);
   }
 
