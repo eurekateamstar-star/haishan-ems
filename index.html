@@ -954,6 +954,17 @@
         .pstats .v{font-family:Inter,sans-serif;font-weight:800;font-size:20px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .pstats .v small{font-size:11px;color:#8a94a6;font-weight:700;margin-left:2px}
         .pstats>div:first-child .v{color:var(--acc)}
+        .dk-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:#1e293b;margin:18px 0 8px}.dk-h span{width:22px;height:22px;border-radius:11px;background:#2563eb;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.dk-h small{margin-left:auto;font-size:12px;color:#94a3b8;font-weight:800}
+        .dk-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}.dk-it{all:unset;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;cursor:pointer}.dk-it.on{border-color:#2563eb;background:#eff6ff}
+        .dk-m{width:46px;text-align:center;line-height:1.1}.dk-m b{display:block;font-size:20px;font-weight:900;color:#1d4ed8}.dk-m small{font-size:10px;font-weight:800;color:#94a3b8}.dk-t{flex:1;min-width:0}.dk-t b{display:block;font-size:14px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t small{font-size:12px;font-weight:700;color:#64748b}
+        .dk-it em{font-style:normal;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#94a3b8}.dk-it em.ok{background:#dcfce7;color:#15803d}
+        .dk-add{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;margin-top:8px;padding:11px;border-radius:14px;border:1.5px dashed #93c5fd;color:#2563eb;font-size:14px;font-weight:900;cursor:pointer}
+        .dk-new{margin-top:8px;padding:12px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0}.dk-new label{display:block;font-size:12px;font-weight:800;color:#64748b;margin-top:6px}
+        .dk-sum{display:flex;flex-wrap:wrap;gap:6px}.dk-sum span{font-size:12px;font-weight:800;color:#94a3b8;background:#f1f5f9;border-radius:999px;padding:4px 10px}.dk-sum span i{margin-right:4px;font-size:10px}.dk-sum span.ok{color:#15803d;background:#dcfce7}
+        .ag-sec{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:2px 12px 12px;margin-top:12px}.ag-n{width:22px;height:22px;border-radius:11px;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+        .ag-tip{font-size:12px;font-weight:700;color:#64748b;margin-top:-2px}.ag-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:6px 10px 10px;margin-top:8px}.ag-lb{all:unset;font-size:13px;font-weight:900;color:#b45309;width:100%}
+        .ag-chips{display:flex;flex-wrap:wrap;gap:6px}.ag-chips button{all:unset;cursor:pointer;padding:7px 12px;border-radius:999px;background:#fff;border:1.5px solid #e2e8f0;font-size:13px;font-weight:800;color:#475569}.ag-chips button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+        .ag-more{margin-top:12px;border:1px solid #e2e8f0;border-radius:16px;padding:10px 12px}.ag-more summary{font-size:14px;font-weight:900;color:#334155;cursor:pointer}.ag-more summary em{font-style:normal;font-size:11px;color:#94a3b8;margin-left:6px}
         .ag-sheet{max-height:92vh;overflow-y:auto}.ag-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:900;color:#1e293b;margin:18px 0 8px}.ag-h em{font-style:normal;margin-left:auto;font-size:11px;color:#94a3b8;font-weight:800}
         .ag-in{width:100%;background:#f1f5f9;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;color:#1e293b;outline:none;margin-top:6px;resize:vertical}.ag-in.t{font-weight:800}.ag-it{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:4px 10px 10px;margin-top:8px}
         .ag-del{width:40px;margin-top:6px;border-radius:12px;background:#fef2f2;color:#e11d48}.ag-add{width:100%;margin-top:8px;padding:9px;border-radius:12px;border:1.5px dashed #cbd5e1;color:#64748b;font-size:13px;font-weight:800}
@@ -2794,40 +2805,68 @@
         <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: deckOpen }">
             <div class="modal-scroll-area" style="padding-bottom:24px">
                 <h4 class="text-lg font-black text-slate-800 pt-2"><i class="fa-solid fa-person-chalkboard text-blue-600 mr-1"></i>會議簡報</h4>
-                <p class="text-[13px] font-bold text-slate-400 mt-1">常訓系統的月例會投影片：封面、壽星、分隊長報告、公差支援名單、輪值順序、年度時數統計、常訓日期總覽、隊務報告、組織圖、政令宣達、臨時動議。人員和時數自動用平台資料。</p>
-                <div class="text-[12px] font-black text-slate-500 mt-4 mb-2">哪一場會議</div>
-                <select v-model="deckMeetingId" class="w-full bg-slate-100 rounded-xl px-3 py-3 text-[14px] font-black text-slate-700 outline-none"><option value="">（不指定會議，只放統計）</option><option v-for="m in deckMeetings" :key="m.id" :value="m.id">{{ m.label }}</option></select>
-                <button v-cloak v-if="deckMeetingId" class="w-full mt-2 py-3 rounded-xl bg-amber-50 text-amber-700 text-[14px] font-black border border-amber-200" @click="openAgenda"><i class="fa-solid fa-pen-to-square mr-1"></i>{{ deckMeeting && deckMeeting.agenda ? '修改' : '填寫' }}會議內容（分隊長報告、隊務、政令、臨時動議）</button>
-                <div class="text-[12px] font-black text-slate-500 mt-4 mb-2">統計月份</div>
-                <div class="flex flex-wrap gap-2"><button v-for="m in deckMonths" :key="m.ym" @click="deckMonth = m.ym" class="px-3 py-2 rounded-xl text-[13px] font-black" :class="deckMonth === m.ym ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'">{{ m.label }}</button></div>
-                <button class="ui-btn mt-5" :disabled="!deckReady" @click="startDeck"><i class="fa-solid mr-1" :class="deckReady ? 'fa-play' : 'fa-spinner fa-spin'"></i>{{ deckReady ? '開始簡報' : '整理投影片資料中…' }}</button>
-                <div class="text-[12px] font-bold text-slate-400 mt-3 leading-relaxed"><i class="fa-solid fa-display mr-1"></i>接投影機開會：電腦先按 <b>Windows 鍵 + P</b> 選「延伸」，打開簡報後按「延伸雙螢幕」。投影機只顯示投影片，筆電會顯示下一張和講稿提示。建議用 Chrome 或 Edge。</div>
+                <p class="text-[13px] font-bold text-slate-400 mt-1">每個月一份。選月份 → 填內容 → 開始簡報。壽星、公差、時數、組織圖會自動帶入。</p>
+                <div class="dk-h"><span>1</span>選月份</div>
+                <div class="dk-list">
+                    <button v-for="m in deckMeetings" :key="m.id" class="dk-it" :class="{ on: deckMeetingId === m.id }" @click="deckMeetingId = m.id">
+                        <div class="dk-m"><b>{{ m.mo }}</b><small>{{ m.yr }}</small></div>
+                        <div class="dk-t"><b>{{ m.title }}</b><small>{{ m.when }}</small></div>
+                        <em :class="m.filled ? 'ok' : ''">{{ m.filled ? '已填內容' : '未填' }}</em>
+                    </button>
+                    <div v-if="!deckMeetings.length" class="text-[13px] font-bold text-slate-400 py-3 text-center">還沒有月份，按下面「新增」建立第一份。</div>
+                </div>
+                <button v-if="!deckNew" class="dk-add" @click="openDeckNew"><i class="fa-solid fa-plus mr-1"></i>新增一個月的簡報</button>
+                <div v-else class="dk-new">
+                    <div class="text-[13px] font-black text-slate-700 mb-1">新增簡報（會同時建立這場常訓會議，隊員可在「會議登記」報名）</div>
+                    <label>開會日期<input type="date" v-model="deckNew.date" class="ag-in"></label>
+                    <div class="flex gap-2"><label class="flex-1">開始<input type="time" v-model="deckNew.startTime" class="ag-in"></label><label class="flex-1">結束<input type="time" v-model="deckNew.endTime" class="ag-in"></label></div>
+                    <label>名稱<input v-model="deckNew.title" class="ag-in" :placeholder="deckNewMonth + '月份常訓'"></label>
+                    <label>地點<input v-model="deckNew.location" class="ag-in" placeholder="例如：海山分隊二樓"></label>
+                    <div class="afs-btns"><button class="sec" @click="deckNew = null">取消</button><button class="pri" :disabled="deckNewBusy" @click="createDeckMonth">{{ deckNewBusy ? '建立中…' : '建立' }}</button></div>
+                </div>
+                <template v-if="deckMeeting">
+                    <div class="dk-h"><span>2</span>填寫內容<small>{{ deckMeeting.date.slice(0, 4) }} 年 {{ Number(deckMeeting.date.slice(5, 7)) }} 月</small></div>
+                    <div class="dk-sum"><span v-for="x in agendaSummary" :key="x.k" :class="{ ok: x.ok }"><i class="fa-solid" :class="x.ok ? 'fa-circle-check' : 'fa-circle'"></i>{{ x.k }}{{ x.v ? ' ' + x.v : '' }}</span></div>
+                    <button class="w-full mt-2 py-3 rounded-xl bg-amber-50 text-amber-700 text-[14px] font-black border border-amber-200" @click="openAgenda"><i class="fa-solid fa-pen-to-square mr-1"></i>{{ deckMeeting.agenda ? '修改' : '填寫' }}會議內容</button>
+                    <div class="dk-h"><span>3</span>開始簡報</div>
+                    <button class="ui-btn" :disabled="!deckReady" @click="startDeck"><i class="fa-solid mr-1" :class="deckReady ? 'fa-play' : 'fa-spinner fa-spin'"></i>{{ deckReady ? '開始簡報' : '整理投影片資料中…' }}</button>
+                    <div class="text-[12px] font-bold text-slate-400 mt-2 leading-relaxed">公差支援名單用 {{ deckStatLabel }} 的公差；年度時數、常訓日期總覽用 {{ deckMeeting.date.slice(0, 4) }} 年。</div>
+                </template>
+                <div class="text-[12px] font-bold text-slate-400 mt-3 leading-relaxed"><i class="fa-solid fa-display mr-1"></i>接投影機：電腦先按 <b>Windows 鍵 + P</b> 選「延伸」，開簡報後點一下畫面，投影機會自動全螢幕，電腦顯示簡報者檢視。建議用 Chrome 或 Edge。</div>
             </div>
         </div>
 
         <div v-cloak v-if="isAdmin && agendaOpen" class="rsheet-bg" style="z-index:110" @click.self="agendaOpen = false">
             <div class="rsheet ag-sheet" style="--c:#d97706">
                 <div class="grab"></div>
-                <div class="sh">會議內容<button @click="agendaOpen = false" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-                <div class="text-[12px] font-bold text-slate-400 -mt-1 mb-2">{{ deckMeeting && deckMeeting.title }}・{{ deckMeeting && deckMeeting.date }}</div>
-                <button class="w-full py-2.5 rounded-xl bg-blue-50 text-blue-700 text-[13px] font-black border border-blue-100" :disabled="agendaBusy === 'import'" @click="importAgenda"><i class="fa-solid mr-1" :class="agendaBusy === 'import' ? 'fa-spinner fa-spin' : 'fa-file-import'"></i>從常訓系統匯入這個月的內容</button>
+                <div class="sh">{{ deckMeeting && Number(deckMeeting.date.slice(5, 7)) }} 月會議內容<button @click="agendaOpen = false" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="text-[12px] font-bold text-slate-400 -mt-1 mb-2">{{ deckMeeting && deckMeeting.title }}・{{ deckMeeting && deckMeeting.date }}・沒填的部分不會出現在投影片</div>
+                <button class="w-full py-2.5 rounded-xl bg-blue-50 text-blue-700 text-[13px] font-black border border-blue-100" :disabled="agendaBusy === 'import'" @click="importAgenda"><i class="fa-solid mr-1" :class="agendaBusy === 'import' ? 'fa-spinner fa-spin' : 'fa-file-import'"></i>從舊的常訓系統帶入這個月</button>
                 <div v-cloak v-if="agendaMsg" class="text-[12px] font-bold text-blue-700 bg-blue-50 rounded-lg px-3 py-2 mt-2">{{ agendaMsg }}</div>
-                <div class="ag-h"><i class="fa-regular fa-user" style="color:#d97706"></i>分隊長報告</div>
-                <textarea v-model="agendaForm.chairman" rows="3" class="ag-in" placeholder="分隊長要報告的內容"></textarea>
-                <div v-for="(c, k) in agendaForm.cards" :key="'c' + k" class="ag-it"><input v-model="c.title" class="ag-in t" placeholder="標題"><textarea v-model="c.text" rows="2" class="ag-in" placeholder="內容（空白就不顯示）"></textarea></div>
-                <template v-for="sec in [['team', '隊務報告', 'fa-clipboard-list', '#e11d48'], ['policy', '政令宣達', 'fa-bullhorn', '#2563eb'], ['adhoc', '臨時動議', 'fa-lightbulb', '#7c3aed']]" :key="sec[0]">
-                    <div class="ag-h"><i class="fa-solid" :class="sec[2]" :style="{ color: sec[3] }"></i>{{ sec[1] }}<em>{{ agendaForm[sec[0]].length }} 點</em></div>
-                    <div v-for="(it, k) in agendaForm[sec[0]]" :key="sec[0] + k" class="ag-it"><div class="flex gap-2"><input v-model="it.title" class="ag-in t flex-1" :placeholder="'第 ' + (k + 1) + ' 點標題'"><button class="ag-del" @click="agendaForm[sec[0]].splice(k, 1)" aria-label="刪除"><i class="fa-solid fa-trash"></i></button></div><textarea v-model="it.text" rows="2" class="ag-in" placeholder="內容"></textarea></div>
-                    <button class="ag-add" @click="agendaForm[sec[0]].push({ title: '', text: '' })"><i class="fa-solid fa-plus mr-1"></i>加一點</button>
-                </template>
-                <div class="ag-h"><i class="fa-solid fa-medal" style="color:#e11d48"></i>分隊長經歷／榮譽<em>一行一項，選填</em></div>
-                <textarea v-model="agendaForm.chiefTerms" rows="2" class="ag-in" placeholder="經歷，例如：第六屆救護分隊長"></textarea>
-                <textarea v-model="agendaForm.chiefHonors" rows="3" class="ag-in" placeholder="榮譽，例如：109年救護楷模"></textarea>
-                <input v-model="agendaForm.chiefPhoto" class="ag-in" placeholder="分隊長照片網址（選填）">
-                <div class="ag-h"><i class="fa-solid fa-sitemap" style="color:#475569"></i>組織圖<em>選填</em></div>
-                <div class="flex gap-2"><input v-model="agendaForm.coordinator" class="ag-in t flex-1" placeholder="志工承辦人"><input v-model="agendaForm.advisor" class="ag-in t flex-1" placeholder="顧問"></div>
-                <div class="ag-h"><i class="fa-solid fa-people-group" style="color:#475569"></i>值班小隊<em>選填</em></div>
-                <input v-model="agendaForm.dutyTeam" class="ag-in" placeholder="例如：第三小隊">
+
+                <div class="ag-sec"><div class="ag-h"><span class="ag-n" style="background:#d97706">1</span>分隊長報告<em>投影片「主席報告」</em></div>
+                    <div class="ag-tip">分隊長開場要說的話，寫幾句重點就好。</div>
+                    <textarea v-model="agendaForm.chairman" rows="3" class="ag-in" placeholder="例：感謝大家這個月的支援，年底活動多，請注意安全。"></textarea>
+                    <div class="ag-tip mt-2">下面三格會變成三張小卡，<b>空白的不會出現</b>。</div>
+                    <div v-for="(c, k) in agendaForm.cards" :key="'c' + k" class="ag-card"><input v-model="c.title" class="ag-lb" :aria-label="'小卡 ' + (k + 1) + ' 標題'"><textarea v-model="c.text" rows="2" class="ag-in" :placeholder="['例：王小明 11/20 OHCA 成功救回，給予嘉勉。', '例：中隊 12 月幹部會議重點…', '例：冬季一氧化碳中毒案件增加，到場先通風。'][k] || '內容'"></textarea></div>
+                </div>
+
+                <div v-for="(sec, si) in AG_LISTS" :key="sec.k" class="ag-sec"><div class="ag-h"><span class="ag-n" :style="{ background: sec.c }">{{ si + 2 }}</span>{{ sec.t }}<em>{{ agendaLines(agendaText[sec.k]) }} 點</em></div>
+                    <div class="ag-tip">一行寫一點。想要小標題就寫「<b>標題：內容</b>」。</div>
+                    <textarea v-model="agendaText[sec.k]" rows="4" class="ag-in" :placeholder="sec.ph"></textarea>
+                </div>
+
+                <div class="ag-sec"><div class="ag-h"><span class="ag-n" style="background:#475569">5</span>值班小隊<em>投影片「常訓日期總覽」</em></div>
+                    <div class="ag-chips"><button v-for="g in ['', '第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊']" :key="g" :class="{ on: (agendaForm.dutyTeam || '') === g }" @click="agendaForm.dutyTeam = g">{{ g || '全隊' }}</button></div>
+                </div>
+
+                <details class="ag-more"><summary>其他設定（分隊長經歷、照片、組織圖）<em>選填</em></summary>
+                    <div class="ag-tip mt-2">一行一項；不填就用預設值。</div>
+                    <textarea v-model="agendaForm.chiefTerms" rows="2" class="ag-in" placeholder="分隊長經歷，例：第六屆救護分隊長"></textarea>
+                    <textarea v-model="agendaForm.chiefHonors" rows="3" class="ag-in" placeholder="分隊長榮譽，例：109年救護楷模"></textarea>
+                    <input v-model="agendaForm.chiefPhoto" class="ag-in" placeholder="分隊長照片網址">
+                    <div class="flex gap-2"><input v-model="agendaForm.coordinator" class="ag-in flex-1" placeholder="組織圖：志工承辦人"><input v-model="agendaForm.advisor" class="ag-in flex-1" placeholder="組織圖：顧問"></div>
+                </details>
                 <div class="afs-btns" style="position:sticky;bottom:0;background:#fff;padding-top:10px"><button class="sec" @click="agendaOpen = false">取消</button><button class="pri" :disabled="agendaBusy === 'save'" @click="saveAgenda">{{ agendaBusy === 'save' ? '儲存中…' : '儲存' }}</button></div>
             </div>
         </div>
@@ -9048,32 +9087,81 @@ const goToConfirmStep = (onlyShift = false) => {
             // ===== 月例會內容（移植自常訓系統）：存在會議（tasks.kind = meeting）的 extra.agenda =====
             const deckMeetingId = ref('');
             const deckMeetings = computed(() => {
-                const lo = toLocalDateStr(new Date(Date.now() - 150 * 86400000)), hi = toLocalDateStr(new Date(Date.now() + 120 * 86400000));
-                return meetingTasks.value.filter((t) => t.date >= lo && t.date <= hi).sort((a, b) => b.date.localeCompare(a.date))
-                    .map((t) => ({ id: t.id, t, label: Number(t.date.slice(5, 7)) + '/' + Number(t.date.slice(8, 10)) + ' ' + getWeekday(t.date) + '・' + (t.title || '會議') + (t.agenda ? '（已填內容）' : '') }));
+                const lo = toLocalDateStr(new Date(Date.now() - 200 * 86400000)), hi = toLocalDateStr(new Date(Date.now() + 400 * 86400000));
+                return meetingTasks.value.filter((t) => t.date && t.date >= lo && t.date <= hi && !['聚餐', '旅遊'].includes(t.category)).sort((a, b) => b.date.localeCompare(a.date))
+                    .map((t) => ({ id: t.id, t, mo: Number(t.date.slice(5, 7)) + '月', yr: t.date.slice(0, 4), title: t.title || '會議', filled: !!t.agenda,
+                        when: Number(t.date.slice(5, 7)) + '/' + Number(t.date.slice(8, 10)) + ' ' + getWeekday(t.date) + (t.startTime ? ' ' + t.startTime : '') + (t.location ? '・' + t.location : ''),
+                        label: Number(t.date.slice(5, 7)) + '/' + Number(t.date.slice(8, 10)) + ' ' + getWeekday(t.date) + '・' + (t.title || '會議') }));
             });
+            // 新增一個月的簡報＝建立一場常訓會議（不推播、不發 LINE）
+            const deckNew = ref(null), deckNewBusy = ref(false);
+            const deckNewMonth = computed(() => deckNew.value && deckNew.value.date ? Number(deckNew.value.date.slice(5, 7)) : '');
+            const openDeckNew = () => {
+                const has = new Set(meetingTasks.value.map((t) => String(t.date || '').slice(0, 7)));
+                const x = new Date(); x.setDate(1); let k = 0; while (k < 14 && has.has(toLocalDateStr(x).slice(0, 7))) { x.setMonth(x.getMonth() + 1); k++; }
+                const last = deckMeetings.value[0] && deckMeetings.value[0].t;
+                const day = last ? Math.min(Number(last.date.slice(8, 10)), 28) : 5;
+                x.setDate(day);
+                deckNew.value = { date: toLocalDateStr(x), startTime: (last && last.startTime) || '19:00', endTime: (last && last.endTime) || '21:00', location: (last && last.location) || '', title: '' };
+            };
+            const createDeckMonth = async () => {
+                const f = deckNew.value; if (!f || !f.date) { showAppAlert('error', '請選日期', '請先選開會日期。'); return; }
+                const mo = Number(f.date.slice(5, 7));
+                const same = meetingTasks.value.find((t) => String(t.date || '').slice(0, 7) === f.date.slice(0, 7) && !['聚餐', '旅遊'].includes(t.category));
+                const go = async () => {
+                    deckNewBusy.value = true;
+                    try {
+                        const ref0 = await addDoc(collection(db, 'meeting_tasks'), { title: f.title.trim() || mo + '月份常訓', date: f.date, startTime: f.startTime || '', endTime: f.endTime || '', location: f.location || '', note: '', quota: 0, category: '一般會議', priceAdult: 0, priceChild: 0, creator: userData.value.姓名, timestamp: new Date() });
+                        deckNew.value = null;
+                        const pick = () => { if (meetingTasks.value.some((t) => t.id === ref0.id)) { deckMeetingId.value = ref0.id; return true; } return false; };
+                        if (!pick()) { const stop = watch(meetingTasks, () => { if (pick()) stop(); }); setTimeout(() => stop(), 8000); }
+                    } catch (e) { showAppAlert('error', '建立失敗', String(e.message || e)); }
+                    finally { deckNewBusy.value = false; }
+                };
+                if (same) showAppConfirm(mo + ' 月已經有會議', '「' + (same.title || '會議') + '」' + same.date + '。還是要再建一場嗎？（要用原本那場的話，按取消後直接在清單點它）', go);
+                else go();
+            };
             const deckMeeting = computed(() => meetingTasks.value.find((t) => t.id === deckMeetingId.value) || null);
             watch(deckOpen, (on) => {
                 if (!on || deckMeetingId.value) return;
                 const today = getTodayStr(), list = deckMeetings.value;
                 const up = list.filter((x) => x.t.date >= today).sort((a, b) => a.t.date.localeCompare(b.t.date))[0];
-                const pick = up || list[0];
+                const pick = up || list[list.length - 1] || list[0];
                 if (pick) deckMeetingId.value = pick.id;
             });
             watch(deckMeetingId, (id) => {
                 const t = meetingTasks.value.find((x) => x.id === id); if (!t) return;
                 const d = new Date(t.date + 'T00:00:00'); d.setDate(1); d.setMonth(d.getMonth() - 1);
                 const ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-                if (deckMonths.value.some((m) => m.ym === ym)) deckMonth.value = ym;
+                deckMonth.value = ym;
+            });
+            const deckStatLabel = computed(() => { const [y, m] = deckMonth.value.split('-').map(Number); const my = deckMeeting.value ? Number(deckMeeting.value.date.slice(0, 4)) : y; return (y !== my ? y + ' 年 ' : '') + m + ' 月'; });
+            // 隊務／政令／臨時動議：編輯時用「一行一點」的文字，存檔時轉成清單
+            const AG_LISTS = [
+                { k: 'team', t: '隊務報告', c: '#e11d48', ph: '例：\n年終聚餐：12/20 晚上 6 點，地點板橋\n請大家更新 EMT 證照到期日' },
+                { k: 'policy', t: '政令宣達', c: '#2563eb', ph: '例：\n消防局公告：救護車出勤一律繫安全帶\n志工時數請於每月 5 號前登錄' },
+                { k: 'adhoc', t: '臨時動議', c: '#7c3aed', ph: '例：\n建議增購 AED 訓練機' },
+            ];
+            const agendaText = ref({ team: '', policy: '', adhoc: '' });
+            const agendaLines = (t) => String(t || '').split('\n').filter((l) => l.trim()).length;
+            const itemsToText = (arr) => (arr || []).map((i) => { const tt = String(i.title || '').trim(), tx = String(i.text || '').replace(/\s*\n\s*/g, ' ').trim(); return tt && tx ? tt + '：' + tx : (tt || tx); }).filter(Boolean).join('\n');
+            const textToItems = (t) => String(t || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^([^：:]{1,16})[：:]\s*(.+)$/); return m ? { title: m[1].trim(), text: m[2].trim() } : { title: '', text: l }; });
+            const agendaSummary = computed(() => {
+                const a = (deckMeeting.value && deckMeeting.value.agenda) || {};
+                const chair = !!(a.chairman || (a.cards || []).some((c) => c.text));
+                return [{ k: '分隊長報告', ok: chair, v: '' }, { k: '隊務報告', ok: !!(a.team || []).length, v: (a.team || []).length ? (a.team || []).length + ' 點' : '' },
+                    { k: '政令宣達', ok: !!(a.policy || []).length, v: (a.policy || []).length ? (a.policy || []).length + ' 點' : '' }, { k: '臨時動議', ok: !!(a.adhoc || []).length, v: (a.adhoc || []).length ? (a.adhoc || []).length + ' 點' : '' },
+                    { k: '值班', ok: !!a.dutyTeam, v: a.dutyTeam || '' }];
             });
             const AGENDA_CARDS = ['同仁嘉勉', '中隊報告', '救護須知'];
             const emptyAgenda = () => ({ chairman: '', cards: AGENDA_CARDS.map((title) => ({ title, text: '' })), team: [], policy: [], adhoc: [], training: { title: '', tag: '', content: '', link: '' }, dutyTeam: '' });
             const agendaOpen = ref(false), agendaForm = ref(emptyAgenda()), agendaBusy = ref(''), agendaMsg = ref('');
             const openAgenda = () => {
-                if (!deckMeeting.value) { showAppAlert('error', '請先選會議', '先在上面選要開的會議；還沒有的話，到「排班 → 會議登記」發佈一場會議。'); return; }
+                if (!deckMeeting.value) { showAppAlert('error', '請先選月份', '先在上面選月份；還沒有的話按「新增一個月的簡報」。'); return; }
                 const a = deckMeeting.value.agenda ? JSON.parse(JSON.stringify(deckMeeting.value.agenda)) : {};
                 const e = emptyAgenda();
                 agendaForm.value = { ...e, ...a, cards: (a.cards && a.cards.length ? a.cards : e.cards), training: { ...e.training, ...(a.training || {}) } };
+                agendaText.value = { team: itemsToText(agendaForm.value.team), policy: itemsToText(agendaForm.value.policy), adhoc: itemsToText(agendaForm.value.adhoc) };
                 agendaMsg.value = ''; agendaOpen.value = true;
             };
             // 從舊的常訓系統（Firebase）讀同一個月的資料
@@ -9099,6 +9187,7 @@ const goToConfirmStep = (onlyShift = false) => {
                         training: { title: clean(tr.title), tag: clean(tr.tag), content: clean(tr.content), link: clean(tr.link) === '#' ? '' : clean(tr.link) },
                         dutyTeam: clean(doc0.team),
                     };
+                    agendaText.value = { team: itemsToText(agendaForm.value.team), policy: itemsToText(agendaForm.value.policy), adhoc: itemsToText(agendaForm.value.adhoc) };
                     agendaMsg.value = '已帶入常訓系統 ' + y + ' 年 ' + m + ' 月（' + (doc0.dateStr || '') + '）的內容，確認後按「儲存」。';
                 } catch (e) { agendaMsg.value = '讀不到常訓系統：' + (e.message || e); }
                 finally { agendaBusy.value = ''; }
@@ -9106,8 +9195,7 @@ const goToConfirmStep = (onlyShift = false) => {
             const saveAgenda = async () => {
                 const t = deckMeeting.value; if (!t || !isAdmin.value) return;
                 const f = JSON.parse(JSON.stringify(agendaForm.value));
-                const keep = (l) => (l || []).filter((i) => (i.title || '').trim() || (i.text || '').trim());
-                f.team = keep(f.team); f.policy = keep(f.policy); f.adhoc = keep(f.adhoc);
+                f.team = textToItems(agendaText.value.team); f.policy = textToItems(agendaText.value.policy); f.adhoc = textToItems(agendaText.value.adhoc);
                 agendaBusy.value = 'save';
                 try {
                     await updateDoc(doc(db, 'meeting_tasks', t.id), { agenda: f });
@@ -9199,7 +9287,8 @@ const goToConfirmStep = (onlyShift = false) => {
                 certs.sort((a, b) => a.days - b.days);
                 slides.push({ type: 'certs', rows: certs.slice(0, 8), notes: certs.length ? '請以下隊員留意證照到期，記得報名複訓或換證：' + certs.map((x) => x.n + '（' + x.cert + '）').join('、') + (certs.length > 8 ? '（畫面只列前 8 位）' : '') : '三個月內沒有到期的證照。' });
                 if ((ag.team || []).length) slides.push({ type: 'items', title: '隊務報告', sub: ag.dutyTeam ? '值班：' + ag.dutyTeam : '', icon: 'fa-clipboard-list', c: '#e11d48', rows: ag.team, notes: '隊務報告共 ' + ag.team.length + ' 點。' });
-                const yHrs = {}; (allAssistanceRecords.value || []).forEach((r) => { if (!String(r.date || '').startsWith(String(Y))) return; const k = r.userName, mi = Number(r.date.slice(5, 7)); yHrs[k] = yHrs[k] || {}; yHrs[k][mi] = (yHrs[k][mi] || 0) + hrs(r); });
+                const DY = meetDate ? Number(meetDate.slice(0, 4)) : Y; // 跨年：一月的會議就用新的一年
+                const yHrs = {}; (allAssistanceRecords.value || []).forEach((r) => { if (!String(r.date || '').startsWith(String(DY))) return; const k = r.userName, mi = Number(r.date.slice(5, 7)); yHrs[k] = yHrs[k] || {}; yHrs[k][mi] = (yHrs[k][mi] || 0) + hrs(r); });
                 const gOrder = Object.keys(HR_COL);
                 const yRows = active.slice().sort((a, b) => ((gOrder.indexOf(a.duty_group) + 1 || 99) - (gOrder.indexOf(b.duty_group) + 1 || 99)) || getTitleWeight(a.duty_title) - getTitleWeight(b.duty_title) || a.姓名.localeCompare(b.姓名, 'zh-TW'))
                     .map((m) => { let tot = 0; const v = []; for (let i = 1; i <= 12; i++) { if (isMonthOnLeave(m, i)) { v.push('假'); continue; } const h = r1((yHrs[m.姓名] || {})[i] || 0); tot += h; v.push(i > M ? '' : h); } return { n: m.姓名, c: HR_COL[m.duty_group] || '#94a3b8', v, t: r1(tot) }; });
@@ -9244,7 +9333,7 @@ const goToConfirmStep = (onlyShift = false) => {
                     squadFull: (sq || '') + '義消救護分隊', chiefName, chiefTerms, chiefHonors, meeting: meetingObj,
                     chiefPhoto: ag.chiefPhoto || (isHS && chiefName === '陳政龍' ? 'https://i.postimg.cc/g2KhNJpv/S-182943748.jpg' : ''),
                     birthdays: mM % 2 === 0 ? bdays.map((b) => ({ name: b.n, displayDate: b.md.split('/').map((x) => x.padStart(2, '0')).join('/') })) : [], birthdayRange: mM % 2 === 0 ? (mM - 1) + '-' + mM + '月' : '',
-                    missions, rosterGroups, dutyYear: Y, dutyStats, trainingList, nextTrainingId: nextT ? nextT.id : null,
+                    missions, rosterGroups, dutyYear: DY, dutyStats, trainingList, nextTrainingId: nextT ? nextT.id : null,
                     team: ag.team || [], policy: ag.policy || [], adhoc: ag.adhoc || [], training: ag.training || {}, org: orgChart,
                     stats: slides.filter((x) => STAT.includes(x.type)),
                 };
@@ -9442,7 +9531,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, deckReady, deckBuilding, deckMeetingId, deckMeetings, deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, deckNew, deckNewBusy, deckNewMonth, openDeckNew, createDeckMonth, deckStatLabel, AG_LISTS, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId, deckMeetings, deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
