@@ -9368,7 +9368,7 @@ const goToConfirmStep = (onlyShift = false) => {
                     squadFull: (sq || '') + '義消救護分隊', chiefName, chiefTerms, chiefHonors, meeting: meetingObj,
                     chiefPhoto: ag.chiefPhoto || (isHS && chiefName === '陳政龍' ? 'https://i.postimg.cc/g2KhNJpv/S-182943748.jpg' : ''),
                     birthdays: mM % 2 === 0 ? bdays.map((b) => ({ name: b.n, displayDate: b.md.split('/').map((x) => x.padStart(2, '0')).join('/') })) : [], birthdayRange: mM % 2 === 0 ? (mM - 1) + '-' + mM + '月' : '',
-                    missions, rosterGroups, dutyYear: DY, dutyStats, trainingList, nextTrainingId: nextT ? nextT.id : null,
+                    missions, rosterGroups, dutyYear: DY, dutyStats, trainingList, trainingYear: PY, nextTrainingId: nextT ? nextT.id : null,
                     team: ag.team || [], policy: ag.policy || [], adhoc: ag.adhoc || [], training: ag.training || {}, org: orgChart,
                     stats: slides.filter((x) => STAT.includes(x.type)),
                 };

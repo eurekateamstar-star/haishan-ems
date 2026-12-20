@@ -586,7 +586,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                         <div class="absolute inset-0 bg-grid-slate opacity-30 pointer-events-none"></div>
                         <div class="relative z-10 w-full text-center mb-8 md:mb-12 shrink-0">
                            <div class="inline-block">
-                               <h2 class="text-3xl md:text-5xl font-black text-slate-800 tracking-wide mb-2">2026年 常訓日期總覽</h2>
+                               <h2 class="text-3xl md:text-5xl font-black text-slate-800 tracking-wide mb-2">{{ trainingYear }}年 常訓日期總覽</h2>
                                <div class="h-1.5 w-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full opacity-80"></div>
                            </div>
                            <p class="text-slate-400 text-sm md:text-lg mt-3 font-medium flex items-center justify-center gap-2">
@@ -1185,6 +1185,7 @@ var cakeSVG = function () {
       var chiefName = reg.chiefName || '從缺', chiefTerms = reg.chiefTerms || [], chiefHonors = reg.chiefHonors || [];
       var selectedTraining = ref({ id: reg.month || 1, dateStr: reg.dateStr || '', dayStr: reg.dayStr || '', meeting: reg.meeting || {} });
       var selectedYear = ref(String(reg.dutyYear || new Date().getFullYear()));
+      var trainingYear = reg.trainingYear || reg.dutyYear || new Date().getFullYear();
       var pptMonth = String(reg.month || '常');
       var coverHexagons = [
         { text: pptMonth, gradient: 'from-amber-300 to-orange-500', shadow: 'shadow-orange-500/50' },
@@ -1448,7 +1449,7 @@ var cakeSVG = function () {
       });
 
       return { view: view, deck: deck, slides: slides, cur: cur, black: black, audWin: audWin, isFs: isFs, uiHide: uiHide, toastMsg: toastMsg,
-        go: go, shell: shell, stageF: stageF, stageBox: stageBox, stageSrc: stageSrc, started: started, startShow: startShow, setBlack: setBlack, sendFx: sendFx, statHtml: statHtml, toggleFs: toggleFs, extend: extend, closeDeck: closeDeck, closePpt: closeDeck,
+        go: go, trainingYear: trainingYear, shell: shell, stageF: stageF, stageBox: stageBox, stageSrc: stageSrc, started: started, startShow: startShow, setBlack: setBlack, sendFx: sendFx, statHtml: statHtml, toggleFs: toggleFs, extend: extend, closeDeck: closeDeck, closePpt: closeDeck,
         embedSrc: embedSrc, nowF: nowF, nextF: nextF, nowBox: nowBox, nextBox: nextBox, t0: t0, timer: timer, clock: clock, focusAud: focusAud, endShow: endShow,
         squadFull: squadFull, chiefPhoto: chiefPhoto, chiefName: chiefName, chiefTerms: chiefTerms, chiefHonors: chiefHonors, selectedTraining: selectedTraining, selectedYear: selectedYear,
         coverHexagons: coverHexagons, pptBirthdays: pptBirthdays, pptBirthdayRange: pptBirthdayRange, monthlyMissions: monthlyMissions, missionColors: missionColors,
