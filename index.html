@@ -9082,8 +9082,8 @@ const goToConfirmStep = (onlyShift = false) => {
                 try { localStorage.setItem('ems_deck', JSON.stringify(buildDeck(deckMonth.value))); }
                 catch (e) { showAppAlert('error', '無法開啟簡報', String(e.message || e)); return; }
                 deckOpen.value = false;
-                const w = window.open('present.html', 'emsDeck');
-                if (!w) location.href = 'present.html';
+                const w = window.open('assets/meeting.html', 'emsDeck');
+                if (!w) location.href = 'assets/meeting.html';
             };
 
             // ===== 排班小卡（管理員分享到 LINE，點了直接開排班）=====
