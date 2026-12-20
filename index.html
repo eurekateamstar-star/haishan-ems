@@ -979,6 +979,8 @@
         .ag-tpl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:4px}.ag-tpl span{display:none}.ag-tpl button{all:unset;cursor:pointer;text-align:center;padding:6px 2px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#c2410c;font-size:12px;font-weight:900;white-space:nowrap}.ag-tpl button i{display:block;font-size:15px;margin-bottom:2px}
         .ag2 textarea{overflow:hidden;resize:none}
         .ag-row{margin-top:8px}.ag-row>label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;color:#1e293b}.ag-row>label em{font-style:normal;margin-left:auto;font-size:11px;color:#94a3b8}.ag-row .ag-in{margin-top:3px;padding:7px 10px;font-size:13.5px}
+        .ag-qs{display:flex;align-items:center;gap:6px;margin:2px 0 2px}.ag-qs span{font-size:12px;font-weight:900;color:#475569}.ag-qs small{margin-left:auto;font-size:11px;font-weight:700;color:#94a3b8}.ag-qs button{all:unset;cursor:pointer;font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;border:1px solid #e2e8f0;color:#475569;background:#fff}.ag-qs button.on{background:#0f172a;border-color:#0f172a;color:#fff}
+        .ag-q{display:flex;flex-wrap:wrap;gap:5px;padding:4px 0 2px}.ag-q.sub{padding-left:92px}.ag-q button{all:unset;flex:none;cursor:pointer;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;font-weight:700;color:#334155;background:#f1f5f9;border-radius:8px;padding:3px 8px}.ag-q button:active{background:#dbeafe}.ag-q0{font-size:11px;color:#94a3b8;font-weight:700}
         .ag-row.sub{display:flex;align-items:flex-start;gap:8px;margin-top:5px;padding-left:12px}.ag-row.sub>label{width:72px;flex:none;padding-top:9px}.ag-row.sub .ag-in{margin-top:0;flex:1}.ag-lb2{all:unset;width:100%;font-size:12.5px;font-weight:900;color:#b45309}
         .ag2 .ag-chips{margin-top:4px;gap:5px}.ag2 .ag-chips button{padding:5px 11px;font-size:12.5px}.ag2 .ag-more{padding:8px 12px;margin-top:10px}.ag2 .ag-more summary{font-size:13px}.dk-new input,.dk-new select{min-width:0;max-width:100%;box-sizing:border-box}
         .dk-yrw{margin-top:6px}.dk-yr{display:flex;align-items:center;gap:8px}
@@ -2875,9 +2877,10 @@
                 <div class="sh">{{ deckMeeting && Number(deckMeeting.date.slice(5, 7)) }} 月會議內容<small>{{ deckMeeting && deckMeeting.title }}</small><button @click="agendaOpen = false" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="ag-tpl"><span>範本</span><button v-for="t in AG_TPLS" :key="t.k" @click="applyAgendaTpl(t)"><i class="fa-solid" :class="t.i"></i>{{ t.k }}</button></div>
                 <div v-cloak v-if="agendaMsg" class="text-[12px] font-bold text-blue-700 bg-blue-50 rounded-lg px-3 py-1.5 mb-1">{{ agendaMsg }}</div>
-                <div class="ag-row"><label><i class="fa-regular fa-user" style="color:#d97706"></i>分隊長報告</label><textarea v-model="agendaForm.chairman" rows="1" class="ag-in" placeholder="開場的話，幾句重點"></textarea></div>
-                <div v-for="(c, k) in agendaForm.cards" :key="'c' + k" class="ag-row sub"><label><input v-model="c.title" class="ag-lb2" :aria-label="'小卡 ' + (k + 1) + ' 標題'"></label><textarea v-model="c.text" rows="1" class="ag-in" placeholder="空白就不顯示"></textarea></div>
-                <div v-for="sec in AG_LISTS" :key="sec.k" class="ag-row"><label><i class="fa-solid fa-circle" :style="{ color: sec.c, fontSize: '8px' }"></i>{{ sec.t }}<em>{{ agendaLines(agendaText[sec.k]) }} 點</em></label><textarea v-model="agendaText[sec.k]" rows="1" class="ag-in" placeholder="一行一點；小標題寫「標題：內容」"></textarea></div>
+                <div class="ag-qs"><span>快速加入</span><button :class="{ on: agQuick === 'common' }" @click="agQuick = agQuick === 'common' ? '' : 'common'">常用句</button><button :class="{ on: agQuick === 'history' }" @click="openAgHistory">過去的內容{{ agHistCount ? '（' + agHistCount + '）' : '' }}</button><small>點一下就加進去</small></div>
+                <div class="ag-row"><label><i class="fa-regular fa-user" style="color:#d97706"></i>分隊長報告</label><textarea v-model="agendaForm.chairman" rows="1" class="ag-in" placeholder="開場的話，幾句重點"></textarea><div v-if="agQuick" class="ag-q"><button v-for="x in agChips('chairman')" :key="x" @click="addAg('chairman', x)">＋{{ x }}</button><span v-if="!agChips('chairman').length" class="ag-q0">{{ agQuick === 'history' ? (agHistBusy ? '讀取過去內容中…' : '這一項沒有過去的內容') : '' }}</span></div></div>
+                <template v-for="(c, k) in agendaForm.cards" :key="'c' + k"><div class="ag-row sub"><label><input v-model="c.title" class="ag-lb2" :aria-label="'小卡 ' + (k + 1) + ' 標題'"></label><textarea v-model="c.text" rows="1" class="ag-in" placeholder="空白就不顯示"></textarea></div><div v-if="agQuick" class="ag-q sub"><button v-for="x in agChips('c' + k)" :key="x" @click="addAg('c' + k, x)">＋{{ x }}</button><span v-if="!agChips('c' + k).length" class="ag-q0">{{ agQuick === 'history' ? (agHistBusy ? '讀取過去內容中…' : '這一項沒有過去的內容') : '' }}</span></div></template>
+                <div v-for="sec in AG_LISTS" :key="sec.k" class="ag-row"><label><i class="fa-solid fa-circle" :style="{ color: sec.c, fontSize: '8px' }"></i>{{ sec.t }}<em>{{ agendaLines(agendaText[sec.k]) }} 點</em></label><textarea v-model="agendaText[sec.k]" rows="1" class="ag-in" placeholder="一行一點；小標題寫「標題：內容」"></textarea><div v-if="agQuick" class="ag-q"><button v-for="x in agChips(sec.k)" :key="x" @click="addAg(sec.k, x)">＋{{ x }}</button><span v-if="!agChips(sec.k).length" class="ag-q0">{{ agQuick === 'history' ? (agHistBusy ? '讀取過去內容中…' : '這一項沒有過去的內容') : '' }}</span></div></div>
                 <div class="ag-row"><label><i class="fa-solid fa-people-group" style="color:#475569"></i>值班小隊</label><div class="ag-chips"><button v-for="g in ['', '第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊', '全隊']" :key="g" :class="{ on: (agendaForm.dutyTeam || '') === g }" @click="agendaForm.dutyTeam = g">{{ g ? g.replace('小隊', '') : '輪值・' + (deckMeeting ? rotTeam(deckMeeting.m).replace('小隊', '') : '') }}</button></div></div>
                 <details class="ag-more"><summary>更多：舊系統帶入、分隊長經歷／照片、組織圖</summary>
                     <button class="w-full mt-2 py-2 rounded-xl bg-blue-50 text-blue-700 text-[13px] font-black border border-blue-100" :disabled="agendaBusy === 'import'" @click="importAgenda"><i class="fa-solid mr-1" :class="agendaBusy === 'import' ? 'fa-spinner fa-spin' : 'fa-file-import'"></i>從舊的常訓系統帶入這個月</button>
@@ -9229,6 +9232,55 @@ const goToConfirmStep = (onlyShift = false) => {
                 agendaMsg.value = ''; agendaOpen.value = true;
             };
             // 從舊的常訓系統（Firebase）讀同一個月的資料
+            // ===== 快速加入：常用句＋過去的內容（舊常訓系統、這個平台存過的月份）=====
+            const AG_COMMON = {
+                chairman: ['感謝大家本月的協勤與支援。', '天氣變化大，出勤請注意自身安全。', '年底活動多，請大家踴躍排班。', '歡迎新進夥伴加入。', '請大家互相支援、保持聯繫。'],
+                c0: ['感謝本月支援公差與排班的夥伴。', '表揚本月協勤時數前三名的夥伴。', '感謝支援大型活動救護勤務的夥伴。', 'OHCA 個案成功救回，給予嘉勉。'],
+                c1: ['中隊幹部會議重點轉知。', '中隊聯合常訓日期公告。', '中隊年度評比結果公布。'],
+                c2: ['出勤前檢查 AED、氧氣量與耗材。', '到院交接要完整，紀錄要寫清楚。', '高品質 CPR：壓胸 5–6 公分、每分鐘 100–120 下。', '落實感染控制與手部衛生。', '冬季注意一氧化碳中毒個案。', '夏季注意熱傷害個案。'],
+                team: ['排班：下個月排班已開放，請盡早登記', '協勤時數：請於月底前補登完成', '證照：EMT 即將到期的同仁請報名複訓', '裝備：制服或裝備有缺請向幹事登記', '公差：近期公差支援請踴躍報名', '值班小隊：請提早到場準備場地'],
+                policy: ['出勤一律繫安全帶，注意行車安全', '消防局公告事項轉知', '個資保護：勿外流個案資料與照片', '遵守勤務紀律與服儀規定', '春節期間加強救護勤務'],
+                adhoc: ['下次常訓日期確認', '年度活動規劃討論', '器材採購建議'],
+            };
+            const agQuick = ref('common'), agHist = ref(null), agHistBusy = ref(false);
+            const agHistCount = computed(() => agHist.value ? Object.values(agHist.value).reduce((n, l) => n + l.length, 0) : 0);
+            const agChips = (k) => {
+                const src = agQuick.value === 'history' ? ((agHist.value || {})[k] || []) : (AG_COMMON[k] || []);
+                const cur = k === 'chairman' ? agendaForm.value.chairman : /^c\d$/.test(k) ? ((agendaForm.value.cards[Number(k[1])] || {}).text || '') : (agendaText.value[k] || '');
+                return src.filter((x) => !String(cur).includes(x)).slice(0, 8);
+            };
+            const addAg = (k, x) => {
+                const join = (a) => { a = String(a || '').trim(); return !a ? x : (/[。！!？?]$/.test(a) ? a : a + '。') + x; };
+                if (k === 'chairman') agendaForm.value.chairman = join(agendaForm.value.chairman);
+                else if (/^c\d$/.test(k)) { const c = agendaForm.value.cards[Number(k[1])]; if (c) c.text = join(c.text); }
+                else { const t = String(agendaText.value[k] || '').replace(/\s+$/, ''); agendaText.value[k] = t ? t + '\n' + x : x; }
+                agFit();
+            };
+            const openAgHistory = async () => {
+                if (agQuick.value === 'history') { agQuick.value = ''; return; }
+                agQuick.value = 'history'; if (agHist.value || agHistBusy.value) return;
+                agHistBusy.value = true;
+                const out = { chairman: [], c0: [], c1: [], c2: [], team: [], policy: [], adhoc: [] }, seen = {};
+                const push = (k, v) => { v = String(v || '').replace(/\s+/g, ' ').trim(); if (!v || v === '無' || v.length > 80) return; seen[k] = seen[k] || {}; seen[k][v] = (seen[k][v] || 0) + 1; };
+                const itemLine = (i) => { const tt = String(i.title || '').trim(), tx = String(i.text || '').trim(); return tt && tx ? tt + '：' + tx : (tt || tx); };
+                const addAgenda = (a) => { if (!a) return; push('chairman', a.chairman); (a.cards || []).forEach((c, k) => push('c' + k, c && c.text)); ['team', 'policy', 'adhoc'].forEach((k) => (a[k] || []).forEach((i) => push(k, itemLine(i)))); };
+                const cur = deckMeeting.value;
+                deckYears.concat([nowY - 1]).forEach((y) => Object.entries(planMonths(y)).forEach(([m, e]) => { if (cur && cur.y === y && cur.m === Number(m)) return; addAgenda(e.agenda); }));
+                const val = (v) => { if (!v) return ''; if ('stringValue' in v) return v.stringValue; if ('integerValue' in v) return Number(v.integerValue); if ('arrayValue' in v) return (v.arrayValue.values || []).map(val); if ('mapValue' in v) { const o = {}; Object.entries(v.mapValue.fields || {}).forEach(([k, x]) => { o[k] = val(x); }); return o; } return ''; };
+                const Y0 = cur ? cur.y : nowY, jobs = [];
+                [Y0 - 1, Y0].forEach((y) => { for (let m = 1; m <= 12; m++) jobs.push([y, m]); });
+                const fetchOne = async ([y, m]) => {
+                    try {
+                        const r = await fetch('https://firestore.googleapis.com/v1/projects/star-c5e91/databases/(default)/documents/training_data_' + y + '/' + m); if (!r.ok) return;
+                        const d = val({ mapValue: { fields: (await r.json()).fields || {} } }), mt = d.meeting || {};
+                        const items = (arr, str) => { const a = (Array.isArray(arr) ? arr : []).filter((i) => i && (i.title || i.text)); if (a.length) return a; return String(str || '').split('\n').filter((l) => l.trim() && l.trim() !== '無').map((l) => ({ title: '', text: l })); };
+                        addAgenda({ chairman: mt.chairman, cards: [1, 2, 3].map((k) => ({ text: mt['c' + k + 'Text'] })), team: items(mt.teamItems, mt.team), policy: items(mt.policyItems, mt.policy), adhoc: items(mt.adhocItems, mt.adhoc) });
+                    } catch (_) {}
+                };
+                for (let i = 0; i < jobs.length; i += 6) await Promise.all(jobs.slice(i, i + 6).map(fetchOne));
+                Object.keys(out).forEach((k) => { out[k] = Object.entries(seen[k] || {}).sort((a, b) => b[1] - a[1]).map((x) => x[0]).slice(0, 15); });
+                agHist.value = out; agHistBusy.value = false;
+            };
             const importAgenda = async () => {
                 const t = deckMeeting.value; if (!t) return;
                 const y = t.date.slice(0, 4), m = String(Number(t.date.slice(5, 7)));
@@ -9666,7 +9718,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
