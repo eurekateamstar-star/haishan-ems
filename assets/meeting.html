@@ -1301,14 +1301,13 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
         add('div1', '過場：主席報告', '接下來請分隊長報告。');
         add('chair', '分隊長報告', (reg.meeting && reg.meeting.chairman) || '本日無報告事項');
         add('div2', '過場：隊務報告', '隊務報告。');
-        (reg.stats || []).forEach(function (st) { add('x-' + st.type, ({ kpi: '工作總覽', rank: '協勤時數排行', groups: '各小隊時數', cases: '救護案件', upcoming: '接下來的公差與會議', shifts: '未來一週排班', certs: '證照到期', thanks: '感謝夥伴' })[st.type] || st.type, st.notes, { stat: st }); });
+        // 平台統計頁不放（只用常訓系統原本的投影片）
         add('missions', '公差支援名單', monthlyMissions.length ? '上個月共 ' + monthlyMissions.length + ' 場公差，感謝支援的夥伴。' : '上個月沒有公差。');
         add('roster', '公差輪值順序', '公差輪值順序：次數少的夥伴，下次公差請優先支援。');
         add('dutystats', '年度時數統計', '點名字可以看年度時數頒獎畫面。');
         if (trainingList.length) add('trainlist', '常訓日期總覽', '今年的常訓／會議日期。');
         add('teamitems', '隊務報告', pptTeamItems.map(function (x, k) { return (k + 1) + '. ' + (x.title || '') + ' ' + (x.text || ''); }).join('\n') || '本月無隊務報告內容。');
         add('org', '組織圖', '分隊組織。');
-        if (training && (training.title || training.content)) add('training', '教育訓練', '教育訓練：' + (training.title || ''));
         add('div3', '過場：政令宣達', '政令宣達。');
         add('policy', '政令宣達', pptPolicyItems.map(function (x, k) { return (k + 1) + '. ' + (x.title || '') + ' ' + (x.text || ''); }).join('\n') || '本日無政令宣達事項。');
         add('div4', '過場：臨時動議', '臨時動議。');

@@ -2794,13 +2794,13 @@
         <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: deckOpen }">
             <div class="modal-scroll-area" style="padding-bottom:24px">
                 <h4 class="text-lg font-black text-slate-800 pt-2"><i class="fa-solid fa-person-chalkboard text-blue-600 mr-1"></i>會議簡報</h4>
-                <p class="text-[13px] font-bold text-slate-400 mt-1">用平台資料自動做成月例會投影片：壽星、分隊長報告、工作總覽、時數排行、救護案件、公差支援名單、輪值順序、排班、證照、隊務報告、年度時數表、組織圖、教育訓練、政令宣達、臨時動議。</p>
+                <p class="text-[13px] font-bold text-slate-400 mt-1">常訓系統的月例會投影片：封面、壽星、分隊長報告、公差支援名單、輪值順序、年度時數統計、常訓日期總覽、隊務報告、組織圖、政令宣達、臨時動議。人員和時數自動用平台資料。</p>
                 <div class="text-[12px] font-black text-slate-500 mt-4 mb-2">哪一場會議</div>
                 <select v-model="deckMeetingId" class="w-full bg-slate-100 rounded-xl px-3 py-3 text-[14px] font-black text-slate-700 outline-none"><option value="">（不指定會議，只放統計）</option><option v-for="m in deckMeetings" :key="m.id" :value="m.id">{{ m.label }}</option></select>
-                <button v-cloak v-if="deckMeetingId" class="w-full mt-2 py-3 rounded-xl bg-amber-50 text-amber-700 text-[14px] font-black border border-amber-200" @click="openAgenda"><i class="fa-solid fa-pen-to-square mr-1"></i>{{ deckMeeting && deckMeeting.agenda ? '修改' : '填寫' }}會議內容（分隊長報告、隊務、政令、臨時動議、教育訓練）</button>
+                <button v-cloak v-if="deckMeetingId" class="w-full mt-2 py-3 rounded-xl bg-amber-50 text-amber-700 text-[14px] font-black border border-amber-200" @click="openAgenda"><i class="fa-solid fa-pen-to-square mr-1"></i>{{ deckMeeting && deckMeeting.agenda ? '修改' : '填寫' }}會議內容（分隊長報告、隊務、政令、臨時動議）</button>
                 <div class="text-[12px] font-black text-slate-500 mt-4 mb-2">統計月份</div>
                 <div class="flex flex-wrap gap-2"><button v-for="m in deckMonths" :key="m.ym" @click="deckMonth = m.ym" class="px-3 py-2 rounded-xl text-[13px] font-black" :class="deckMonth === m.ym ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'">{{ m.label }}</button></div>
-                <button class="ui-btn mt-5" :disabled="!deckReady" @click="startDeck"><i class="fa-solid mr-1" :class="deckReady ? 'fa-play' : 'fa-spinner fa-spin'"></i>{{ deckReady ? '開始簡報（' + deckReady.slides.length + ' 張）' : '整理投影片資料中…' }}</button>
+                <button class="ui-btn mt-5" :disabled="!deckReady" @click="startDeck"><i class="fa-solid mr-1" :class="deckReady ? 'fa-play' : 'fa-spinner fa-spin'"></i>{{ deckReady ? '開始簡報' : '整理投影片資料中…' }}</button>
                 <div class="text-[12px] font-bold text-slate-400 mt-3 leading-relaxed"><i class="fa-solid fa-display mr-1"></i>接投影機開會：電腦先按 <b>Windows 鍵 + P</b> 選「延伸」，打開簡報後按「延伸雙螢幕」。投影機只顯示投影片，筆電會顯示下一張和講稿提示。建議用 Chrome 或 Edge。</div>
             </div>
         </div>
@@ -2820,10 +2820,6 @@
                     <div v-for="(it, k) in agendaForm[sec[0]]" :key="sec[0] + k" class="ag-it"><div class="flex gap-2"><input v-model="it.title" class="ag-in t flex-1" :placeholder="'第 ' + (k + 1) + ' 點標題'"><button class="ag-del" @click="agendaForm[sec[0]].splice(k, 1)" aria-label="刪除"><i class="fa-solid fa-trash"></i></button></div><textarea v-model="it.text" rows="2" class="ag-in" placeholder="內容"></textarea></div>
                     <button class="ag-add" @click="agendaForm[sec[0]].push({ title: '', text: '' })"><i class="fa-solid fa-plus mr-1"></i>加一點</button>
                 </template>
-                <div class="ag-h"><i class="fa-solid fa-graduation-cap" style="color:#059669"></i>教育訓練</div>
-                <div class="flex gap-2"><input v-model="agendaForm.training.title" class="ag-in t flex-1" placeholder="訓練主題"><input v-model="agendaForm.training.tag" class="ag-in t" style="width:34%" placeholder="類別"></div>
-                <textarea v-model="agendaForm.training.content" rows="3" class="ag-in" placeholder="訓練內容"></textarea>
-                <input v-model="agendaForm.training.link" class="ag-in" placeholder="教材連結（選填）">
                 <div class="ag-h"><i class="fa-solid fa-medal" style="color:#e11d48"></i>分隊長經歷／榮譽<em>一行一項，選填</em></div>
                 <textarea v-model="agendaForm.chiefTerms" rows="2" class="ag-in" placeholder="經歷，例如：第六屆救護分隊長"></textarea>
                 <textarea v-model="agendaForm.chiefHonors" rows="3" class="ag-in" placeholder="榮譽，例如：109年救護楷模"></textarea>
