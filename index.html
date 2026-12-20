@@ -958,6 +958,8 @@
         .dk-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}.dk-it{all:unset;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;cursor:pointer}.dk-it.on{border-color:#2563eb;background:#eff6ff}
         .dk-m{width:46px;text-align:center;line-height:1.1}.dk-m b{display:block;font-size:20px;font-weight:900;color:#1d4ed8}.dk-m small{font-size:10px;font-weight:800;color:#94a3b8}.dk-t{flex:1;min-width:0}.dk-t b{display:block;font-size:14px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t small{font-size:12px;font-weight:700;color:#64748b}
         .dk-it em{font-style:normal;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#94a3b8}.dk-it em.ok{background:#dcfce7;color:#15803d}
+        .dk-it.past{opacity:.7}.dk-more{all:unset;cursor:pointer;text-align:center;font-size:12px;font-weight:800;color:#64748b;padding:6px}
+        .dk-yr{display:flex;align-items:center;gap:8px;margin-top:6px}.dk-yr>b{width:34px;font-size:14px;font-weight:900;color:#1d4ed8}.dk-yr.has>b{color:#94a3b8}.dk-zd{display:flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:#64748b;white-space:nowrap}
         .dk-add{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;margin-top:8px;padding:11px;border-radius:14px;border:1.5px dashed #93c5fd;color:#2563eb;font-size:14px;font-weight:900;cursor:pointer}
         .dk-new{margin-top:8px;padding:12px;border-radius:16px;background:#f8fafc;border:1px solid #e2e8f0}.dk-new label{display:block;font-size:12px;font-weight:800;color:#64748b;margin-top:6px}
         .dk-sum{display:flex;flex-wrap:wrap;gap:6px}.dk-sum span{font-size:12px;font-weight:800;color:#94a3b8;background:#f1f5f9;border-radius:999px;padding:4px 10px}.dk-sum span i{margin-right:4px;font-size:10px}.dk-sum span.ok{color:#15803d;background:#dcfce7}
@@ -2808,21 +2810,35 @@
                 <p class="text-[13px] font-bold text-slate-400 mt-1">每個月一份。選月份 → 填內容 → 開始簡報。壽星、公差、時數、組織圖會自動帶入。</p>
                 <div class="dk-h"><span>1</span>選月份</div>
                 <div class="dk-list">
-                    <button v-for="m in deckMeetings" :key="m.id" class="dk-it" :class="{ on: deckMeetingId === m.id }" @click="deckMeetingId = m.id">
+                    <button v-for="m in deckMeetingsShown" :key="m.id" class="dk-it" :class="{ on: deckMeetingId === m.id, past: m.past }" @click="deckMeetingId = m.id">
                         <div class="dk-m"><b>{{ m.mo }}</b><small>{{ m.yr }}</small></div>
                         <div class="dk-t"><b>{{ m.title }}</b><small>{{ m.when }}</small></div>
                         <em :class="m.filled ? 'ok' : ''">{{ m.filled ? '已填內容' : '未填' }}</em>
                     </button>
-                    <div v-if="!deckMeetings.length" class="text-[13px] font-bold text-slate-400 py-3 text-center">還沒有月份，按下面「新增」建立第一份。</div>
+                    <div v-if="!deckMeetingsShown.length" class="text-[13px] font-bold text-slate-400 py-3 text-center">還沒有接下來的常訓，按下面「新增」建立。</div>
+                    <button v-if="deckPastCount" class="dk-more" @click="deckShowPast = !deckShowPast">{{ deckShowPast ? '收起較早的月份' : '顯示較早的月份（' + deckPastCount + '）' }}</button>
                 </div>
-                <button v-if="!deckNew" class="dk-add" @click="openDeckNew"><i class="fa-solid fa-plus mr-1"></i>新增一個月的簡報</button>
-                <div v-else class="dk-new">
-                    <div class="text-[13px] font-black text-slate-700 mb-1">新增簡報（會同時建立這場常訓會議，隊員可在「會議登記」報名）</div>
-                    <label>開會日期<input type="date" v-model="deckNew.date" class="ag-in"></label>
+                <div v-if="!deckNew && !deckYear" class="flex gap-2"><button class="dk-add flex-1" @click="openDeckNew"><i class="fa-solid fa-plus mr-1"></i>新增下個月</button><button class="dk-add flex-1" @click="openDeckYear"><i class="fa-regular fa-calendar mr-1"></i>輸入整年常訓日期</button></div>
+                <div v-if="deckNew" class="dk-new">
+                    <div class="text-[13px] font-black text-slate-700 mb-2">新增 {{ deckNewMonth }} 月簡報</div>
+                    <div class="ssc-seg" style="margin:0 0 4px"><button :class="{ on: !deckNew.zd }" @click="setDeckNewType(false)">分隊常訓</button><button :class="{ on: deckNew.zd }" @click="setDeckNewType(true)">中隊聯合常訓</button></div>
+                    <label>開會日期<input type="date" v-model="deckNew.date" class="ag-in" @change="deckNewAutoTitle"></label>
                     <div class="flex gap-2"><label class="flex-1">開始<input type="time" v-model="deckNew.startTime" class="ag-in"></label><label class="flex-1">結束<input type="time" v-model="deckNew.endTime" class="ag-in"></label></div>
-                    <label>名稱<input v-model="deckNew.title" class="ag-in" :placeholder="deckNewMonth + '月份常訓'"></label>
-                    <label>地點<input v-model="deckNew.location" class="ag-in" placeholder="例如：海山分隊二樓"></label>
+                    <label>名稱<input v-model="deckNew.title" class="ag-in" @input="deckNew.titleEdited = true"></label>
+                    <label>地點<input v-model="deckNew.location" class="ag-in"></label>
+                    <div class="text-[11px] font-bold text-slate-400 mt-2">會同時建立這場常訓，隊員可在「會議登記」報名（不推播）。</div>
                     <div class="afs-btns"><button class="sec" @click="deckNew = null">取消</button><button class="pri" :disabled="deckNewBusy" @click="createDeckMonth">{{ deckNewBusy ? '建立中…' : '建立' }}</button></div>
+                </div>
+                <div v-if="deckYear" class="dk-new">
+                    <div class="flex items-center gap-2 mb-1"><div class="text-[13px] font-black text-slate-700 flex-1">輸入 {{ deckYear.y }} 年常訓日期</div><div class="ssc-seg" style="margin:0;width:150px"><button v-for="yy in [deckYear.y0, deckYear.y0 + 1]" :key="yy" :class="{ on: deckYear.y === yy }" @click="setDeckYear(yy)">{{ yy }}</button></div></div>
+                    <div class="text-[11px] font-bold text-slate-400 mb-2">填日期的月份才會建立；已經有的月份不會重複。勾「中隊」會改成中隊聯合常訓。地點預設 {{ deckHome }}，時間 {{ deckYear.st }}–{{ deckYear.et }}。</div>
+                    <div v-for="r in deckYear.rows" :key="r.m" class="dk-yr" :class="{ has: r.has }">
+                        <b>{{ r.m }}月</b>
+                        <template v-if="r.has"><span class="flex-1 text-[12px] font-bold text-slate-400">已建立・{{ r.has }}</span></template>
+                        <template v-else><input type="date" v-model="r.date" :min="deckYear.y + '-' + String(r.m).padStart(2, '0') + '-01'" :max="deckYear.y + '-' + String(r.m).padStart(2, '0') + '-31'" class="ag-in" style="margin:0;flex:1;padding:7px 10px"><label class="dk-zd"><input type="checkbox" v-model="r.zd">中隊</label></template>
+                    </div>
+                    <div class="flex gap-2 mt-2"><label class="flex-1 text-[12px] font-bold text-slate-500">分隊常訓開始<input type="time" v-model="deckYear.st" class="ag-in" style="margin-top:2px"></label><label class="flex-1 text-[12px] font-bold text-slate-500">結束<input type="time" v-model="deckYear.et" class="ag-in" style="margin-top:2px"></label></div>
+                    <div class="afs-btns"><button class="sec" @click="deckYear = null">取消</button><button class="pri" :disabled="deckNewBusy" @click="createDeckYear">{{ deckNewBusy ? '建立中…' : '建立 ' + deckYear.rows.filter((r) => !r.has && r.date).length + ' 個月' }}</button></div>
                 </div>
                 <template v-if="deckMeeting">
                     <div class="dk-h"><span>2</span>填寫內容<small>{{ deckMeeting.date.slice(0, 4) }} 年 {{ Number(deckMeeting.date.slice(5, 7)) }} 月</small></div>
@@ -9093,40 +9109,92 @@ const goToConfirmStep = (onlyShift = false) => {
                         when: Number(t.date.slice(5, 7)) + '/' + Number(t.date.slice(8, 10)) + ' ' + getWeekday(t.date) + (t.startTime ? ' ' + t.startTime : '') + (t.location ? '・' + t.location : ''),
                         label: Number(t.date.slice(5, 7)) + '/' + Number(t.date.slice(8, 10)) + ' ' + getWeekday(t.date) + '・' + (t.title || '會議') }));
             });
-            // 新增一個月的簡報＝建立一場常訓會議（不推播、不發 LINE）
+            // 清單：接下來的常訓排前面（近的在上），過去的收起來
+            const deckShowPast = ref(false);
+            const deckSplit = computed(() => {
+                const today = getTodayStr(), all = deckMeetings.value;
+                const up = all.filter((m) => m.t.date >= today).sort((a, b) => a.t.date.localeCompare(b.t.date));
+                const past = all.filter((m) => m.t.date < today).map((m) => ({ ...m, past: true }));
+                return { up, past };
+            });
+            const deckMeetingsShown = computed(() => { const { up, past } = deckSplit.value; const sel = past.find((m) => m.id === deckMeetingId.value); return deckShowPast.value ? up.concat(past) : (sel ? up.concat([sel]) : up); });
+            const deckPastCount = computed(() => deckSplit.value.past.length);
+            // 新增簡報＝建立一場常訓會議（不推播、不發 LINE）
+            const deckHome = computed(() => (currentSquadName.value || '').replace(/分隊$/, '') + '分隊');
+            const isZd = (t) => /中隊/.test(t.title || '');
+            const lastOf = (zd) => meetingTasks.value.filter((t) => t.date && !['聚餐', '旅遊'].includes(t.category) && isZd(t) === zd).sort((a, b) => b.date.localeCompare(a.date))[0];
+            const deckTitle = (mo, zd) => mo + '月份' + (zd ? '中隊聯合常訓' : '常訓');
             const deckNew = ref(null), deckNewBusy = ref(false);
             const deckNewMonth = computed(() => deckNew.value && deckNew.value.date ? Number(deckNew.value.date.slice(5, 7)) : '');
-            const openDeckNew = () => {
-                const has = new Set(meetingTasks.value.map((t) => String(t.date || '').slice(0, 7)));
-                const x = new Date(); x.setDate(1); let k = 0; while (k < 14 && has.has(toLocalDateStr(x).slice(0, 7))) { x.setMonth(x.getMonth() + 1); k++; }
-                const last = deckMeetings.value[0] && deckMeetings.value[0].t;
-                const day = last ? Math.min(Number(last.date.slice(8, 10)), 28) : 5;
-                x.setDate(day);
-                deckNew.value = { date: toLocalDateStr(x), startTime: (last && last.startTime) || '19:00', endTime: (last && last.endTime) || '21:00', location: (last && last.location) || '', title: '' };
+            const deckNewAutoTitle = () => { const f = deckNew.value; if (f && !f.titleEdited && f.date) f.title = deckTitle(Number(f.date.slice(5, 7)), f.zd); };
+            const setDeckNewType = (zd) => {
+                const f = deckNew.value; if (!f) return; f.zd = zd; const l = lastOf(zd);
+                f.startTime = (l && l.startTime) || (zd ? '08:30' : '18:30'); f.endTime = (l && l.endTime) || (zd ? '12:30' : '21:30');
+                f.location = zd ? ((l && l.location) || '') : deckHome.value; deckNewAutoTitle();
             };
+            const openDeckNew = () => {
+                deckYear.value = null;
+                const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() + 1); // 預設下個月
+                const l = lastOf(false); x.setDate(l ? Math.min(Number(l.date.slice(8, 10)), 28) : 5);
+                deckNew.value = { date: toLocalDateStr(x), zd: false, title: '', titleEdited: false, startTime: '', endTime: '', location: '' };
+                setDeckNewType(false);
+            };
+            const addMeeting = (f) => addDoc(collection(db, 'meeting_tasks'), { title: f.title, date: f.date, startTime: f.startTime || '', endTime: f.endTime || '', location: f.location || '', note: '', quota: 0, category: '一般會議', priceAdult: 0, priceChild: 0, creator: userData.value.姓名, timestamp: new Date() });
+            const selectWhenLoaded = (id) => { const pick = () => { if (meetingTasks.value.some((t) => t.id === id)) { deckMeetingId.value = id; return true; } return false; }; if (!pick()) { const stop = watch(meetingTasks, () => { if (pick()) stop(); }); setTimeout(() => stop(), 8000); } };
             const createDeckMonth = async () => {
                 const f = deckNew.value; if (!f || !f.date) { showAppAlert('error', '請選日期', '請先選開會日期。'); return; }
+                if (!f.title.trim()) f.title = deckTitle(Number(f.date.slice(5, 7)), f.zd);
                 const mo = Number(f.date.slice(5, 7));
                 const same = meetingTasks.value.find((t) => String(t.date || '').slice(0, 7) === f.date.slice(0, 7) && !['聚餐', '旅遊'].includes(t.category));
                 const go = async () => {
                     deckNewBusy.value = true;
-                    try {
-                        const ref0 = await addDoc(collection(db, 'meeting_tasks'), { title: f.title.trim() || mo + '月份常訓', date: f.date, startTime: f.startTime || '', endTime: f.endTime || '', location: f.location || '', note: '', quota: 0, category: '一般會議', priceAdult: 0, priceChild: 0, creator: userData.value.姓名, timestamp: new Date() });
-                        deckNew.value = null;
-                        const pick = () => { if (meetingTasks.value.some((t) => t.id === ref0.id)) { deckMeetingId.value = ref0.id; return true; } return false; };
-                        if (!pick()) { const stop = watch(meetingTasks, () => { if (pick()) stop(); }); setTimeout(() => stop(), 8000); }
-                    } catch (e) { showAppAlert('error', '建立失敗', String(e.message || e)); }
+                    try { const r0 = await addMeeting(f); deckNew.value = null; selectWhenLoaded(r0.id); }
+                    catch (e) { showAppAlert('error', '建立失敗', String(e.message || e)); }
                     finally { deckNewBusy.value = false; }
                 };
                 if (same) showAppConfirm(mo + ' 月已經有會議', '「' + (same.title || '會議') + '」' + same.date + '。還是要再建一場嗎？（要用原本那場的話，按取消後直接在清單點它）', go);
                 else go();
+            };
+            // 一次輸入整年的常訓日期
+            const deckYear = ref(null);
+            const setDeckYear = (y) => {
+                const has = {}; meetingTasks.value.forEach((t) => { if (t.date && t.date.startsWith(y + '-') && !['聚餐', '旅遊'].includes(t.category)) { const m = Number(t.date.slice(5, 7)); has[m] = has[m] || (Number(t.date.slice(5, 7)) + '/' + Number(t.date.slice(8, 10)) + ' ' + (t.title || '')); } });
+                const prev = deckYear.value;
+                deckYear.value = { ...(prev || {}), y, rows: Array.from({ length: 12 }, (_, i) => ({ m: i + 1, date: '', zd: false, has: has[i + 1] || '' })) };
+            };
+            const openDeckYear = () => {
+                deckNew.value = null;
+                const now = new Date(), y0 = now.getFullYear(); // 11、12 月時預設明年
+                const l = lastOf(false);
+                deckYear.value = { y0, st: (l && l.startTime) || '18:30', et: (l && l.endTime) || '21:30' };
+                setDeckYear(now.getMonth() >= 10 ? y0 + 1 : y0);
+            };
+            const createDeckYear = async () => {
+                const Y = deckYear.value; if (!Y) return;
+                const rows = Y.rows.filter((r) => !r.has && r.date);
+                if (!rows.length) { showAppAlert('error', '沒有要建立的月份', '請在要開常訓的月份填日期。'); return; }
+                const bad = rows.find((r) => !r.date.startsWith(Y.y + '-' + String(r.m).padStart(2, '0')));
+                if (bad) { showAppAlert('error', bad.m + ' 月的日期不對', '日期要在 ' + Y.y + ' 年 ' + bad.m + ' 月裡面。'); return; }
+                deckNewBusy.value = true;
+                let first = null, n = 0;
+                try {
+                    for (const r of rows) {
+                        const lz = r.zd ? lastOf(true) : null;
+                        const res = await addMeeting({ title: deckTitle(r.m, r.zd), date: r.date, startTime: r.zd ? ((lz && lz.startTime) || '08:30') : Y.st, endTime: r.zd ? ((lz && lz.endTime) || '12:30') : Y.et, location: r.zd ? ((lz && lz.location) || '') : deckHome.value });
+                        n++; if (!first) first = res.id;
+                    }
+                    deckYear.value = null;
+                    showAppAlert('success', '已建立 ' + n + ' 個月', Y.y + ' 年的常訓日期已建立，隊員可在「會議登記」看到；常訓日期總覽投影片也會用這些日期。');
+                    if (first) selectWhenLoaded(first);
+                } catch (e) { showAppAlert('error', '建立到一半失敗', '已建立 ' + n + ' 個月。' + String(e.message || e)); }
+                finally { deckNewBusy.value = false; }
             };
             const deckMeeting = computed(() => meetingTasks.value.find((t) => t.id === deckMeetingId.value) || null);
             watch(deckOpen, (on) => {
                 if (!on || deckMeetingId.value) return;
                 const today = getTodayStr(), list = deckMeetings.value;
                 const up = list.filter((x) => x.t.date >= today).sort((a, b) => a.t.date.localeCompare(b.t.date))[0];
-                const pick = up || list[list.length - 1] || list[0];
+                const pick = up || list[0];
                 if (pick) deckMeetingId.value = pick.id;
             });
             watch(deckMeetingId, (id) => {
@@ -9531,7 +9599,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, deckNew, deckNewBusy, deckNewMonth, openDeckNew, createDeckMonth, deckStatLabel, AG_LISTS, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId, deckMeetings, deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, deckNew, deckNewBusy, deckNewMonth, openDeckNew, createDeckMonth, deckMeetingsShown, deckPastCount, deckShowPast, deckHome, deckNewAutoTitle, setDeckNewType, deckYear, setDeckYear, openDeckYear, createDeckYear, deckStatLabel, AG_LISTS, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId, deckMeetings, deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
