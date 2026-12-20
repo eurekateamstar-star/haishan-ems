@@ -2864,7 +2864,7 @@
                 <div class="ag-row"><label><i class="fa-regular fa-user" style="color:#d97706"></i>分隊長報告</label><textarea v-model="agendaForm.chairman" rows="1" class="ag-in" placeholder="開場的話，幾句重點"></textarea></div>
                 <div v-for="(c, k) in agendaForm.cards" :key="'c' + k" class="ag-row sub"><label><input v-model="c.title" class="ag-lb2" :aria-label="'小卡 ' + (k + 1) + ' 標題'"></label><textarea v-model="c.text" rows="1" class="ag-in" placeholder="空白就不顯示"></textarea></div>
                 <div v-for="sec in AG_LISTS" :key="sec.k" class="ag-row"><label><i class="fa-solid fa-circle" :style="{ color: sec.c, fontSize: '8px' }"></i>{{ sec.t }}<em>{{ agendaLines(agendaText[sec.k]) }} 點</em></label><textarea v-model="agendaText[sec.k]" rows="1" class="ag-in" placeholder="一行一點；小標題寫「標題：內容」"></textarea></div>
-                <div class="ag-row"><label><i class="fa-solid fa-people-group" style="color:#475569"></i>值班小隊</label><div class="ag-chips"><button v-for="g in ['', '第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊']" :key="g" :class="{ on: (agendaForm.dutyTeam || '') === g }" @click="agendaForm.dutyTeam = g">{{ g ? g.replace('小隊', '') : '全隊' }}</button></div></div>
+                <div class="ag-row"><label><i class="fa-solid fa-people-group" style="color:#475569"></i>值班小隊</label><div class="ag-chips"><button v-for="g in ['', '第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊', '全隊']" :key="g" :class="{ on: (agendaForm.dutyTeam || '') === g }" @click="agendaForm.dutyTeam = g">{{ g ? g.replace('小隊', '') : '輪值・' + (deckMeeting ? rotTeam(deckMeeting.m).replace('小隊', '') : '') }}</button></div></div>
                 <details class="ag-more"><summary>更多：舊系統帶入、分隊長經歷／照片、組織圖</summary>
                     <button class="w-full mt-2 py-2 rounded-xl bg-blue-50 text-blue-700 text-[13px] font-black border border-blue-100" :disabled="agendaBusy === 'import'" @click="importAgenda"><i class="fa-solid mr-1" :class="agendaBusy === 'import' ? 'fa-spinner fa-spin' : 'fa-file-import'"></i>從舊的常訓系統帶入這個月</button>
                     <textarea v-model="agendaForm.chiefTerms" rows="2" class="ag-in" placeholder="分隊長經歷（一行一項），例：第六屆救護分隊長"></textarea>
@@ -9099,6 +9099,10 @@ const goToConfirmStep = (onlyShift = false) => {
             const deckPlanYear = ref(new Date().getMonth() === 11 ? nowY + 1 : nowY);
             const planRow = (y) => deckPlans.value.find((t) => t.date && t.date.startsWith(y + '-'));
             const planMonths = (y) => { const r = planRow(y); return (r && r.months) || {}; };
+            // 值班小隊輪值：每兩個月換一隊，第一→第二→第三→第一…（會議內容可另外指定）
+            const ROT_TEAMS = ['第一小隊', '第二小隊', '第三小隊'];
+            const rotTeam = (m) => ROT_TEAMS[Math.floor((m - 1) / 2) % ROT_TEAMS.length];
+            const kindLabel = (kind, title) => kind === 'other' ? (title || '其他') : kind === 'zd' ? '中隊聯合常訓' : '分隊常訓';
             const kindTitle = (m, kind, title) => kind === 'other' ? (title || '其他') : m + '月份' + (kind === 'zd' ? '中隊聯合常訓' : '常訓');
             const deckPlanCells = computed(() => {
                 const y = deckPlanYear.value, ms = planMonths(y), today = getTodayStr();
@@ -9184,7 +9188,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 const chair = !!(a.chairman || (a.cards || []).some((c) => c.text));
                 return [{ k: '分隊長報告', ok: chair, v: '' }, { k: '隊務報告', ok: !!(a.team || []).length, v: (a.team || []).length ? (a.team || []).length + ' 點' : '' },
                     { k: '政令宣達', ok: !!(a.policy || []).length, v: (a.policy || []).length ? (a.policy || []).length + ' 點' : '' }, { k: '臨時動議', ok: !!(a.adhoc || []).length, v: (a.adhoc || []).length ? (a.adhoc || []).length + ' 點' : '' },
-                    { k: '值班', ok: !!a.dutyTeam, v: a.dutyTeam || '' }];
+                    { k: '值班', ok: true, v: a.dutyTeam || (deckMeeting.value ? rotTeam(deckMeeting.value.m) : '') }];
             });
             const AGENDA_CARDS = ['同仁嘉勉', '中隊報告', '救護須知'];
             const emptyAgenda = () => ({ chairman: '', cards: AGENDA_CARDS.map((title) => ({ title, text: '' })), team: [], policy: [], adhoc: [], training: { title: '', tag: '', content: '', link: '' }, dutyTeam: '' });
@@ -9356,8 +9360,8 @@ const goToConfirmStep = (onlyShift = false) => {
                     .map((m) => { const row = { name: m.姓名 }; let tot = 0; for (let i = 1; i <= 12; i++) { if (isMonthOnLeave(m, i)) { row['m' + i] = '請假'; continue; } const h = r1((yHrs[m.姓名] || {})[i] || 0); row['m' + i] = h; tot += h; } row.total = r1(tot); return row; });
                 const TCLS = { '第一小隊': 'bg-blue-50 text-blue-600', '第二小隊': 'bg-emerald-50 text-emerald-600', '第三小隊': 'bg-orange-50 text-orange-600', '第四小隊': 'bg-rose-50 text-rose-600', '第五小隊': 'bg-purple-50 text-purple-600' };
                 const PY = meetDate ? Number(meetDate.slice(0, 4)) : Y;
-                const yMeet = Object.entries(planMonths(PY)).filter(([, e]) => e.date).map(([m, e]) => ({ id: PY + '-' + String(m).padStart(2, '0'), date: e.date, title: kindTitle(Number(m), e.kind, e.title), agenda: e.agenda })).sort((a, b) => a.date.localeCompare(b.date));
-                const trainingList = yMeet.map((t) => { const team = (t.agenda && t.agenda.dutyTeam) || ''; return { id: t.id, team: team || '全隊', teamClass: TCLS[team] || 'bg-slate-100 text-slate-600', dateStr: Number(t.date.slice(5, 7)) + '月' + Number(t.date.slice(8, 10)) + '日', dayStr: cwd(t.date), title: t.title || '常訓' }; });
+                const yMeet = Object.entries(planMonths(PY)).filter(([, e]) => e.date).map(([m, e]) => ({ id: PY + '-' + String(m).padStart(2, '0'), date: e.date, title: kindLabel(e.kind, e.title), team: (e.agenda && e.agenda.dutyTeam) || rotTeam(Number(m)), agenda: e.agenda })).sort((a, b) => a.date.localeCompare(b.date));
+                const trainingList = yMeet.map((t) => { const team = t.team || ''; return { id: t.id, team: team || '全隊', teamClass: TCLS[team] || 'bg-slate-100 text-slate-600', dateStr: Number(t.date.slice(5, 7)) + '月' + Number(t.date.slice(8, 10)) + '日', dayStr: cwd(t.date), title: t.title || '常訓' }; });
                 const nextT = yMeet.find((t) => t.date >= getTodayStr());
                 const subL = (g) => active.filter((m) => m.duty_group === g && m.duty_title === '副小隊長').map((m) => m.姓名);
                 const orgChart = { coordinator: ag.coordinator || (isHS ? '林健煌' : '從缺'), advisor: ag.advisor || (isHS ? '徐震宇' : ''), chief: chiefName, deputy1: byT('副分隊長')[0] || '從缺', deputy2: byT('副分隊長')[1] || '從缺', officer1: byT('幹事')[0] || '從缺', officer2: byT('助理幹事')[0] || '從缺',
@@ -9566,7 +9570,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
