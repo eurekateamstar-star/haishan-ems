@@ -6,12 +6,81 @@
 <meta name="robots" content="noindex">
 <title>會議簡報｜救護義消協勤平台</title>
 <link rel="icon" href="/icon1.jpg?v=1" type="image/jpeg">
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <style>
+html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#000;color:#1e293b;font-family:'Inter',-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif;-webkit-font-smoothing:antialiased}
+.font-num{font-family:'Inter',sans-serif;font-weight:800;letter-spacing:-.02em}
+[v-cloak]{display:none!important}
+/* ===== 常訓系統原版投影片樣式 ===== */
+        /* PPT */
+        .ppt-container .swiper { width: 100%; height: 100dvh; background: #000; max-width: none; }
+        .ppt-container .swiper-slide { display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; box-sizing: border-box; overflow-y: auto; }
+        .hexagon-clip { clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); }
+        .tech-pattern { background-image: radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1px); background-size: 8px 8px; }
+        .glossy-shine { background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 45%, transparent 50%, rgba(0,0,0,0.1) 100%); }
+        .bg-grid-slate { background-image: radial-gradient(rgba(203, 213, 225, 0.4) 1px, transparent 1px); background-size: 30px 30px; }
+        .tech-grid { background-image: radial-gradient(rgba(203, 213, 225, 0.4) 1px, transparent 1px); background-size: 30px 30px; }
+        
+        @keyframes slideUpFade { to { transform: translateY(0); opacity: 1; } }
+        @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        .animate-pop { animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; opacity: 0; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        .party-bg { background-color: #fff1f2; background-image: radial-gradient(#fda4af 1px, transparent 1px); background-size: 20px 20px; }
+        .mega-cake { font-size: 8rem; line-height: 1; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.15)); animation: float-party 3s ease-in-out infinite; cursor: default; user-select: none; }
+        @media (min-width: 768px) { .mega-cake { font-size: 15rem; } }
+        @keyframes float-party { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-20px) rotate(2deg); } }
+        .cake-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120%; height: 120%; background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 70%); z-index: -1; animation: pulse-glow 2s infinite; }
+        @keyframes pulse-glow { 0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 0.8; transform: translate(-50%, -50%) scale(1.1); } }
+/* ===== 吹蠟燭互動蛋糕專用 CSS (擬真版) ===== */
+        .interactive-cake-container { cursor: pointer; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); user-select: none; }
+        .interactive-cake-container:active { transform: scale(0.92); }
+        
+        /* 真實火焰閃爍 (結合大小、角度與透明度變化) */
+        .svg-flame-outer { transform-origin: 100px 45px; animation: flickerReal 0.15s ease-in-out infinite alternate; }
+        .svg-flame-inner { transform-origin: 100px 45px; animation: flickerReal 0.12s ease-in-out infinite alternate-reverse; }
+        .svg-flame-core { transform-origin: 100px 45px; animation: flickerReal 0.1s ease-in-out infinite alternate; }
+        
+        @keyframes flickerReal {
+            0% { transform: scale(0.95) rotate(-2deg); opacity: 0.85; }
+            100% { transform: scale(1.05) rotate(2deg); opacity: 1; }
+        }
+
+        /* 吹熄後的狀態 */
+        .is-blown .svg-flame-outer, .is-blown .svg-flame-inner, .is-blown .svg-flame-core, .is-blown .svg-glow {
+            opacity: 0;
+            transform: scale(0) translateY(-10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: none;
+        }
+        
+        /* 吹熄後的白煙飄散動畫 (加入擴散與模糊) */
+        .is-blown .svg-smoke.s1 { animation: floatSmokeReal 2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .is-blown .svg-smoke.s2 { animation: floatSmokeReal 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s forwards; }
+        .is-blown .svg-smoke.s3 { animation: floatSmokeReal 3s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards; }
+        @keyframes floatSmokeReal {
+            0% { opacity: 0.6; transform: translateY(0) scale(0.5); filter: blur(1px); }
+            50% { opacity: 0.4; filter: blur(3px); }
+            100% { opacity: 0; transform: translateY(-60px) scale(3.5) rotate(20deg); filter: blur(6px); }
+        }
+        @keyframes danmaku-slide { from { transform: translateX(100vw); } to { transform: translateX(-100vw); } }
+        .danmaku-item { position: fixed; white-space: nowrap; font-weight: 900; z-index: 20000; pointer-events: none; text-shadow: 2px 2px 0px #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; opacity: 0.9; animation: danmaku-slide 5s linear forwards; }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+/* ===== 平台統計投影片（1920×1080，等比縮放） ===== */
+.xs-wrap{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--k,1));text-align:left}
+
 :root{--blue:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--ink);overflow:hidden}
+
 .num{font-family:'Inter',sans-serif;font-weight:900;letter-spacing:-.03em}
 /* ===== 投影片（固定 1920×1080，再等比縮放） ===== */
 .stagewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -72,8 +141,8 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
 .cov{display:grid;grid-template-columns:repeat(7,1fr);gap:24px;height:100%}
 .cd{padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .cd .w{font-size:26px;font-weight:800;color:#64748b}.cd .d{font-size:48px}
-.ring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#f1f5f9 0);display:flex;align-items:center;justify-content:center}
-.ring span{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}
+.xring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#f1f5f9 0);display:flex;align-items:center;justify-content:center}
+.xring span{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}
 .cd .g{font-size:22px;font-weight:800;text-align:center;min-height:56px;line-height:1.25}
 /* 證照 */
 .cert{display:grid;grid-template-columns:1fr 260px 300px 220px;align-items:center;gap:24px;padding:18px 0;border-bottom:2px solid #f1f5f9;font-size:32px;font-weight:800}
@@ -151,26 +220,894 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
 .guide{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,.55);z-index:80;pointer-events:none}.guide>div{background:#fff;border-radius:22px;padding:28px 34px;max-width:560px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}.guide i{font-size:40px;color:#2563eb}.guide b{display:block;font-size:26px;margin:10px 0 6px}.guide p{font-size:19px;line-height:1.7;font-weight:600;margin:6px 0}.guide p b{display:inline;font-size:inherit;margin:0;color:#1d4ed8}.guide small{color:#64748b;font-weight:700}
 .nodeck{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cbd5e1;font-size:20px;font-weight:700;gap:14px;text-align:center;padding:30px}
 .nodeck a{color:#93c5fd}
+
+.ifw{position:relative;overflow:hidden;margin:auto}.ifw iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;transform-origin:0 0;pointer-events:none;background:#000}
+.pv .now,.pv .next{display:flex;align-items:center;justify-content:center}
+.pv .fxb{display:flex;gap:10px;margin-top:12px}.pv .fxb button{background:#1f2937;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:800;cursor:pointer}
+.toast{display:block!important}
+.nodeck{background:#0b1220}
+
+.embed .swiper-pagination{display:none}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<div class="black" id="black"></div>
-<div class="toast" id="toast"></div>
+<div id="app" v-cloak :class="'v-' + view">
+  <div v-if="!deck" class="nodeck"><i class="fa-solid fa-person-chalkboard" style="font-size:48px"></i>找不到簡報資料<br>請回平台，從右下角自己的名字 →「會議簡報」開啟<a href="/">回到平台</a></div>
+
+  <!-- ===== 簡報者檢視 ===== -->
+  <div v-else-if="view === 'presenter'" class="pv" :class="{ wh: !!audWin }">
+    <div class="top"><div><i class="fa-solid fa-person-chalkboard"></i> 簡報者檢視・{{ deck.meeting }}</div><div class="tm num">{{ timer }}</div><div class="ck num">{{ clock }}</div></div>
+    <div v-if="audWin" class="hint"><i class="fa-solid fa-display"></i><div><b>投影畫面開在另一個視窗</b>：請把它拖到投影機的畫面上，在投影片上<b>點兩下</b>（或按 F）變全螢幕。</div><button @click="focusAud">顯示投影視窗</button></div>
+    <div class="now"><div class="ifw" ref="nowBox"><iframe ref="nowF" :src="embedSrc" title="目前投影片"></iframe></div></div>
+    <div class="side">
+      <div><div class="lbl">下一張{{ cur + 1 < slides.length ? '・' + slides[cur + 1].label : '' }}</div><div class="next"><div class="ifw" ref="nextBox"><iframe ref="nextF" :src="embedSrc" title="下一張投影片"></iframe></div></div></div>
+      <div style="display:flex;flex-direction:column;min-height:0"><div class="lbl">講稿提示・{{ slides[cur] && slides[cur].label }}</div><div class="notes">{{ (slides[cur] && slides[cur].notes) || '（這張沒有提示）' }}</div>
+        <div class="fxb"><button v-if="slides[cur] && slides[cur].key === 'birthday'" @click="sendFx('candle')">🎂 吹蠟燭</button><button @click="sendFx('danmaku')">💬 彈幕</button></div>
+      </div>
+    </div>
+    <div class="ctl"><button @click="go(cur - 1)"><i class="fa-solid fa-chevron-left"></i>上一張</button><div class="pgx num">{{ cur + 1 }} / {{ slides.length }}</div><button class="main" @click="go(cur + 1)">下一張<i class="fa-solid fa-chevron-right"></i></button><button :style="{ background: black ? '#b45309' : '' }" @click="setBlack(!black)"><i class="fa-solid fa-moon"></i>黑畫面</button><button @click="t0 = Date.now()"><i class="fa-solid fa-rotate-left"></i>計時歸零</button><button @click="endShow"><i class="fa-solid fa-xmark"></i>結束簡報</button></div>
+  </div>
+
+  <!-- ===== 投影片（單機／投影機／預覽） ===== -->
+  <template v-else>
+    <div class="fixed inset-0 z-[1000] bg-black ppt-container select-none" :class="{ embed: view === 'embed' }">
+      <div v-for="d in danmakus" :key="d.id" class="danmaku-item" :style="d.style">{{ d.text }}</div>
+      <div class="swiper pptSwiper">
+        <div class="swiper-wrapper">
+          <template v-for="(s, si) in slides" :key="s.key">
+                    <div v-if="s.key === 'cover'" class="swiper-slide p-0 relative w-full h-full overflow-hidden bg-slate-900">
+                        <div class="absolute inset-0 z-0">
+                            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=2664&auto=format&fit=crop" class="w-full h-full object-cover opacity-60">
+                        </div>
+                        <div class="absolute inset-0 bg-grid-slate opacity-30"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-90"></div>
+                        <div class="relative z-10 flex flex-col items-center justify-center h-full w-full pb-10">
+                            <div class="flex items-center justify-center -space-x-1 md:space-x-4 mb-10 md:mb-16 scale-75 md:scale-100 transform transition-transform">
+                                <div v-for="(hex, i) in coverHexagons" :key="i" class="animate-pop relative z-10" :style="{animationDelay: (0.1 * (i+1)) + 's'}">
+                                    <div class="hexagon-clip w-[85px] h-[98px] lg:w-[260px] lg:h-[300px] bg-white flex items-center justify-center shadow-2xl" :class="hex.shadow">
+                                        <div class="hexagon-clip w-[75px] h-[86px] lg:w-[240px] lg:h-[276px] bg-gradient-to-br flex items-center justify-center relative overflow-hidden" :class="hex.gradient">
+                                            <div class="absolute inset-0 tech-pattern opacity-30"></div>
+                                            <div class="absolute inset-0 glossy-shine"></div>
+                                            <div class="w-12 h-12 lg:w-40 lg:h-40 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/40 shadow-inner">
+                                                <span class="text-3xl lg:text-[7rem] font-black text-white leading-none drop-shadow-md">{{ hex.text }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center animate-pop w-full px-4 mt-6 md:mt-16" style="animation-delay:0.6s">
+                                <div class="inline-block backdrop-blur-md bg-white/70 border border-white/40 shadow-2xl rounded-3xl py-6 px-10 md:py-16 md:px-32">
+                                    <h2 class="text-3xl md:text-7xl font-black text-slate-800 tracking-wide mb-2 md:mb-8">{{ squadFull }}</h2>
+                                    <div class="w-full h-1.5 md:h-4 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 mb-4 md:mb-10 rounded-full"></div>
+                                    <p class="text-4xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-700 to-cyan-600">分隊長：{{ chiefName }}</p>
+                                </div>
+                                <p class="text-slate-500 mt-6 md:mt-16 text-xl md:text-5xl font-bold tracking-widest uppercase">{{ selectedTraining?.dayStr }} • {{ selectedTraining?.dateStr }}</p>
+                            </div>
+                            <div class="absolute bottom-10 text-slate-500 animate-bounce font-medium bg-white/80 px-4 py-1 md:px-10 md:py-4 rounded-full shadow-sm text-sm md:text-2xl">向左滑動開始 &rarr;</div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'birthday'" class="swiper-slide px-0 relative w-full h-full overflow-hidden party-bg flex flex-col justify-between py-6 md:py-10">
+                        <div class="w-full text-center shrink-0 z-20 mt-4 md:mt-8 h-auto">
+                             <h2 class="text-5xl md:text-[8rem] font-black text-slate-800 tracking-tighter drop-shadow-sm mb-2">Happy Birthday</h2>
+                        </div>
+                        <div class="flex-1 w-full flex flex-col items-center justify-center overflow-y-auto no-scrollbar z-20 min-h-0 py-4">
+                            <div class="flex flex-col md:flex-row justify-center items-start gap-8 md:gap-20 w-full max-w-7xl px-4">
+                                <div class="w-full flex flex-col items-center">
+                                    <div class="mb-4 md:mb-6">
+                                        <span class="text-slate-400 font-black text-base md:text-2xl tracking-[0.2em] uppercase border-b-4 border-pink-200 pb-2">★ {{ pptBirthdayRange }} 壽星 ★</span>
+                                    </div>
+                                    <div class="flex flex-wrap justify-center content-center w-full gap-3 md:gap-4">
+                                        <div v-for="b in pptBirthdays" :key="b.name" class="group relative min-w-[140px] md:min-w-[180px] m-2 animate-pop">
+                                            <div class="bg-white/80 backdrop-blur-sm border-2 border-white rounded-3xl px-6 py-4 shadow-sm flex flex-col items-center justify-center transform group-hover:scale-105 transition-all hover:shadow-lg hover:border-pink-200">
+                                                <span class="text-2xl md:text-5xl font-black text-slate-800 tracking-wider">{{ b.name }}</span>
+                                                <span class="text-sm md:text-xl text-pink-500 font-bold mt-2 bg-pink-50 px-4 py-1 rounded-full">{{ b.displayDate }}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 互動式吹蠟燭蛋糕 -->
+                        <div class="shrink-0 w-full flex flex-col justify-center items-center pb-6 md:pb-10 z-30">
+                            <div class="relative interactive-cake-container animate-float-party" 
+                                 :class="{'is-blown': isCandleBlown}" 
+                                 @click="blowCandle">
+                                
+                                <!-- 發光背景 (吹熄後消失) -->
+                                <div class="cake-glow" v-show="!isCandleBlown"></div>
+                                
+                                <!-- 極致擬真 SVG 蛋糕 -->
+                                <svg viewBox="0 0 200 200" class="w-56 h-56 md:w-[26rem] md:h-[26rem] drop-shadow-[0_15px_25px_rgba(0,0,0,0.4)] relative z-10">
+                                    <!-- 定義漸層與濾鏡 -->
+                                    <defs>
+                                        <!-- 盤子立體漸層 -->
+                                        <radialGradient id="plateGrad" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
+                                            <stop offset="40%" stop-color="#f8fafc" />
+                                            <stop offset="90%" stop-color="#cbd5e1" />
+                                            <stop offset="100%" stop-color="#94a3b8" />
+                                        </radialGradient>
+                                        <!-- 蛋糕體巧克力圓柱漸層 (創造兩側暗、中間亮的立體感) -->
+                                        <linearGradient id="cakeSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#451a03" />
+                                            <stop offset="15%" stop-color="#78350f" />
+                                            <stop offset="50%" stop-color="#92400e" />
+                                            <stop offset="85%" stop-color="#78350f" />
+                                            <stop offset="100%" stop-color="#451a03" />
+                                        </linearGradient>
+                                        <!-- 草莓糖霜圓柱漸層 -->
+                                        <linearGradient id="frostingSide" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#be185d" />
+                                            <stop offset="20%" stop-color="#f472b6" />
+                                            <stop offset="50%" stop-color="#fbcfe8" />
+                                            <stop offset="80%" stop-color="#f472b6" />
+                                            <stop offset="100%" stop-color="#be185d" />
+                                        </linearGradient>
+                                        <!-- 頂部糖霜的放射漸層 -->
+                                        <radialGradient id="frostingTop" cx="40%" cy="40%" r="60%">
+                                            <stop offset="0%" stop-color="#fdf2f8" />
+                                            <stop offset="50%" stop-color="#f9a8d4" />
+                                            <stop offset="100%" stop-color="#db2777" />
+                                        </radialGradient>
+                                        <!-- 蠟燭圓柱漸層 -->
+                                        <linearGradient id="candleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#eab308" />
+                                            <stop offset="30%" stop-color="#fef08a" />
+                                            <stop offset="70%" stop-color="#fde047" />
+                                            <stop offset="100%" stop-color="#ca8a04" />
+                                        </linearGradient>
+                                        <!-- 火焰發光濾鏡 -->
+                                        <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
+                                            <feGaussianBlur stdDeviation="4" result="blur" />
+                                            <feMerge>
+                                                <feMergeNode in="blur" />
+                                                <feMergeNode in="SourceGraphic" />
+                                            </feMerge>
+                                        </filter>
+                                        <!-- 高光模糊濾鏡 -->
+                                        <filter id="highlightBlur"><feGaussianBlur stdDeviation="1.5" /></filter>
+                                    </defs>
+
+                                    <!-- 盤子陰影與盤子本體 -->
+                                    <ellipse cx="100" cy="174" rx="92" ry="26" fill="rgba(0,0,0,0.15)" filter="blur(2px)" />
+                                    <ellipse cx="100" cy="170" rx="95" ry="28" fill="url(#plateGrad)" />
+                                    <ellipse cx="100" cy="168" rx="80" ry="22" fill="#e2e8f0" /> <!-- 盤子內圈 -->
+
+                                    <!-- 巧克力蛋糕體底座陰影 -->
+                                    <ellipse cx="100" cy="158" rx="72" ry="20" fill="rgba(0,0,0,0.3)" filter="blur(1px)"/>
+                                    <!-- 巧克力蛋糕體 (側邊) -->
+                                    <path d="M30 100 v55 a70 20 0 0 0 140 0 v-55 z" fill="url(#cakeSide)" />
+
+                                    <!-- 不規則的有機草莓糖霜 (Drips) -->
+                                    <path d="M30 100 
+                                             C 30 125, 45 130, 55 105 
+                                             C 65 140, 85 145, 95 110 
+                                             C 105 135, 120 140, 135 110 
+                                             C 145 125, 160 120, 170 100 
+                                             Z" fill="url(#frostingSide)" />
+                                    
+                                    <!-- 糖霜側邊立體反光 -->
+                                    <path d="M35 100 C 35 120, 45 120, 50 105" stroke="#fbcfe8" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round" filter="url(#highlightBlur)"/>
+                                    <path d="M68 100 C 70 130, 80 130, 90 110" stroke="#fbcfe8" stroke-width="3" fill="none" opacity="0.5" stroke-linecap="round" filter="url(#highlightBlur)"/>
+
+                                    <!-- 蛋糕頂部草莓面 -->
+                                    <ellipse cx="100" cy="100" rx="70" ry="20" fill="url(#frostingTop)" />
+                                    <!-- 頂部高光 (Glossy Reflection) 讓它看起來像濕潤的果醬 -->
+                                    <ellipse cx="90" cy="94" rx="40" ry="8" fill="#ffffff" opacity="0.4" filter="url(#highlightBlur)" transform="rotate(-5 90 94)"/>
+
+                                    <!-- 糖果碎片 (加上微陰影) -->
+                                    <g filter="drop-shadow(1px 1px 1px rgba(0,0,0,0.2))">
+                                        <rect x="55" y="95" width="10" height="4" rx="2" fill="#38BDF8" transform="rotate(35 55 95)" />
+                                        <rect x="125" y="105" width="12" height="4" rx="2" fill="#FDE047" transform="rotate(-55 125 105)" />
+                                        <rect x="135" y="90" width="8" height="4" rx="2" fill="#A3E635" transform="rotate(70 135 90)" />
+                                        <rect x="85" y="110" width="10" height="4" rx="2" fill="#C084FC" transform="rotate(-15 85 110)" />
+                                        <rect x="75" y="90" width="8" height="4" rx="2" fill="#FB923C" transform="rotate(10 75 90)" />
+                                        <rect x="110" y="98" width="9" height="4" rx="2" fill="#34D399" transform="rotate(-20 110 98)" />
+                                    </g>
+
+                                    <!-- 蠟燭底部插進蛋糕的陰影 -->
+                                    <ellipse cx="100" cy="85" rx="12" ry="4" fill="rgba(190, 24, 93, 0.6)" filter="blur(1px)"/>
+
+                                    <!-- 蠟燭體 -->
+                                    <rect x="92" y="45" width="16" height="40" fill="url(#candleGrad)" rx="2" />
+                                    <!-- 蠟燭紅白色旋轉條紋 -->
+                                    <g stroke="#EF4444" stroke-width="3" fill="none" opacity="0.8">
+                                        <path d="M92 50 Q100 55 108 50" />
+                                        <path d="M92 60 Q100 65 108 60" />
+                                        <path d="M92 70 Q100 75 108 70" />
+                                        <path d="M92 80 Q100 85 108 80" />
+                                    </g>
+                                    <!-- 蠟燭左側反光 -->
+                                    <rect x="94" y="46" width="3" height="38" fill="#ffffff" opacity="0.4" rx="1" filter="url(#highlightBlur)"/>
+
+                                    <!-- 燭芯 -->
+                                    <path d="M100 45 Q98 40 100 35" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <!-- 燭芯火光紅點 -->
+                                    <circle cx="100" cy="35" r="1.5" fill="#ef4444" class="svg-flame-core"/>
+
+                                    <!-- 白煙 (預設隱藏，吹熄時動畫) -->
+                                    <circle class="svg-smoke s1" cx="100" cy="25" r="6" fill="#e2e8f0" opacity="0"/>
+                                    <circle class="svg-smoke s2" cx="95" cy="15" r="10" fill="#f1f5f9" opacity="0"/>
+                                    <circle class="svg-smoke s3" cx="108" cy="5" r="14" fill="#ffffff" opacity="0"/>
+
+                                    <!-- 火焰環境光暈 (照亮蛋糕) -->
+                                    <ellipse class="svg-glow" cx="100" cy="40" rx="35" ry="35" fill="rgba(252, 211, 77, 0.15)" filter="blur(5px)" />
+
+                                    <!-- 真實多層次火焰 -->
+                                    <!-- 外層光暈 (紅橘) -->
+                                    <path class="svg-flame-outer" d="M100 5 Q85 30 100 40 Q115 30 100 5" fill="#ea580c" filter="url(#glowFilter)" opacity="0.8"/>
+                                    <!-- 中層火焰 (金黃) -->
+                                    <path class="svg-flame-inner" d="M100 12 Q92 30 100 38 Q108 30 100 12" fill="#fde047" />
+                                    <!-- 內層高溫焰心 (白) -->
+                                    <path class="svg-flame-core" d="M100 22 Q96 32 100 37 Q104 32 100 22" fill="#ffffff" />
+                                </svg>
+                            </div>
+                            
+                            <!-- 操作提示字樣 -->
+                            <div class="mt-4 bg-pink-100/80 text-pink-500 px-4 py-1.5 rounded-full font-bold text-sm md:text-xl tracking-widest animate-pulse border border-pink-200" v-show="!isCandleBlown">
+                                👆 點擊蛋糕吹熄蠟燭
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'div1'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-white">
+                        <div class="absolute inset-0 bg-grid-slate opacity-50"></div>
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 opacity-80"></div>
+                        <div class="relative z-10 animate-float scale-110 lg:scale-90 transform transition-transform duration-500 origin-center">
+                           <div class="flex items-center drop-shadow-2xl">
+                               <div class="relative z-20">
+                                  <div class="hexagon-clip w-[110px] h-[126px] lg:w-[380px] lg:h-[438px] bg-white flex items-center justify-center shadow-lg">
+                                      <div class="hexagon-clip w-[100px] h-[115px] lg:w-[360px] lg:h-[415px] bg-gradient-to-br from-amber-300 to-orange-500 text-white flex items-center justify-center relative overflow-hidden">
+                                          <div class="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent"></div>
+                                          <div class="w-16 h-16 lg:w-48 lg:h-48 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/50 shadow-inner">
+                                              <span class="text-4xl lg:text-[8rem] font-black tracking-tighter leading-none drop-shadow-md">01</span>
+                                          </div>
+                                      </div>
+                                  </div>
+                               </div>
+                               <div class="relative h-[80px] lg:h-[280px] flex items-center -ml-8 lg:-ml-24 pl-12 lg:pl-36 pr-12 lg:pr-40 rounded-r-2xl lg:rounded-r-[4rem] overflow-hidden shadow-orange-500/30 shadow-2xl">
+                                  <div class="absolute inset-0 bg-gradient-to-r from-amber-400 to-orange-600"></div>
+                                  <div class="absolute inset-0 tech-pattern opacity-30"></div>
+                                  <div class="absolute inset-0 glossy-shine"></div>
+                                  <span class="relative z-10 text-4xl lg:text-[9rem] font-black text-white tracking-widest drop-shadow-md whitespace-nowrap">主席報告</span>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="absolute bottom-10 text-slate-400 font-bold text-sm md:text-3xl uppercase tracking-widest animate-pulse">向左滑動查看詳細內容</div>
+                    </div>
+                    <div v-if="s.key === 'chair'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-slate-50 flex flex-col justify-between">
+                        <div class="absolute inset-0 bg-grid-slate opacity-40"></div>
+                        <div class="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-orange-50 to-transparent opacity-60"></div>
+                        <div class="relative z-10 w-full flex-1 flex flex-col md:flex-row items-center justify-center px-6 md:px-16 gap-8 md:gap-16 pt-10 md:pt-0">
+                           <div class="w-full md:w-[40%] flex justify-center animate-pop -mt-4 md:-mt-20" style="animation-delay: 0.1s">
+                               <div class="relative bg-white p-2 md:p-4 rounded-3xl shadow-2xl rotate-[-2deg] hover:rotate-0 transition-transform duration-500 group">
+                                   <div class="absolute -top-4 -left-4 w-20 h-20 bg-orange-400/20 rounded-full blur-xl"></div>
+                                   <img v-if="chiefPhoto" :src="chiefPhoto" @click="triggerDanmaku" class="w-full h-auto object-cover rounded-2xl border-2 border-gray-100 shadow-inner max-h-[40vh] md:max-h-[60vh] cursor-pointer hover:scale-105 active:scale-95 transition-transform duration-100 select-none" title="點擊發送彈幕">
+                                   <div class="absolute bottom-6 right-6 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg flex items-center pointer-events-none">
+                                       <span class="w-3 h-3 bg-green-500 rounded-full animate-pulse mr-2"></span>
+                                       <span class="text-gray-600 font-bold text-sm md:text-2xl">分隊長報告</span>
+                                   </div>
+                               </div>
+                           </div>
+                           <div class="w-full md:w-[60%] flex flex-col justify-center space-y-6 md:space-y-12 animate-pop" style="animation-delay: 0.3s">
+                               <div class="flex items-start">
+                                   <div class="flex-shrink-0 mr-4 md:mr-8 mt-2">
+                                       <div class="hexagon-clip w-12 h-14 md:w-20 md:h-24 lg:w-32 lg:h-36 bg-gradient-to-br from-rose-400 to-red-600 flex items-center justify-center shadow-lg">
+                                           <svg class="w-6 h-6 md:w-10 md:h-10 lg:w-20 lg:h-20 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                       </div>
+                                   </div>
+                                   <div>
+                                       <h3 class="text-2xl md:text-6xl lg:text-7xl font-black text-rose-600 mb-2 md:mb-4">{{ squadFull }}長</h3>
+                                       <ul class="list-disc pl-5 md:pl-10 text-slate-500 font-bold text-lg md:text-4xl lg:text-5xl leading-relaxed">
+                                           <li v-for="(x, k) in chiefTerms" :key="'t' + k" :class="{ 'text-red-600': k === chiefTerms.length - 1 }">{{ x }}</li>
+                                       </ul>
+                                   </div>
+                               </div>
+                               <div class="flex items-start">
+                                   <div class="flex-shrink-0 mr-4 md:mr-8 mt-2">
+                                       <div class="hexagon-clip w-12 h-14 md:w-20 md:h-24 lg:w-32 lg:h-36 bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg">
+                                           <svg class="w-6 h-6 md:w-10 md:h-10 lg:w-20 lg:h-20 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                                       </div>
+                                   </div>
+                                   <div class="flex-1">
+                                       <h3 class="text-2xl md:text-6xl lg:text-8xl font-black text-blue-600 mb-2 md:mb-6">{{ chiefName }} 分隊長</h3>
+                                       <ul class="list-disc pl-5 md:pl-10 text-slate-500 font-bold text-lg md:text-4xl lg:text-5xl leading-relaxed mb-6">
+                                           <li v-for="(x, k) in chiefHonors" :key="'h' + k">{{ x }}</li>
+                                       </ul>
+                                   </div>
+                               </div>
+                               <div class="bg-white p-6 md:p-10 rounded-2xl md:rounded-3xl shadow-inner border border-slate-200 mt-4 relative z-20">
+                                   <p class="text-2xl md:text-4xl font-bold leading-relaxed text-slate-800 whitespace-pre-line">{{ selectedTraining?.meeting?.chairman || '本日無報告事項' }}</p>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="w-full h-[25%] bg-white/50 backdrop-blur-lg border-t border-white/50 grid grid-cols-3 divide-x divide-slate-200">
+                            <div class="flex flex-col items-center justify-center p-2 md:p-6 text-center group hover:bg-white/80 transition">
+                                <div class="w-8 h-8 md:w-20 md:h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-2 md:mb-4 group-hover:scale-110 transition">
+                                    <svg class="w-4 h-4 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"></path></svg>
+                                </div>
+                                <h4 class="text-sm md:text-4xl font-bold text-blue-600 mb-1">{{ selectedTraining?.meeting?.c1Title || '同仁嘉勉' }}</h4>
+                                <p class="text-[10px] md:text-2xl text-slate-500 truncate w-full px-2">{{ selectedTraining?.meeting?.c1Text || '無' }}</p>
+                            </div>
+                            <div class="flex flex-col items-center justify-center p-2 md:p-6 text-center group hover:bg-white/80 transition">
+                                <div class="w-8 h-8 md:w-20 md:h-20 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-2 md:mb-4 group-hover:scale-110 transition">
+                                    <svg class="w-4 h-4 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                                </div>
+                                <h4 class="text-sm md:text-4xl font-bold text-red-600 mb-1">{{ selectedTraining?.meeting?.c2Title || '中隊報告' }}</h4>
+                                <p class="text-[10px] md:text-2xl text-slate-500 truncate w-full px-2">{{ selectedTraining?.meeting?.c2Text || '無' }}</p>
+                            </div>
+                            <div class="flex flex-col items-center justify-center p-2 md:p-6 text-center group hover:bg-white/80 transition">
+                                <div class="w-8 h-8 md:w-20 md:h-20 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mb-2 md:mb-4 group-hover:scale-110 transition">
+                                    <svg class="w-4 h-4 md:w-10 md:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                </div>
+                                <h4 class="text-sm md:text-4xl font-bold text-purple-600 mb-1">{{ selectedTraining?.meeting?.c3Title || '救護須知' }}</h4>
+                                <p class="text-[10px] md:text-2xl text-slate-500 truncate w-full px-2">{{ selectedTraining?.meeting?.c3Text || '無' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'div2'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-white">
+                        <div class="absolute inset-0 bg-grid-slate opacity-50"></div>
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 opacity-80"></div>
+                        <div class="relative z-10 animate-float scale-110 lg:scale-90 transform transition-transform duration-500 origin-center">
+                           <div class="flex items-center drop-shadow-2xl">
+                               <div class="relative z-20">
+                                  <div class="hexagon-clip w-[110px] h-[126px] lg:w-[380px] lg:h-[438px] bg-white flex items-center justify-center shadow-lg">
+                                      <div class="hexagon-clip w-[100px] h-[115px] lg:w-[360px] lg:h-[415px] bg-gradient-to-br from-rose-400 to-red-600 text-white flex items-center justify-center relative overflow-hidden">
+                                          <div class="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent"></div>
+                                          <div class="w-16 h-16 lg:w-48 lg:h-48 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/50 shadow-inner">
+                                              <span class="text-4xl lg:text-[8rem] font-black tracking-tighter leading-none drop-shadow-md">02</span>
+                                          </div>
+                                      </div>
+                                  </div>
+                               </div>
+                               <div class="relative h-[80px] lg:h-[280px] flex items-center -ml-8 lg:-ml-24 pl-12 lg:pl-36 pr-12 lg:pr-40 rounded-r-2xl lg:rounded-r-[4rem] overflow-hidden shadow-red-500/30 shadow-2xl">
+                                  <div class="absolute inset-0 bg-gradient-to-r from-rose-500 to-red-700"></div>
+                                  <div class="absolute inset-0 tech-pattern opacity-30"></div>
+                                  <div class="absolute inset-0 glossy-shine"></div>
+                                  <span class="relative z-10 text-4xl lg:text-[9rem] font-black text-white tracking-widest drop-shadow-md whitespace-nowrap">隊務報告</span>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="absolute bottom-10 text-slate-400 font-bold text-sm md:text-3xl uppercase tracking-widest animate-pulse">向左滑動查看詳細內容</div>
+                    </div>
+                    <div v-if="s.key === 'missions'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-slate-50">
+                        <div class="absolute inset-0 bg-grid-slate opacity-40"></div>
+                        <div class="w-full flex justify-center mt-12 md:mt-16 mb-4 md:mb-8 relative z-10">
+                           <div class="inline-flex items-center bg-gradient-to-r from-cyan-400 to-blue-500 px-8 py-3 md:px-16 md:py-5 rounded-full shadow-[0_8px_20px_rgba(59,130,246,0.3)] transform md:scale-125 border-2 border-cyan-300/30">
+                               <span class="text-2xl md:text-4xl font-black text-white tracking-widest drop-shadow-md">公差支援名單</span>
+                           </div>
+                        </div>
+                        <div class="w-full max-w-4xl lg:max-w-5xl px-4 md:px-8 z-10 flex flex-col flex-1 overflow-y-auto pb-20 custom-scrollbar pt-4 md:pt-8">
+                           <div v-if="monthlyMissions.length === 0" class="text-center text-gray-400 py-20">
+                               <p class="text-xl md:text-3xl font-bold">本月尚無公差勤務</p>
+                           </div>
+                           <div v-for="(m, idx) in monthlyMissions" :key="idx" class="w-full mb-6 animate-pop relative pl-2 md:pl-4" :style="{animationDelay: (idx * 0.1) + 's'}">
+                               <div class="relative bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col md:flex-row items-center p-4 md:p-6 hover:shadow-md transition-shadow duration-300">
+                                   <div :class="['absolute left-0 top-0 bottom-0 w-2 md:w-3 rounded-l-2xl bg-gradient-to-b', missionColors[idx % missionColors.length]]"></div>
+                                   <div class="flex-shrink-0 mx-4 md:mx-8 mb-4 md:mb-0 relative z-10 filter drop-shadow-md">
+                                       <div :class="['hexagon-clip w-[70px] h-[80px] md:w-[90px] md:h-[104px] bg-gradient-to-br relative flex items-center justify-center overflow-hidden border-2 border-white', missionColors[idx % missionColors.length]]">
+                                           <div class="absolute inset-0 glossy-shine opacity-90"></div>
+                                           <span class="relative z-10 text-white font-black text-3xl md:text-5xl">{{ (idx+1).toString().padStart(2, '0') }}</span>
+                                       </div>
+                                   </div>
+                                   <div class="flex-1 w-full text-left flex flex-col justify-center">
+                                       <div class="mb-3 flex items-baseline gap-3 md:gap-4">
+                                           <span class="text-lg md:text-2xl font-bold text-slate-500">{{ m.dateStr }}</span>
+                                           <span class="text-xl md:text-3xl font-black text-blue-600">{{ m.task }}</span>
+                                       </div>
+                                       <div class="relative bg-slate-50 p-3 md:p-4 rounded-xl border border-slate-100">
+                                           <div class="text-base md:text-xl font-bold text-slate-600 leading-relaxed">
+                                               <span v-if="m.names && m.names.length > 0">
+                                                    <span v-for="n in m.names" :key="n" class="inline-block mr-4">- {{ n }}</span>
+                                               </span>
+                                               <span v-else class="text-slate-400">- 尚未指派人員</span>
+                                           </div>
+                                       </div>
+                                   </div>
+                               </div>
+                           </div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'roster'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-slate-50">
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-100 to-slate-200 opacity-80"></div>
+                        <div class="absolute inset-0 tech-grid opacity-30"></div>
+                        <div class="w-full flex justify-center mt-6 md:mt-10 mb-2 relative z-10">
+                           <div class="inline-flex items-center bg-gradient-to-r from-teal-500 to-cyan-600 px-6 py-2 md:px-12 md:py-4 rounded-full shadow-2xl transform md:scale-110 border border-white/30">
+                               <span class="text-xl md:text-4xl font-black text-white tracking-widest drop-shadow-md">公差輪值順序</span>
+                           </div>
+                        </div>
+                        <div class="w-full h-full px-2 md:px-6 pb-2 md:pb-24 z-10 flex flex-col justify-center">
+                           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-4 h-[85%]">
+                               <div v-for="group in dynamicRosterGroups" :key="group.name" class="flex flex-col h-full bg-white/20 backdrop-blur-md rounded-3xl p-3 md:p-4 border border-white/40 shadow-2xl relative overflow-hidden animate-pop">
+                                 <div class="absolute inset-0 bg-grid-slate opacity-20 pointer-events-none"></div>
+                                 <div class="relative z-10 flex items-center mb-2 md:mb-4 pb-2 border-b border-white/30">
+                                    <div class="flex-shrink-0 mr-3 md:mr-4 filter drop-shadow-xl">
+                                       <div class="hexagon-clip w-[50px] h-[58px] md:w-[80px] md:h-[92px] bg-white flex items-center justify-center">
+                                           <div :class="['hexagon-clip w-[44px] h-[52px] md:w-[74px] md:h-[84px] bg-gradient-to-br relative flex items-center justify-center overflow-hidden', group.color]">
+                                               <div class="absolute inset-0 tech-pattern opacity-30 mix-blend-overlay"></div>
+                                               <div class="absolute inset-0 glossy-shine opacity-90"></div>
+                                               <span class="relative z-10 text-white font-black text-2xl md:text-4xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]">{{ group.num }}</span>
+                                           </div>
+                                       </div>
+                                    </div>
+                                    <span class="text-xl md:text-3xl font-black text-slate-700 tracking-wider drop-shadow-sm">{{ group.name }}</span>
+                                 </div>
+                                 <div class="relative z-10 space-y-1 overflow-y-auto no-scrollbar flex-1 pr-1">
+                                    <div v-for="p in group.people" :key="p.姓名" class="group flex items-center py-1 px-2 md:py-2 md:px-3 mb-1 md:mb-2 rounded-xl bg-white/40 border border-white/60 hover:bg-white/70 transition duration-300 shadow-sm relative overflow-hidden">
+                                      <div class="absolute left-0 top-0 bottom-0 w-1.5 md:w-2 bg-gradient-to-b" :class="group.color"></div>
+                                      <div class="flex-1 flex items-center justify-between pl-2 md:pl-4 pr-1">
+                                          <span class="text-[10px] md:text-lg lg:text-xl font-medium text-slate-500 uppercase tracking-wider w-12 md:w-20">{{ p.duty_title }}</span>
+                                          <span class="text-base md:text-2xl lg:text-3xl font-bold truncate flex-1 text-left px-2 text-slate-700">{{ p.姓名 }}</span>
+                                          <div class="relative w-8 h-8 md:w-14 md:h-14 rounded-lg md:rounded-xl overflow-hidden shadow-md border border-white/30 group-hover:scale-110 transition-transform duration-300">
+                                              <div class="absolute inset-0 bg-gradient-to-br" :class="group.color"></div>
+                                              <div class="absolute inset-0 bg-gradient-to-b from-white/40 to-transparent opacity-50"></div>
+                                              <div class="relative z-10 w-full h-full flex items-center justify-center text-white font-mono text-base md:text-2xl font-black drop-shadow-md">
+                                                  {{ p.duty_count || 0 }}
+                                              </div>
+                                          </div>
+                                      </div>
+                                    </div>
+                                 </div>
+                               </div>
+                           </div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'dutystats'" class="swiper-slide px-0 relative w-full h-full bg-slate-900 overflow-hidden flex flex-col">
+                        <div class="absolute inset-0 bg-grid-slate opacity-20 pointer-events-none"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/90 to-slate-800 pointer-events-none"></div>
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-purple-500 z-50"></div>
+                        <div class="relative z-30 pt-6 pb-4 md:pt-10 md:pb-8 px-4 text-center shrink-0">
+                           <div class="inline-flex items-center justify-center space-x-3 md:space-x-6 mb-2">
+                                <div class="hexagon-clip w-10 h-12 md:w-16 md:h-20 bg-gradient-to-br from-cyan-400 to-blue-600 shadow-[0_0_15px_rgba(6,182,212,0.6)] flex items-center justify-center">
+                                   <svg class="w-6 h-6 md:w-10 md:h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                </div>
+                                <h2 class="text-2xl md:text-5xl lg:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-white to-blue-300 tracking-wider drop-shadow-lg">{{ selectedYear }}年 救護時數統計</h2>
+                           </div>
+                        </div>
+                        <div class="relative z-20 flex-1 w-full overflow-hidden px-2 md:px-8 pb-8">
+                           <div class="w-full h-full overflow-auto rounded-xl md:rounded-3xl border border-cyan-500/30 shadow-[0_0_30px_rgba(0,0,0,0.3)] bg-slate-900/50 backdrop-blur-xl custom-scrollbar">
+                              <table class="w-full border-collapse">
+                                 <thead class="sticky top-0 z-40">
+                                    <tr class="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 shadow-lg">
+                                        <th class="p-3 md:p-5 text-left text-white sticky left-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-cyan-500/50 min-w-[100px] md:min-w-[150px] shadow-[4px_0_10px_rgba(0,0,0,0.5)]">姓名</th>
+                                        <th v-for="m in 12" :key="m" class="p-3 md:p-5 text-center font-mono sticky top-0 bg-slate-800/80 backdrop-blur-md border-b border-cyan-500/30 min-w-[50px] md:min-w-[80px] text-cyan-300">{{ m }}月</th>
+                                        <th class="p-3 md:p-5 text-center text-amber-400 font-black sticky right-0 z-20 bg-slate-900/90 backdrop-blur-md border-b border-amber-500/50 min-w-[80px] md:min-w-[120px] shadow-[-4px_0_10px_rgba(0,0,0,0.5)]">總計</th>
+                                    </tr>
+                                 </thead>
+                                 <tbody class="divide-y divide-white/5">
+                                    <tr v-for="(row, rIdx) in processedDutyStats" :key="row.name" 
+                                        class="group animate-pop bg-white/5 border-b border-white/5 hover:bg-cyan-500/20 transition-colors" 
+                                        :class="{'bg-gradient-to-r from-yellow-900/40 via-amber-900/20 to-yellow-900/40 border-y border-yellow-400/50 shadow-[0_0_15px_rgba(234,179,8,0.2)] z-10 relative': row.total >= 200}" 
+                                        :style="{animationDelay: Math.min(rIdx*0.05, 1) + 's'}">
+                                        <td @click="showAward(row.name, row.total)" 
+                                            class="p-3 md:p-5 text-left sticky left-0 z-10 border-r border-cyan-500/30 shadow-[4px_0_10px_rgba(0,0,0,0.3)] whitespace-nowrap text-sm md:text-xl cursor-pointer hover:bg-white/20 transition-colors select-none active:scale-95" 
+                                            :class="row.total >= 200 ? 'bg-slate-900/95 text-yellow-300 font-black drop-shadow-[0_0_5px_rgba(253,224,71,0.8)]' : 'bg-slate-900/90 text-white'">
+                                           <span v-if="row.total >= 200" class="mr-1 text-xl">👑</span>{{ row.name }}
+                                        </td>
+                                        <td v-for="mIdx in 12" :key="mIdx" 
+                                            class="p-3 md:p-5 text-center font-mono text-sm md:text-xl border-r border-white/5" 
+                                            :class="getCellClass(row['m'+mIdx], mIdx)">
+                                            {{ row['m'+mIdx] }}
+                                        </td>
+                                        <td class="p-3 md:p-5 text-center font-black text-base md:text-2xl sticky right-0 z-10 bg-slate-900/90 border-l border-amber-500/30 shadow-[-4px_0_10px_rgba(0,0,0,0.3)]" 
+                                            :class="row.total >= 200 ? 'text-yellow-300 text-lg md:text-3xl drop-shadow-[0_0_10px_rgba(234,179,8,0.8)]' : 'text-amber-400'">
+                                            {{ row.total }}
+                                        </td>
+                                    </tr>
+                                 </tbody>
+                              </table>
+                           </div>
+                        </div>
+                     </div>
+                     <div v-if="s.key === 'trainlist'" class="swiper-slide px-4 md:px-12 py-8 relative w-full h-full bg-[#F5F5F7] overflow-hidden flex flex-col justify-center">
+                        <div class="absolute inset-0 bg-grid-slate opacity-30 pointer-events-none"></div>
+                        <div class="relative z-10 w-full text-center mb-8 md:mb-12 shrink-0">
+                           <div class="inline-block">
+                               <h2 class="text-3xl md:text-5xl font-black text-slate-800 tracking-wide mb-2">2026年 常訓日期總覽</h2>
+                               <div class="h-1.5 w-full bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full opacity-80"></div>
+                           </div>
+                           <p class="text-slate-400 text-sm md:text-lg mt-3 font-medium flex items-center justify-center gap-2">
+                               <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>系統已自動標註下次常訓日期
+                           </p>
+                        </div>
+                        <div class="relative z-10 w-full h-auto max-h-[80vh] overflow-visible">
+                           <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6 lg:gap-8 w-full p-2 md:p-4">
+                               <div v-for="dayItem in trainingList" :key="dayItem.id" class="relative w-full aspect-[4/3] md:aspect-auto md:h-40 rounded-2xl flex flex-col items-center justify-center p-2 md:p-4 transition-all duration-500 bg-white shadow-sm hover:scale-105 border border-slate-100" :class="{'scale-110 md:scale-125 shadow-2xl border-4 border-red-500 z-20': dayItem.id === nextTrainingId}">
+                                   <div v-if="dayItem.id === nextTrainingId" class="absolute -top-3 -right-3 z-30 animate-bounce">
+                                       <span class="bg-red-500 text-white text-xs md:text-sm font-bold px-3 py-1 rounded-full shadow-md border-2 border-white">下次常訓</span>
+                                   </div>
+                                   <div class="mb-2 md:mb-3">
+                                       <span class="text-[10px] md:text-sm font-bold px-2 py-1 rounded-md" :class="dayItem.teamClass">{{ dayItem.team }}</span>
+                                   </div>
+                                   <div class="text-xl md:text-4xl font-black text-slate-800 tracking-tight mb-1 md:mb-2 whitespace-nowrap">{{ dayItem.dateStr }}</div>
+                                   <div class="text-xs md:text-base text-slate-400 font-medium truncate max-w-full px-2">{{ dayItem.dayStr }} | {{ dayItem.title }}</div>
+                               </div>
+                           </div>
+                        </div>
+                     </div>
+                     <div v-if="s.key === 'teamitems'" class="swiper-slide px-4 md:px-16 relative w-full h-full bg-[#FAFAFA] overflow-hidden flex flex-col">
+                         <div class="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] opacity-40"></div>
+                         <div class="relative z-10 w-full pt-10 md:pt-16 mb-8 md:mb-12">
+                             <div class="inline-flex items-center bg-white px-6 py-3 md:px-10 md:py-5 rounded-r-full shadow-md border-l-8 border-rose-500">
+                                 <h2 class="text-3xl md:text-5xl font-black text-slate-800 tracking-wide">隊務報告</h2>
+                             </div>
+                         </div>
+                         <div class="relative z-10 w-full flex-1 overflow-y-auto no-scrollbar pb-10 max-w-5xl mx-auto">
+                             <!-- 有條列資料 -->
+                             <div v-if="pptTeamItems.length > 0" class="flex flex-col space-y-4 md:space-y-8">
+                                 <div v-for="(d, idx) in pptTeamItems" :key="idx" class="relative pl-8 md:pl-12 py-2 group animate-pop" :style="{animationDelay: (idx * 0.2) + 's'}">
+                                     <div class="absolute left-[11px] md:left-[19px] top-0 bottom-0 w-0.5 md:w-1 bg-slate-200"></div>
+                                     <div class="absolute left-0 top-6 w-6 h-6 md:w-10 md:h-10 rounded-full text-white flex items-center justify-center shadow-lg z-10 ring-4 ring-white" :class="['rose','blue','amber'][idx%3] === 'rose' ? 'bg-rose-500' : (['rose','blue','amber'][idx%3] === 'blue' ? 'bg-blue-500' : 'bg-amber-500')">
+                                         <span class="font-black text-xs md:text-sm">{{ idx+1 }}</span>
+                                     </div>
+                                     <div class="relative bg-white rounded-2xl p-5 md:p-8 shadow-sm border hover:shadow-lg transition-all hover:-translate-y-1"
+                                          :class="idx%3===0 ? 'border-rose-200 hover:bg-rose-50' : (idx%3===1 ? 'border-blue-200 hover:bg-blue-50' : 'border-amber-200 hover:bg-amber-50')">
+                                         <h3 class="text-2xl md:text-5xl font-black mb-2 md:mb-4 tracking-tight"
+                                             :class="idx%3===0 ? 'text-rose-700' : (idx%3===1 ? 'text-blue-700' : 'text-amber-700')">
+                                             {{ d.title || ('第' + (idx+1) + '點') }}
+                                         </h3>
+                                         <p class="text-base md:text-2xl text-slate-500 font-medium leading-relaxed whitespace-pre-line">{{ d.text }}</p>
+                                         <div class="absolute right-4 bottom-0 text-8xl md:text-[8rem] font-black text-slate-100 opacity-50 select-none pointer-events-none -z-10">0{{ idx+1 }}</div>
+                                     </div>
+                                 </div>
+                             </div>
+                             <!-- 無資料 -->
+                             <div v-else class="flex flex-col items-center justify-center h-full text-center py-20">
+                                 <i class="fa-solid fa-clipboard text-6xl text-slate-200 mb-6"></i>
+                                 <p class="text-2xl md:text-4xl font-black text-slate-300">本月無隊務報告內容</p>
+                             </div>
+                         </div>
+                         <div class="absolute bottom-0 w-full h-2 md:h-4 bg-gradient-to-r from-rose-400 via-orange-400 to-blue-400"></div>
+                     </div>
+                     <div v-if="s.key === 'org'" class="swiper-slide px-4 relative w-full h-full bg-[#FAFAFA] flex flex-col items-center justify-evenly py-2 md:py-4 overflow-hidden select-none">
+                         <!-- 網格背景 -->
+                         <div class="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
+
+                         <div class="relative z-10 w-full max-w-6xl flex flex-col items-center h-full justify-between py-1">
+                             
+                             <!-- 標題 -->
+                             <div class="flex flex-col items-center shrink-0 mb-1">
+                                 <h2 class="text-xl md:text-4xl font-black text-slate-800 tracking-wider">{{ squadFull }}</h2>
+                                 <div class="w-16 md:w-32 h-1 bg-red-600 rounded-full mt-1"></div>
+                             </div>
+
+                             <!-- 組織圖主體 -->
+                             <div class="flex flex-col items-center w-full flex-1 justify-evenly py-1 gap-1">
+                                 
+                                <!-- 第一排：分隊長(天然置中) + 左(志工承辦) + 右(顧問) -->
+                                 <div class="flex items-center justify-center w-full shrink-0 py-1">
+                                     
+                                     <!-- 基準容器：用來確保分隊長完全置中 -->
+                                     <div class="relative">
+                                         
+                                         <!-- 左側：志工承辦人 -->
+                                         <div class="absolute right-full mr-3 md:mr-8 top-1/2 -translate-y-1/2 flex items-center gap-1.5 md:gap-4 whitespace-nowrap z-20">
+                                             <div class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 md:px-6 md:py-3 shadow-sm text-center">
+                                                 <span class="text-[8px] md:text-sm text-slate-700 font-black bg-slate-100 px-2 py-0.5 rounded-full block mb-1">志工承辦人</span>
+                                                 <div class="text-xs md:text-2xl font-black text-slate-800 leading-none">{{ orgChartData.coordinator }}</div>
+                                             </div>
+                                             <!-- 右向指向箭頭 -->
+                                             <i class="fa-solid fa-arrow-right text-slate-300 text-xs md:text-2xl"></i>
+                                         </div>
+
+                                         <!-- 中間：分隊長卡片 -->
+                                         <div class="bg-white border-l-[6px] md:border-l-[12px] border-red-600 rounded-2xl px-6 py-3.5 md:px-12 md:py-5 shadow-md text-center min-w-[155px] md:min-w-[360px] relative transform scale-105 md:scale-110 z-10">
+                                             <div class="absolute top-2 right-2 md:top-4 md:right-4 text-red-500 text-xs md:text-3xl"><i class="fa-solid fa-user-tie"></i></div>
+                                             <span class="text-[8px] md:text-lg text-slate-800 font-black bg-slate-100 px-3 py-0.5 rounded-full block mb-1 w-fit mx-auto">分隊長</span>
+                                             <div class="text-base md:text-5xl font-black text-slate-900 tracking-wider leading-tight">{{ orgChartData.chief }}</div>
+                                         </div>
+                                         
+                                         <!-- 右側：顧問 (新增) -->
+                                         <div class="absolute left-full ml-3 md:ml-8 top-1/2 -translate-y-1/2 flex items-center gap-1.5 md:gap-4 whitespace-nowrap z-20">
+                                             <!-- 右向指向箭頭 -->
+                                             <i class="fa-solid fa-arrow-left text-slate-300 text-xs md:text-2xl"></i>
+                                             <div class="bg-white border border-slate-200 rounded-xl px-3 py-1.5 md:px-6 md:py-3 shadow-sm text-center">
+                                                 <span class="text-[8px] md:text-sm text-slate-700 font-black bg-slate-100 px-2 py-0.5 rounded-full block mb-1">顧問</span>
+                                                 <div class="text-xs md:text-2xl font-black text-slate-800 leading-none">{{ orgChartData.advisor }}</div>
+                                             </div>
+                                         </div>
+
+                                     </div>
+                                 </div>
+
+                                 <!-- 向下微型箭頭 -->
+                                 <i class="fa-solid fa-arrow-down text-slate-200 text-[10px] md:text-base shrink-0"></i>
+
+                                 <!-- 第二排：副分隊長 (職稱與標籤加粗) -->
+                                 <div class="flex gap-4 md:gap-12 w-full justify-center px-4 shrink-0 max-w-3xl">
+                                     <div class="bg-white border-l-[5px] md:border-l-[10px] border-blue-600 rounded-xl px-3 py-1.5 md:px-8 md:py-4 shadow-md text-center flex-1 max-w-[200px] md:max-w-[380px] relative">
+                                         <div class="absolute top-2 right-2 text-blue-400 text-xs md:text-2xl"><i class="fa-solid fa-user"></i></div>
+                                         <div class="mb-1 md:mb-2"><span class="text-[8px] md:text-sm text-slate-700 font-black bg-slate-100 px-2 py-0.5 rounded-full">訓練業務</span></div>
+                                         <span class="text-[8px] md:text-lg text-blue-750 font-black block leading-none">副分隊長</span>
+                                         <div class="text-sm md:text-3xl font-black text-slate-850 mt-1 md:mt-2">{{ orgChartData.deputy1 }}</div>
+                                     </div>
+                                     
+                                     <div class="bg-white border-l-[5px] md:border-l-[10px] border-blue-600 rounded-xl px-3 py-1.5 md:px-8 md:py-4 shadow-md text-center flex-1 max-w-[200px] md:max-w-[380px] relative">
+                                         <div class="absolute top-2 right-2 text-blue-400 text-xs md:text-2xl"><i class="fa-solid fa-user"></i></div>
+                                         <div class="mb-1 md:mb-2"><span class="text-[8px] md:text-sm text-slate-700 font-black bg-slate-100 px-2 py-0.5 rounded-full">人事業務</span></div>
+                                         <span class="text-[8px] md:text-lg text-blue-750 font-black block leading-none">副分隊長</span>
+                                         <div class="text-sm md:text-3xl font-black text-slate-850 mt-1 md:mt-2">{{ orgChartData.deputy2 }}</div>
+                                     </div>
+                                 </div>
+
+                                 <!-- 向下微型箭頭 -->
+                                 <i class="fa-solid fa-arrow-down text-slate-200 text-[10px] md:text-base shrink-0"></i>
+
+                                 <!-- 第三排：幹事 / 助理幹事 (職稱與標籤加粗) -->
+                                 <div class="flex gap-4 md:gap-12 w-full justify-center px-4 shrink-0 max-w-3xl">
+                                     <div class="bg-white border-l-[5px] md:border-l-[10px] border-slate-400 rounded-xl px-3 py-1.5 md:px-8 md:py-4 shadow-md text-center flex-1 max-w-[200px] md:max-w-[380px] relative">
+                                         <div class="absolute top-2 right-2 text-slate-400 text-xs md:text-2xl"><i class="fa-solid fa-user"></i></div>
+                                         <div class="mb-1 md:mb-2"><span class="text-[8px] md:text-sm text-slate-700 font-black bg-slate-100 px-2 py-0.5 rounded-full">活動業務</span></div>
+                                         <span class="text-[8px] md:text-lg text-slate-700 font-black block leading-none">幹事</span>
+                                         <div class="text-sm md:text-3xl font-black text-slate-850 mt-1 md:mt-2">{{ orgChartData.officer1 }}</div>
+                                     </div>
+                                     
+                                     <div class="bg-white border-l-[5px] md:border-l-[10px] border-slate-400 rounded-xl px-3 py-1.5 md:px-8 md:py-4 shadow-md text-center flex-1 max-w-[200px] md:max-w-[380px] relative">
+                                         <div class="absolute top-2 right-2 text-slate-400 text-xs md:text-2xl"><i class="fa-solid fa-user"></i></div>
+                                         <div class="mb-1 md:mb-2"><span class="text-[8px] md:text-sm text-slate-700 font-black bg-slate-100 px-2 py-0.5 rounded-full">行政業務</span></div>
+                                         <span class="text-[8px] md:text-lg text-slate-700 font-black block leading-none">助理幹事</span>
+                                         <div class="text-sm md:text-3xl font-black text-slate-850 mt-1 md:mt-2">{{ orgChartData.officer2 }}</div>
+                                     </div>
+                                 </div>
+
+                                 <!-- 向下微型箭頭 -->
+                                 <i class="fa-solid fa-arrow-down text-slate-200 text-[10px] md:text-base shrink-0"></i>
+
+                                 <!-- 第四排：三個小隊 -->
+                                 <div class="grid grid-cols-3 gap-2 md:gap-6 w-full px-1 flex-1 min-h-0 max-w-4xl">
+                                     <div v-for="squad in orgChartData.squads" :key="squad.name" class="bg-white rounded-xl md:rounded-2xl shadow-md overflow-hidden flex flex-col border border-slate-200 h-full">
+                                         <!-- 小隊標頭 -->
+                                         <div class="bg-slate-800 text-white text-center py-1 md:py-2 shrink-0">
+                                             <span class="text-[7px] md:text-xs text-slate-300 font-bold bg-slate-700/50 px-1.5 py-0.5 rounded-full block w-fit mx-auto mb-0.5">小隊管理</span>
+                                             <div class="text-[10px] md:text-xl font-black tracking-wide">{{ squad.name }}</div>
+                                         </div>
+                                         
+                                         <!-- 小隊長 -->
+                                         <div class="p-1 md:p-3 text-center border-b border-slate-100 bg-white shrink-0">
+                                             <span class="text-[7px] md:text-[11px] text-slate-400 font-semibold block leading-none mb-1">小隊長</span>
+                                             <div class="text-sm md:text-3xl font-black text-slate-800 tracking-wider">{{ squad.leader }}</div>
+                                         </div>
+
+                                         <!-- 內容主區塊 (副小隊長與隊員均採黑色字體) -->
+                                         <div class="flex-1 overflow-y-auto custom-scrollbar p-1 md:p-3 flex flex-col justify-start bg-slate-50/30 gap-1.5">
+                                             <!-- 獨立：副小隊長 (調整為 Slate-800 黑色) -->
+                                             <div class="shrink-0 flex flex-col items-center">
+                                                 <span class="text-[7px] md:text-[11px] text-slate-400 font-bold mb-1 block">副小隊長</span>
+                                                 <div v-for="subL in squad.subLeaders" :key="subL" class="text-[10px] md:text-2xl font-black text-slate-800 tracking-wide">
+                                                     {{ subL }}
+                                                 </div>
+                                                 <div v-if="!squad.subLeaders.length" class="text-[8px] md:text-sm text-slate-300">無</div>
+                                             </div>
+
+                                             <div class="w-full h-[1px] bg-slate-150 border-t border-dashed border-slate-200 my-0.5 shrink-0"></div>
+
+                                             <!-- 獨立：隊員清單 -->
+                                             <div class="flex-1 flex flex-col items-center">
+                                                 <span class="text-[7px] md:text-[11px] text-slate-400 font-bold mb-1 block">隊員</span>
+                                                 <div class="flex flex-col gap-0.5 md:gap-1 w-full items-center">
+                                                     <div v-for="name in squad.members" :key="name" class="text-[9px] md:text-2xl font-bold text-slate-600 tracking-wide">
+                                                         {{ name }}
+                                                     </div>
+                                                 </div>
+                                             </div>
+                                         </div>
+                                     </div>
+                                 </div>
+
+                             </div>
+                         </div>
+                     </div>
+                    <div v-if="s.key === 'div3'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-white">
+                        <div class="absolute inset-0 bg-grid-slate opacity-50"></div>
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 opacity-80"></div>
+                        <div class="relative z-10 animate-float scale-110 lg:scale-90 transform transition-transform duration-500 origin-center">
+                           <div class="flex items-center drop-shadow-2xl">
+                               <div class="relative z-20">
+                                  <div class="hexagon-clip w-[110px] h-[126px] lg:w-[380px] lg:h-[438px] bg-white flex items-center justify-center shadow-lg">
+                                      <div class="hexagon-clip w-[100px] h-[115px] lg:w-[360px] lg:h-[415px] bg-gradient-to-br from-cyan-400 to-blue-600 text-white flex items-center justify-center relative overflow-hidden">
+                                          <div class="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent"></div>
+                                          <div class="w-16 h-16 lg:w-48 lg:h-48 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/50 shadow-inner">
+                                              <span class="text-4xl lg:text-[8rem] font-black tracking-tighter leading-none drop-shadow-md">03</span>
+                                          </div>
+                                      </div>
+                                  </div>
+                               </div>
+                               <div class="relative h-[80px] lg:h-[280px] flex items-center -ml-8 lg:-ml-24 pl-12 lg:pl-36 pr-12 lg:pr-40 rounded-r-2xl lg:rounded-r-[4rem] overflow-hidden shadow-blue-500/30 shadow-2xl">
+                                  <div class="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-700"></div>
+                                  <div class="absolute inset-0 tech-pattern opacity-30"></div>
+                                  <div class="absolute inset-0 glossy-shine"></div>
+                                  <span class="relative z-10 text-4xl lg:text-[9rem] font-black text-white tracking-widest drop-shadow-md whitespace-nowrap">政令宣達</span>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="absolute bottom-10 text-slate-400 font-bold text-sm md:text-3xl uppercase tracking-widest animate-pulse">向左滑動查看詳細內容</div>
+                    </div>
+                    <div v-if="s.key === 'policy'" class="swiper-slide px-0 relative w-full h-full bg-[#0F172A] overflow-hidden flex flex-col justify-center">
+                        <div class="absolute inset-0 z-0">
+                            <img src="https://images.unsplash.com/photo-1594917639569-87c276a17b83?q=80&w=2670&auto=format&fit=crop" class="w-full h-full object-cover opacity-40 blur-sm scale-110">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#020617] via-[#0f172a]/90 to-[#0f172a]/80"></div>
+                            <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:30px_30px]"></div>
+                        </div>
+                        <div class="absolute top-0 left-0 w-full h-2 z-20 flex">
+                            <div class="w-1/2 h-full bg-red-600 shadow-[0_0_20px_rgba(220,38,38,0.8)] animate-[pulse_0.5s_ease-in-out_infinite]"></div>
+                            <div class="w-1/2 h-full bg-blue-600 shadow-[0_0_20px_rgba(37,99,235,0.8)] animate-[pulse_0.5s_ease-in-out_infinite_0.25s]"></div>
+                        </div>
+                        <div class="relative z-10 w-full px-4 md:px-12 flex flex-col items-center h-full pt-12 md:pt-16 pb-10 overflow-y-auto no-scrollbar">
+                            <div class="text-center mb-4 md:mb-8 animate-pop">
+                                <div class="inline-flex items-center justify-center space-x-3 mb-4 border border-blue-500/30 bg-blue-900/20 px-4 py-1 rounded-full backdrop-blur-sm">
+                                    <div class="w-2 h-2 bg-red-500 rounded-full animate-ping"></div>
+                                    <span class="text-blue-300 text-xs md:text-base font-mono tracking-widest uppercase">Official Announcement</span>
+                                </div>
+                                <h2 class="text-4xl md:text-7xl font-black text-white tracking-widest drop-shadow-2xl mb-2">政令宣達</h2>
+                                <div class="flex items-center justify-center gap-4">
+                                    <div class="h-[1px] w-12 md:w-32 bg-gradient-to-r from-transparent to-slate-400"></div>
+                                    <span class="text-slate-400 text-sm md:text-2xl font-bold tracking-widest">請分隊主管報告</span>
+                                    <div class="h-[1px] w-12 md:w-32 bg-gradient-to-l from-transparent to-slate-400"></div>
+                                </div>
+                            </div>
+
+                            <!-- 有條列資料 -->
+                            <div v-if="pptPolicyItems.length > 0" class="w-full flex-1 flex flex-col gap-4 md:gap-6 animate-pop" style="animation-delay:0.2s">
+                                <div v-for="(item, idx) in pptPolicyItems" :key="idx"
+                                     class="relative group mx-auto w-full max-w-5xl">
+                                    <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 via-cyan-400 to-blue-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-1000"></div>
+                                    <div class="relative bg-slate-900/80 backdrop-blur-xl border border-white/10 rounded-2xl p-4 md:p-8 shadow-2xl flex gap-4 md:gap-8 items-start">
+                                        <div class="flex-shrink-0 w-10 h-10 md:w-16 md:h-16 rounded-xl bg-blue-600/30 border border-blue-500/40 flex items-center justify-center">
+                                            <span class="text-blue-300 font-black text-lg md:text-3xl">{{ idx+1 }}</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 v-if="item.title" class="text-blue-200 text-base md:text-2xl font-black mb-2 md:mb-3 tracking-wide">{{ item.title }}</h3>
+                                            <p class="text-slate-100 text-sm md:text-2xl font-medium leading-relaxed tracking-wide opacity-90 whitespace-pre-line">{{ item.text }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 無資料 -->
+                            <div v-else class="mt-10 p-10 bg-slate-900/60 backdrop-blur-md rounded-2xl border border-white/10 text-center">
+                                <p class="text-slate-400 text-2xl md:text-4xl">本日無政令宣達事項</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'div4'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-white">
+                        <div class="absolute inset-0 bg-grid-slate opacity-50"></div>
+                        <div class="absolute inset-0 bg-gradient-to-br from-gray-50 to-gray-100 opacity-80"></div>
+                        <div class="relative z-10 animate-float scale-110 lg:scale-90 transform transition-transform duration-500 origin-center">
+                           <div class="flex items-center drop-shadow-2xl">
+                               <div class="relative z-20">
+                                  <div class="hexagon-clip w-[110px] h-[126px] lg:w-[380px] lg:h-[438px] bg-white flex items-center justify-center shadow-lg">
+                                      <div class="hexagon-clip w-[100px] h-[115px] lg:w-[360px] lg:h-[415px] bg-gradient-to-br from-violet-400 to-purple-600 text-white flex items-center justify-center relative overflow-hidden">
+                                          <div class="absolute inset-0 bg-gradient-to-b from-white/30 to-transparent"></div>
+                                          <div class="w-16 h-16 lg:w-48 lg:h-48 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center border-2 border-white/50 shadow-inner">
+                                              <span class="text-4xl lg:text-[8rem] font-black tracking-tighter leading-none drop-shadow-md">04</span>
+                                          </div>
+                                      </div>
+                                  </div>
+                               </div>
+                               <div class="relative h-[80px] lg:h-[280px] flex items-center -ml-8 lg:-ml-24 pl-12 lg:pl-36 pr-12 lg:pr-40 rounded-r-2xl lg:rounded-r-[4rem] overflow-hidden shadow-purple-500/30 shadow-2xl">
+                                  <div class="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-700"></div>
+                                  <div class="absolute inset-0 tech-pattern opacity-30"></div>
+                                  <div class="absolute inset-0 glossy-shine"></div>
+                                  <span class="relative z-10 text-4xl lg:text-[9rem] font-black text-white tracking-widest drop-shadow-md whitespace-nowrap">臨時動議</span>
+                               </div>
+                           </div>
+                        </div>
+                        <div class="absolute bottom-10 text-slate-400 font-bold text-sm md:text-3xl uppercase tracking-widest animate-pulse">向左滑動查看詳細內容</div>
+                    </div>
+                    <div v-if="s.key === 'adhoc'" class="swiper-slide px-0 relative w-full h-full bg-[#F1F5F9] overflow-hidden flex flex-col items-center justify-center">
+                        <div class="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                        <div class="absolute top-10 md:top-16 z-30 flex flex-col items-center">
+                            <div class="bg-white/80 backdrop-blur border border-slate-200 px-6 py-2 rounded-full shadow-sm mb-2"><span class="text-slate-500 text-sm md:text-lg font-bold tracking-widest uppercase">Proposals & Ideas</span></div>
+                            <h2 class="text-4xl md:text-7xl font-black text-slate-800 tracking-wider">臨時動議</h2>
+                        </div>
+
+                        <div class="relative z-20 w-full h-full flex items-start justify-center pt-36 px-4 md:px-12 pb-10 overflow-y-auto no-scrollbar">
+                            <!-- 有條列資料 -->
+                            <div v-if="pptAdhocItems.length > 0" class="w-full max-w-6xl mx-auto space-y-4 md:space-y-6">
+                                <div v-for="(item, idx) in pptAdhocItems" :key="idx"
+                                     class="glass-panel bg-white/70 backdrop-blur-xl border border-white/80 rounded-2xl md:rounded-3xl p-5 md:p-8 shadow-xl animate-pop"
+                                     :style="{animationDelay: (idx*0.15)+'s'}">
+                                    <div class="flex items-start gap-4 md:gap-6">
+                                        <div class="flex-shrink-0 relative">
+                                            <div class="absolute inset-0 bg-yellow-400 blur-xl opacity-40 animate-pulse rounded-full"></div>
+                                            <div class="w-10 h-10 md:w-14 md:h-14 bg-yellow-400 text-white rounded-2xl flex items-center justify-center shadow-lg relative z-10">
+                                                <span class="font-black text-lg md:text-2xl">{{ idx+1 }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex-1">
+                                            <h3 v-if="item.title" class="text-xl md:text-3xl font-black text-slate-800 mb-1 md:mb-2">{{ item.title }}</h3>
+                                            <p class="text-base md:text-2xl font-bold text-slate-600 leading-relaxed">{{ item.text }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 無資料 -->
+                            <div v-else class="flex flex-col items-center justify-center pt-10">
+                                <div class="relative w-48 h-48 md:w-64 md:h-64 flex items-center justify-center mb-8">
+                                    <div class="absolute inset-0 bg-yellow-200/50 rounded-full blur-2xl animate-ping"></div>
+                                    <div class="w-32 h-32 md:w-48 md:h-48 text-yellow-500 drop-shadow-[0_0_15px_rgba(234,179,8,0.8)]">
+                                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6A4.997 4.997 0 017 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/></svg>
+                                    </div>
+                                </div>
+                                <h3 class="text-4xl md:text-7xl font-black text-slate-800 mb-4">Brainstorming</h3>
+                                <p class="text-xl md:text-4xl tracking-[0.3em] font-bold text-slate-400">思考運轉中...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'end'" class="swiper-slide bg-white text-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-grid-slate opacity-30"></div>
+                        <div class="flex items-center justify-center space-x-6 md:space-x-12 mb-12 md:mb-32 animate-float transform md:scale-150 lg:scale-[2]">
+                           <div class="w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rotate-45 rounded-xl shadow-lg opacity-80"></div>
+                           <div class="w-16 h-16 bg-gradient-to-br from-rose-400 to-red-500 rotate-45 rounded-xl shadow-lg opacity-80"></div>
+                           <div class="w-16 h-16 bg-gradient-to-br from-cyan-400 to-blue-500 rotate-45 rounded-xl shadow-lg opacity-80"></div>
+                        </div>
+                        <h2 class="text-6xl md:text-[8rem] lg:text-[10rem] font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-700 to-slate-900 mb-6 md:mb-16 relative z-10 drop-shadow-sm leading-tight">謝 謝 大 家</h2>
+                        <p class="text-xl md:text-5xl text-slate-500 relative z-10 font-bold tracking-widest">報告完畢 • 請稍作休息</p>
+                        <button @click="closeDeck" class="mt-20 px-10 py-4 md:px-20 md:py-8 bg-slate-800 text-white rounded-full shadow-xl text-xl md:text-4xl font-bold relative z-10 hover:bg-slate-700 transition active:scale-95 cursor-pointer">結束播放</button>
+                    </div>
+
+                    <div v-if="s.key.startsWith('x-')" class="swiper-slide p-0 relative w-full h-full overflow-hidden" style="background:#f1f5f9">
+                        <div class="xs-wrap" v-html="statHtml(s)"></div>
+                    </div>
+                    <div v-if="s.key === 'training'" class="swiper-slide px-0 relative w-full h-full bg-[#F1F5F9] overflow-hidden flex flex-col">
+                        <div class="absolute inset-0 tech-grid opacity-60"></div>
+                        <div class="relative z-10 w-full h-full flex flex-col px-6 md:px-20 py-10 md:py-16">
+                            <div class="flex items-center gap-4 md:gap-8 mb-6 md:mb-12 animate-pop">
+                                <div class="hexagon-clip w-14 h-16 md:w-28 md:h-32 bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg"><i class="fa-solid fa-graduation-cap text-white text-2xl md:text-5xl"></i></div>
+                                <div><h2 class="text-4xl md:text-8xl font-black text-slate-800 tracking-wider">教育訓練</h2><p v-if="training.tag" class="mt-2 md:mt-4 inline-block bg-emerald-500 text-white text-sm md:text-3xl font-black px-4 py-1 md:px-6 md:py-2 rounded-full">{{ training.tag }}</p></div>
+                            </div>
+                            <div class="flex-1 bg-white rounded-3xl md:rounded-[3rem] shadow-xl border-t-[8px] md:border-t-[14px] border-emerald-400 p-6 md:p-16 animate-pop overflow-hidden" style="animation-delay:.2s">
+                                <h3 class="text-3xl md:text-7xl font-black text-slate-800 mb-4 md:mb-10">{{ training.title || '教育訓練' }}</h3>
+                                <p class="text-xl md:text-5xl font-bold text-slate-600 leading-relaxed whitespace-pre-line">{{ training.content }}</p>
+                                <p v-if="training.link" class="mt-6 md:mt-12 text-lg md:text-3xl font-black text-emerald-600 break-all"><i class="fa-solid fa-link mr-2"></i>{{ training.link }}</p>
+                            </div>
+                        </div>
+                    </div>
+          </template>
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+    </div>
+    <!-- 頒獎儀式視窗 -->
+    <div v-if="isAwardOpen" @click="closeAward" class="fixed inset-0 z-[10001] bg-black/90 backdrop-blur-xl flex items-center justify-center transition-opacity duration-300 cursor-pointer">
+       <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-500/20 via-transparent to-transparent opacity-50 animate-pulse"></div>
+       <div class="relative z-10 text-center animate-pop">
+          <div class="mb-6 md:mb-10 animate-bounce">
+             <div class="text-8xl md:text-[10rem] filter drop-shadow-[0_0_30px_rgba(234,179,8,0.8)]">{{ awardData.hours >= 200 ? '👑' : (awardData.hours < 8 ? '⚠️' : '🎖️') }}</div>
+          </div>
+          <h2 class="text-3xl md:text-6xl font-black tracking-widest mb-4 md:mb-8 drop-shadow-sm" 
+              :class="awardData.hours >= 200 ? 'text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-yellow-400 to-amber-500' : (awardData.hours < 8 ? 'text-red-500' : 'text-blue-400')">
+              {{ awardData.hours >= 200 ? '年度救護金像獎' : (awardData.hours < 8 ? '時數不足提醒' : '年度救護時數') }}
+          </h2>
+          <div class="relative inline-block mb-6 md:mb-12">
+             <h1 class="text-6xl md:text-[9rem] font-black text-white leading-tight drop-shadow-[0_5px_15px_rgba(0,0,0,1)] font-sans">{{ awardData.name }}</h1>
+             <div v-if="awardData.hours >= 200" class="absolute -bottom-2 left-0 w-full h-2 md:h-4 bg-gradient-to-r from-transparent via-yellow-500 to-transparent rounded-full shadow-[0_0_15px_rgba(234,179,8,1)]"></div>
+          </div>
+          <div class="flex flex-col items-center justify-center space-y-2 md:space-y-4">
+             <p class="text-slate-400 text-sm md:text-2xl font-bold tracking-[0.5em] uppercase">Total Service Hours</p>
+             <div class="flex items-baseline">
+                <span class="text-7xl md:text-[12rem] font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-yellow-200 to-amber-500 font-mono drop-shadow-2xl">{{ awardData.hours }}</span>
+             </div>
+          </div>
+          <p class="mt-12 md:mt-20 text-slate-500 animate-pulse text-sm md:text-xl">點擊任意處關閉</p>
+       </div>
+    </div>
+    <div v-if="view === 'solo'" class="bar-ui" :class="{ hide: uiHide }" @click.stop>
+      <button title="上一張（←）" @click="go(cur - 1)"><i class="fa-solid fa-chevron-left"></i></button><span class="pgx num">{{ cur + 1 }} / {{ slides.length }}</span><button title="下一張（→）" @click="go(cur + 1)"><i class="fa-solid fa-chevron-right"></i></button>
+      <button title="全螢幕（F）" @click="toggleFs"><i class="fa-solid fa-expand"></i>全螢幕</button><button class="main" @click="extend"><i class="fa-solid fa-display"></i>延伸雙螢幕</button><button title="關閉" @click="closeDeck"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div v-if="view === 'audience' && !isFs" class="guide"><div><i class="fa-solid fa-up-down-left-right"></i><b>這是投影畫面</b><p>① 用滑鼠按住這個視窗的上緣，拖到<b>投影機</b>的畫面上<br>② 在畫面上<b>點兩下</b>（或按 F）變全螢幕</p><small>換頁請在筆電的「簡報者檢視」操作</small></div></div>
+    <div class="black" :class="{ on: black }"></div>
+  </template>
+  <div class="toast" v-if="toastMsg" v-html="toastMsg"></div>
+</div>
 <script>
 (function () {
   var STAR = '<svg viewBox="-60 -60 120 120"><path fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path fill="none" stroke="#fff" stroke-width="1.8" d="M-13.7,-53.7 13.7,-53.7 13.7,-23.7 39.7,-38.7 53.4,-15.0 27.4,-0.0 53.4,15.0 39.7,38.7 13.7,23.7 13.7,53.7 -13.7,53.7 -13.7,23.7 -39.7,38.7 -53.4,15.0 -27.4,0.0 -53.4,-15.0 -39.7,-38.7 -13.7,-23.7z"/><g transform="scale(.9)" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M -3.5,-42 C -3.5,-48 3.5,-48 3.5,-42 L 1.5,44 Q 0,49 -1.5,44 Z"/><path d="M -4,-12 C -10,-17 -13,-23 -11,-29 C -10,-35 -4,-38 1,-36 C 5,-35 4,-32 1,-31 C -3,-30 -7,-29 -6,-24 C -6,-21 -5,-19 -4,-18 Z"/><path d="M 3.5,-15 C 10,-9 12,-3 7,3 C 3,8 -5,8 -4,15 C -10,10 -8,5 -3,1 C 3,-3 5,-7 3.5,-15 Z"/><path d="M 2.8,13 C 8,19 7,24 2,28 C -2,31 -4,32 -3,37 C -8,31 -5,26 -1,23 C 3,20 4,17 2.8,13 Z"/><path d="M 2,37 C 6,41 4,45 0,47 C 2,43 3,40 2,37 Z"/><ellipse cx="-0.3" cy="-34.5" rx="1.15" ry="0.7" fill="#1d4ed8" stroke="none"/></g></svg>';
   var STAR_W = STAR.replace(/#1d4ed8/g, '#ffffff').replace('fill="none" stroke="#fff"', 'fill="none" stroke="#1d4ed8"').replace(/fill="#fff"/g, 'fill="#1d4ed8"');
+
   var params = new URLSearchParams(location.search);
-  var view = params.get('view') || 'solo';   // solo 單機｜audience 投影機畫面｜presenter 簡報者檢視
   var deck = null;
   try { deck = JSON.parse(localStorage.getItem('ems_deck') || 'null'); } catch (e) {}
-  var root = document.getElementById('root');
-  if (!deck || !deck.slides || !deck.slides.length) {
-    root.innerHTML = '<div class="nodeck"><i class="fa-solid fa-person-chalkboard" style="font-size:48px"></i>找不到簡報資料<br>請回平台，從右下角自己的名字 →「會議簡報」開啟<a href="/">回到平台</a></div>';
-    return;
-  }
-  var N = deck.slides.length, cur = Math.max(0, Math.min(N - 1, parseInt(params.get('i') || '0', 10) || 0));
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var fmt = function (n) { n = Math.round(Number(n || 0) * 10) / 10; return n.toLocaleString('zh-TW'); };
   var delta = function (d, unit) {
@@ -235,7 +1172,7 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
     shifts: function (s, i) {
       var body = s.days.map(function (d) {
         var c = d.p >= 100 ? '#059669' : d.p >= 50 ? '#d97706' : '#e11d48';
-        return '<div class="card cd"><div class="w">' + esc(d.wd) + '</div><div class="d num">' + esc(d.md) + '</div><div class="ring" style="--p:' + d.p + ';--c:' + c + '"><span class="num" style="color:' + c + '">' + d.p + '%</span></div><div class="g" style="color:' + c + '">' + esc(d.gap) + '</div></div>';
+        return '<div class="card cd"><div class="w">' + esc(d.wd) + '</div><div class="d num">' + esc(d.md) + '</div><div class="xring" style="--p:' + d.p + ';--c:' + c + '"><span class="num" style="color:' + c + '">' + d.p + '%</span></div><div class="g" style="color:' + c + '">' + esc(d.gap) + '</div></div>';
       }).join('');
       return '<div class="slide">' + head(i, '未來一週排班', '每天 08–24 時的排班覆蓋率，紅色的時段還需要人') + '<div class="body"><div class="cov">' + body + '</div></div></div>';
     },
@@ -301,144 +1238,214 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
       return '<div class="slide">' + head(i, '教育訓練', '') + '<div class="body" style="top:300px"><div class="card trn">' + (s.tag ? '<div class="tg">' + esc(s.tag) + '</div>' : '') + '<h2>' + esc(s.title || '教育訓練') + '</h2><p>' + esc(s.content || '') + '</p>' + (s.link ? '<div class="lk"><i class="fa-solid fa-link"></i> ' + esc(s.link) + '</div>' : '') + '</div></div></div>';
     },
   };
-  var html = function (i) { var s = deck.slides[i]; return (R[s.type] || R.end)(s, i); };
-  // 把 1920×1080 的投影片縮放到容器
-  var fit = function (box, el) {
-    var w = box.clientWidth, h = box.clientHeight, k = Math.min(w / 1920, h / 1080);
-    el.style.transform = 'translate(' + (w - 1920 * k) / 2 + 'px,' + (h - 1080 * k) / 2 + 'px) scale(' + k + ')';
-  };
-  var mount = function (box, i) { box.innerHTML = i < N ? html(i) : '<div class="slide endsl" style="background:#111827"><p>簡報結束</p></div>'; var el = box.firstChild; fit(box, el); };
-  var toast = function (t, ms) { var el = document.getElementById('toast'); el.innerHTML = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, ms || 4000); };
 
-  // ===== 兩個視窗同步 =====
-  var ch = ('BroadcastChannel' in window) ? new BroadcastChannel('ems-deck') : null;
-  var black = false;
-  var send = function (m) { if (ch) ch.postMessage(m); };
-  var go = function (i, fromRemote) {
-    cur = Math.max(0, Math.min(N, i));
-    render();
-    if (!fromRemote) send({ t: 'go', i: cur, black: black });
-  };
-  var setBlack = function (on, fromRemote) { black = on; document.getElementById('black').classList.toggle('on', on && view !== 'presenter'); if (!fromRemote) send({ t: 'go', i: cur, black: black }); render(); };
-  if (ch) ch.onmessage = function (e) {
-    var m = e.data || {};
-    if (m.t === 'go') { black = !!m.black; document.getElementById('black').classList.toggle('on', black && view !== 'presenter'); go(m.i, true); }
-    if (m.t === 'hello' && view !== 'audience') send({ t: 'go', i: cur, black: black });
-    if (m.t === 'bye' && view === 'audience') { /* 簡報者關掉了，投影畫面留著 */ }
-    if (m.t === 'close' && view === 'audience') { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); window.close(); }
-  };
+  var N = 0;
+  var hide = function () {};
+  Vue.createApp({
+    setup: function () {
+      var ref = Vue.ref, computed = Vue.computed, onMounted = Vue.onMounted, nextTick = Vue.nextTick;
+      var view = ref(params.get('view') || 'solo');
+      var reg = (deck && deck.regular) || {};
+      // ===== 常訓系統原版投影片用的資料 =====
+      var squadFull = reg.squadFull || ((deck && deck.squad) || '') + '義消救護分隊';
+      var chiefPhoto = reg.chiefPhoto || '';
+      var chiefName = reg.chiefName || '從缺', chiefTerms = reg.chiefTerms || [], chiefHonors = reg.chiefHonors || [];
+      var selectedTraining = ref({ id: reg.month || 1, dateStr: reg.dateStr || '', dayStr: reg.dayStr || '', meeting: reg.meeting || {} });
+      var selectedYear = ref(String(reg.dutyYear || new Date().getFullYear()));
+      var pptMonth = String(reg.month || '常');
+      var coverHexagons = [
+        { text: pptMonth, gradient: 'from-amber-300 to-orange-500', shadow: 'shadow-orange-500/50' },
+        { text: '月', gradient: 'from-cyan-300 to-blue-600', shadow: 'shadow-blue-500/50' },
+        { text: '常', gradient: 'from-rose-300 to-red-600', shadow: 'shadow-red-500/50' },
+        { text: '訓', gradient: 'from-violet-300 to-purple-700', shadow: 'shadow-purple-500/50' }];
+      var pptBirthdays = reg.birthdays || [], pptBirthdayRange = reg.birthdayRange || '';
+      var monthlyMissions = reg.missions || [];
+      var missionColors = ['from-cyan-400 to-blue-600', 'from-emerald-400 to-teal-600', 'from-orange-400 to-amber-600', 'from-rose-400 to-pink-600', 'from-purple-400 to-violet-600'];
+      var dynamicRosterGroups = reg.rosterGroups || [];
+      var processedDutyStats = reg.dutyStats || [];
+      var getCellClass = function (val, mIdx) {
+        var cm = parseInt(selectedTraining.value && selectedTraining.value.id) || 1;
+        if (val === '請假') return 'text-rose-400 font-bold tracking-widest text-[10px] md:text-base';
+        var num = parseInt(val) || 0;
+        if (num === 0 && mIdx < cm) return 'text-red-500 font-black drop-shadow-[0_0_8px_rgba(239,68,68,0.8)]';
+        if (num === 0) return 'text-slate-600';
+        if (num >= 20) return 'text-cyan-300 font-bold';
+        return 'text-slate-200';
+      };
+      var trainingList = reg.trainingList || [], nextTrainingId = reg.nextTrainingId || null;
+      var pptTeamItems = reg.team || [], pptPolicyItems = reg.policy || [], pptAdhocItems = reg.adhoc || [];
+      var orgChartData = reg.org || { squads: [] };
+      var training = reg.training || {};
+      var danmakus = ref([]);
+      var isCandleBlown = ref(false);
+      var blowCandle = function () {
+        if (isCandleBlown.value) return; isCandleBlown.value = true;
+        setTimeout(function () { var id = Date.now(); danmakus.value.push({ id: id, text: '🎉 生日快樂！！！', style: { color: '#fff', fontSize: '60px', top: '40%', animationDuration: '5s' } }); setTimeout(function () { danmakus.value = danmakus.value.filter(function (d) { return d.id !== id; }); }, 5000); }, 300);
+      };
+      var triggerDanmaku = function () {
+        var texts = ['分隊長連任！', '恭喜連任！', '太神啦！', '帥氣分隊長'];
+        var id = Date.now() + Math.random();
+        danmakus.value.push({ id: id, text: texts[Math.floor(Math.random() * texts.length)], style: { color: '#FFD700', fontSize: '50px', top: (Math.random() * 80 + 10) + '%', animationDuration: '4s' } });
+        setTimeout(function () { danmakus.value = danmakus.value.filter(function (d) { return d.id !== id; }); }, 4000);
+      };
+      var isAwardOpen = ref(false), awardData = ref({ name: '', hours: 0 });
+      var showAward = function (name, hours) { awardData.value = { name: name, hours: parseInt(hours) || 0 }; isAwardOpen.value = true; };
+      var closeAward = function () { isAwardOpen.value = false; };
 
-  var render, audWin = null, tick = null;
-  function build() {
-  if (view === 'presenter') {
-    root.innerHTML = '<div class="pv' + (audWin ? ' wh' : '') + '"><div class="top"><div><i class="fa-solid fa-person-chalkboard"></i> 簡報者檢視・' + esc(deck.meeting) + '</div><div class="tm num" id="tm">00:00</div><div class="ck num" id="ck"></div></div>' +
-      '<div class="now" id="now"></div><div class="side"><div><div class="lbl">下一張</div><div class="next" id="nx"></div></div><div style="display:flex;flex-direction:column;min-height:0"><div class="lbl">講稿提示</div><div class="notes" id="nt"></div></div></div>' +
-      (audWin ? '<div class="hint"><i class="fa-solid fa-display"></i><div><b>投影畫面開在另一個視窗</b>：請把它拖到投影機的畫面上，在投影片上<b>點兩下</b>（或按 F）變全螢幕。</div><button id="hb">顯示投影視窗</button></div>' : '') + '<div class="ctl"><button id="bp"><i class="fa-solid fa-chevron-left"></i>上一張</button><div class="pgx num" id="pg"></div><button class="main" id="bn">下一張<i class="fa-solid fa-chevron-right"></i></button><button id="bb"><i class="fa-solid fa-moon"></i>黑畫面</button><button id="br"><i class="fa-solid fa-rotate-left"></i>計時歸零</button><button id="bx"><i class="fa-solid fa-xmark"></i>結束簡報</button></div></div>';
-    var t0 = Date.now();
-    clearInterval(tick); tick = setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); document.getElementById('tm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); document.getElementById('ck').textContent = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }); }, 500);
-    render = function () {
-      mount(document.getElementById('now'), cur); mount(document.getElementById('nx'), cur + 1);
-      var s = deck.slides[cur]; document.getElementById('nt').innerHTML = esc((s && s.notes) || '（這張沒有提示）').replace(/\n/g, '<br>');
-      document.getElementById('pg').textContent = Math.min(cur + 1, N) + ' / ' + N;
-      document.getElementById('bb').style.background = black ? '#b45309' : '';
-    };
-    document.getElementById('bp').onclick = function () { go(cur - 1); };
-    document.getElementById('bn').onclick = function () { go(cur + 1); };
-    document.getElementById('bb').onclick = function () { setBlack(!black); };
-    document.getElementById('br').onclick = function () { t0 = Date.now(); };
-    document.getElementById('bx').onclick = function () { send({ t: 'close' }); window.close(); setTimeout(function () { location.href = '/'; }, 200); };
-    var hb = document.getElementById('hb'); if (hb) hb.onclick = function () { try { audWin && audWin.focus(); } catch (e) {} };
-    window.addEventListener('beforeunload', function () { send({ t: 'bye' }); });
-    send({ t: 'hello' });
-  } else {
-    root.innerHTML = '<div class="stagewrap" id="st"></div>' + (view === 'solo' ? '<div class="bar-ui" id="ui"><button id="bp" title="上一張（←）"><i class="fa-solid fa-chevron-left"></i></button><span class="pgx num" id="pg"></span><button id="bn" title="下一張（→）"><i class="fa-solid fa-chevron-right"></i></button><button id="bf" title="全螢幕（F）"><i class="fa-solid fa-expand"></i>全螢幕</button><button class="main" id="bd"><i class="fa-solid fa-display"></i>延伸雙螢幕</button><button id="bx" title="關閉"><i class="fa-solid fa-xmark"></i></button></div>' : '');
-    var st = document.getElementById('st');
-    render = function () { mount(st, cur); var pg = document.getElementById('pg'); if (pg) pg.textContent = Math.min(cur + 1, N) + ' / ' + N; };
-    if (view === 'solo') st.addEventListener('click', function () { go(cur + 1); });
-    if (ch && view === 'audience') {
-      send({ t: 'hello' });
-    }
-    if (view === 'solo') {
-      var ui = document.getElementById('ui'), hideT;
-      var wake = function () { ui.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(function () { ui.classList.add('hide'); }, 2500); };
-      document.addEventListener('mousemove', wake); document.addEventListener('touchstart', wake); wake();
-      ui.addEventListener('click', function (e) { e.stopPropagation(); });
-      document.getElementById('bp').onclick = function () { go(cur - 1); };
-      document.getElementById('bn').onclick = function () { go(cur + 1); };
-      document.getElementById('bf').onclick = function () { toggleFs(); };
-      document.getElementById('bx').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function () { location.href = '/'; }, 200); };
-      document.getElementById('bd').onclick = extend;
-    }
-  }
-  }
-  build();
-  var toggleFs = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {}); };
-
-  // ===== 延伸雙螢幕 =====
-  // 支援的瀏覽器（Chrome / Edge）：這個視窗全螢幕到投影機，另外開一個「簡報者檢視」在筆電螢幕
-  // 其他瀏覽器：另開一個投影視窗，拖到投影機後按 F 全螢幕
-  async function extend() {
-    var feat = function (sc) { return 'popup=yes,left=' + (sc.availLeft || 0) + ',top=' + (sc.availTop || 0) + ',width=' + (sc.availWidth || 1280) + ',height=' + (sc.availHeight || 800); };
-    if ('getScreenDetails' in window) {
-      var st = 'prompt';
-      try { st = (await navigator.permissions.query({ name: 'window-management' })).state; } catch (e) {}
-      if (st === 'prompt') {
-        // 第一次：先讓瀏覽器問權限。問完之前那一下點擊已經失效，所以請使用者再按一次
-        try { await window.getScreenDetails(); toast('✅ 已允許。請<b>再按一次「延伸雙螢幕」</b>，投影片就會自動放到投影機。', 8000); }
-        catch (e) { toast('沒有允許「視窗管理」，改用手動方式：等一下把投影視窗拖到投影機。<br>想改成自動：點網址列左邊的<b>鎖頭／設定圖示</b> →「視窗管理」→ 允許。', 9000); manual(); }
-        return;
+      // ===== 投影片順序（跟常訓系統一樣，中間插入平台統計）=====
+      var slides = [];
+      var add = function (key, label, notes, extra) { var o = { key: key, label: label, notes: notes || '' }; if (extra) for (var k in extra) o[k] = extra[k]; slides.push(o); };
+      if (deck) {
+        add('cover', '封面', '開場：' + (deck.meeting || '') + (deck.when ? '，' + deck.when : '') + '。');
+        if (pptBirthdays.length) add('birthday', '壽星', '祝 ' + pptBirthdays.map(function (b) { return b.name; }).join('、') + ' 生日快樂！可以點蛋糕吹蠟燭。');
+        add('div1', '過場：主席報告', '接下來請分隊長報告。');
+        add('chair', '分隊長報告', (reg.meeting && reg.meeting.chairman) || '本日無報告事項');
+        add('div2', '過場：隊務報告', '隊務報告。');
+        (reg.stats || []).forEach(function (st) { add('x-' + st.type, ({ kpi: '工作總覽', rank: '協勤時數排行', groups: '各小隊時數', cases: '救護案件', upcoming: '接下來的公差與會議', shifts: '未來一週排班', certs: '證照到期', thanks: '感謝夥伴' })[st.type] || st.type, st.notes, { stat: st }); });
+        add('missions', '公差支援名單', monthlyMissions.length ? '上個月共 ' + monthlyMissions.length + ' 場公差，感謝支援的夥伴。' : '上個月沒有公差。');
+        add('roster', '公差輪值順序', '公差輪值順序：次數少的夥伴，下次公差請優先支援。');
+        add('dutystats', '年度時數統計', '點名字可以看年度時數頒獎畫面。');
+        if (trainingList.length) add('trainlist', '常訓日期總覽', '今年的常訓／會議日期。');
+        add('teamitems', '隊務報告', pptTeamItems.map(function (x, k) { return (k + 1) + '. ' + (x.title || '') + ' ' + (x.text || ''); }).join('\n') || '本月無隊務報告內容。');
+        add('org', '組織圖', '分隊組織。');
+        if (training && (training.title || training.content)) add('training', '教育訓練', '教育訓練：' + (training.title || ''));
+        add('div3', '過場：政令宣達', '政令宣達。');
+        add('policy', '政令宣達', pptPolicyItems.map(function (x, k) { return (k + 1) + '. ' + (x.title || '') + ' ' + (x.text || ''); }).join('\n') || '本日無政令宣達事項。');
+        add('div4', '過場：臨時動議', '臨時動議。');
+        add('adhoc', '臨時動議', pptAdhocItems.map(function (x, k) { return (k + 1) + '. ' + (x.title || '') + ' ' + (x.text || ''); }).join('\n') || '請大家提出臨時動議。');
+        add('end', '謝謝大家', '報告完畢，散會。');
       }
-      if (st === 'granted') {
-        try {
-          var sd = await window.getScreenDetails();
-          var here = sd.currentScreen, other = sd.screens.find(function (x) { return x !== here; });
-          if (!other) { toast('只偵測到一個螢幕。<br>請先接上投影機，按 <b>Windows 鍵 + P</b> 選「<b>延伸</b>」，再按一次這個按鈕。', 8000); return; }
-          await document.documentElement.requestFullscreen({ screen: other });
-          view = 'audience';
-          var bar = document.getElementById('ui'); if (bar) bar.remove();
-          var w = window.open(location.pathname + '?view=presenter&i=' + cur, 'emsPresenter', feat(here));
-          if (!w) toast('投影機已經全螢幕，但「簡報者檢視」視窗被擋住了。請允許這個網站開啟彈出式視窗，再按 Esc 重來。', 9000);
-          return;
-        } catch (e) {
-          toast('自動放到投影機失敗（' + esc(e && (e.name || e.message) || e) + '），改用手動方式。', 7000);
-          manual(); return;
+      N = slides.length;
+      var statHtml = function (s) { var i = slides.indexOf(s); var f = R[s.stat.type]; return f ? f(s.stat, i) : ''; };
+
+      // ===== 換頁與兩個視窗同步 =====
+      var cur = ref(Math.max(0, Math.min(N - 1, parseInt(params.get('i') || '0', 10) || 0)));
+      var black = ref(false), audWin = ref(null), isFs = ref(!!document.fullscreenElement), uiHide = ref(false), toastMsg = ref('');
+      var ch = ('BroadcastChannel' in window) ? new BroadcastChannel('ems-deck') : null;
+      var send = function (m) { if (ch && view.value !== 'embed') ch.postMessage(m); };
+      var swiper = null, remote = false;
+      var toast = function (t, ms) { toastMsg.value = t; clearTimeout(toast.t); toast.t = setTimeout(function () { toastMsg.value = ''; }, ms || 4000); };
+      var go = function (i, fromRemote) {
+        i = Math.max(0, Math.min(N - 1, i));
+        cur.value = i;
+        if (swiper && swiper.activeIndex !== i) { remote = !!fromRemote; swiper.slideTo(i); remote = false; }
+        if (view.value === 'presenter') postFrames();
+        if (!fromRemote) send({ t: 'go', i: i, black: black.value });
+      };
+      var setBlack = function (on, fromRemote) { black.value = on; if (!fromRemote) send({ t: 'go', i: cur.value, black: on }); };
+      var sendFx = function (w) { send({ t: 'fx', w: w }); };
+      if (ch) ch.onmessage = function (e) {
+        var m = e.data || {};
+        if (m.t === 'go') { black.value = !!m.black; go(m.i, true); }
+        if (m.t === 'hello' && view.value !== 'audience') send({ t: 'go', i: cur.value, black: black.value });
+        if (m.t === 'fx' && view.value !== 'presenter') { if (m.w === 'candle') blowCandle(); else triggerDanmaku(); }
+        if (m.t === 'close' && view.value === 'audience') { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); window.close(); }
+      };
+      // 預覽（給簡報者檢視用的小畫面）：由上層視窗指定第幾張
+      window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.emsGoto != null) { var i = e.data.emsGoto; if (i >= N) { document.body.style.opacity = '0'; return; } document.body.style.opacity = '1'; cur.value = i; if (swiper) swiper.slideTo(i, 0); } });
+
+      // ===== 簡報者檢視 =====
+      var embedSrc = location.pathname + '?view=embed';
+      var nowF = ref(null), nextF = ref(null), nowBox = ref(null), nextBox = ref(null);
+      var t0 = ref(Date.now()), timer = ref('00:00'), clock = ref('');
+      var postFrames = function () {
+        try { nowF.value && nowF.value.contentWindow.postMessage({ emsGoto: cur.value }, location.origin); } catch (e) {}
+        try { nextF.value && nextF.value.contentWindow.postMessage({ emsGoto: cur.value + 1 }, location.origin); } catch (e) {}
+      };
+      var fitFrames = function () {
+        [[nowBox.value, nowF.value], [nextBox.value, nextF.value]].forEach(function (p) {
+          var box = p[0], f = p[1]; if (!box || !f) return; var w = box.parentNode.clientWidth, h = box.parentNode.clientHeight, k = Math.min(w / 1920, h / 1080);
+          f.style.transform = 'scale(' + k + ')'; box.style.width = 1920 * k + 'px'; box.style.height = 1080 * k + 'px';
+        });
+      };
+      var focusAud = function () { try { audWin.value && audWin.value.focus(); } catch (e) {} };
+      var endShow = function () { send({ t: 'close' }); window.close(); setTimeout(function () { location.href = '/'; }, 200); };
+
+      // ===== 全螢幕與延伸雙螢幕 =====
+      var toggleFs = function () { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {}); };
+      var closeDeck = function () { if (view.value === 'audience') return; if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); send({ t: 'close' }); window.close(); setTimeout(function () { location.href = '/'; }, 200); };
+      var feat = function (sc) { return 'popup=yes,left=' + (sc.availLeft || 0) + ',top=' + (sc.availTop || 0) + ',width=' + (sc.availWidth || 1280) + ',height=' + (sc.availHeight || 800); };
+      var manual = function () {
+        var a = window.open(location.pathname + '?view=audience&i=' + cur.value, 'emsAudience', 'popup=yes,width=1280,height=720');
+        if (!a) { toast('彈出式視窗被擋住了，請允許這個網站開啟彈出式視窗，再按一次。', 7000); return; }
+        if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
+        location.replace(location.pathname + '?view=presenter&i=' + cur.value + '&aud=1');
+      };
+      var extend = async function () {
+        if ('getScreenDetails' in window && typeof window.getScreenDetails === 'function') {
+          var st = 'prompt';
+          try { st = (await navigator.permissions.query({ name: 'window-management' })).state; } catch (e) {}
+          if (st === 'prompt') {
+            try { await window.getScreenDetails(); toast('✅ 已允許。請<b>再按一次「延伸雙螢幕」</b>，投影片就會自動放到投影機。', 8000); }
+            catch (e) { toast('沒有允許「視窗管理」，改用手動方式：把投影視窗拖到投影機。', 8000); manual(); }
+            return;
+          }
+          if (st === 'granted') {
+            try {
+              var sd = await window.getScreenDetails();
+              var here = sd.currentScreen, other = sd.screens.find(function (x) { return x !== here; });
+              if (!other) { toast('只偵測到一個螢幕。<br>請先接上投影機，按 <b>Windows 鍵 + P</b> 選「<b>延伸</b>」，再按一次這個按鈕。', 8000); return; }
+              await document.documentElement.requestFullscreen({ screen: other });
+              view.value = 'audience';
+              var w = window.open(location.pathname + '?view=presenter&i=' + cur.value, 'emsPresenter', feat(here));
+              if (!w) toast('投影機已經全螢幕，但「簡報者檢視」視窗被擋住了。請允許彈出式視窗，再按 Esc 重來。', 9000);
+              return;
+            } catch (e) { toast('自動放到投影機失敗（' + ((e && (e.name || e.message)) || e) + '），改用手動方式。', 7000); manual(); return; }
+          }
+          toast('「視窗管理」權限被封鎖了，改用手動方式。<br>想改成自動：點網址列左邊的<b>鎖頭／設定圖示</b> →「視窗管理」→ 允許。', 9000);
         }
-      }
-      toast('「視窗管理」權限被封鎖了，改用手動方式。<br>想改成自動：點網址列左邊的<b>鎖頭／設定圖示</b> →「視窗管理」→ 允許。', 9000);
-    }
-    manual();
-  }
-  // 手動：另開投影視窗（使用者拖到投影機、點兩下全螢幕），這個視窗原地變成簡報者檢視
-  function manual() {
-    var a = window.open(location.pathname + '?view=audience&i=' + cur, 'emsAudience', 'popup=yes,width=1280,height=720');
-    if (!a) { toast('彈出式視窗被擋住了，請允許這個網站開啟彈出式視窗，再按一次。', 7000); return; }
-    audWin = a; view = 'presenter';
-    if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
-    build(); render();
-    try { a.focus(); } catch (e) {}
-  }
-  if (view === 'audience' && !document.fullscreenElement) {
-    var guide = document.createElement('div');
-    guide.className = 'guide';
-    guide.innerHTML = '<div><i class="fa-solid fa-up-down-left-right"></i><b>這是投影畫面</b><p>① 用滑鼠按住這個視窗的上緣，拖到<b>投影機</b>的畫面上<br>② 在畫面上<b>點兩下</b>（或按 F）變全螢幕</p><small>換頁請在筆電的「簡報者檢視」操作</small></div>';
-    document.body.appendChild(guide);
-    document.addEventListener('fullscreenchange', function () { guide.style.display = document.fullscreenElement ? 'none' : ''; });
-    document.addEventListener('dblclick', toggleFs);
-  }
+        manual();
+      };
 
-  // ===== 鍵盤／簡報筆 =====
-  document.addEventListener('keydown', function (e) {
-    var k = e.key;
-    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n'].indexOf(k) >= 0) { e.preventDefault(); go(cur + 1); }
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'p'].indexOf(k) >= 0) { e.preventDefault(); go(cur - 1); }
-    else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
-    else if (k === 'f' || k === 'F' || k === 'F5') { e.preventDefault(); toggleFs(); }
-    else if (k === 'b' || k === 'B' || k === '.') setBlack(!black);
-    else if (k === 'Escape' && black) setBlack(false);
-  });
-  window.addEventListener('resize', function () { render(); });
-  render();
-  if (view === 'solo') setTimeout(function () { toast('← → 或點畫面換頁・F 全螢幕・接投影機請按「延伸雙螢幕」', 4500); }, 400);
+      onMounted(function () {
+        var setK = function () { document.documentElement.style.setProperty('--k', Math.min(innerWidth / 1920, innerHeight / 1080)); };
+        setK(); window.addEventListener('resize', function () { setK(); fitFrames(); });
+        document.addEventListener('fullscreenchange', function () { isFs.value = !!document.fullscreenElement; });
+        if (!deck) return;
+        if (view.value === 'presenter') {
+          if (params.get('aud')) { try { audWin.value = window.open('', 'emsAudience'); } catch (e) {} }
+          setInterval(function () { var s = Math.floor((Date.now() - t0.value) / 1000); timer.value = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); clock.value = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }); }, 500);
+          nextTick(function () { fitFrames(); [nowF.value, nextF.value].forEach(function (f) { if (f) f.addEventListener('load', function () { setTimeout(postFrames, 300); }); }); });
+          send({ t: 'hello' });
+        } else {
+          nextTick(function () {
+            swiper = new Swiper('.pptSwiper', { initialSlide: cur.value, speed: view.value === 'embed' ? 0 : 300, allowTouchMove: view.value !== 'embed',
+              pagination: { el: '.swiper-pagination', clickable: true }, keyboard: { enabled: view.value !== 'embed', pageUpDown: true } });
+            swiper.on('slideChange', function () { cur.value = swiper.activeIndex; if (!remote) send({ t: 'go', i: cur.value, black: black.value }); });
+            if (view.value === 'audience') send({ t: 'hello' });
+          });
+          if (view.value === 'solo') {
+            var hideT; var wake = function () { uiHide.value = false; clearTimeout(hideT); hideT = setTimeout(function () { uiHide.value = true; }, 2500); };
+            document.addEventListener('mousemove', wake); document.addEventListener('touchstart', wake); wake();
+            setTimeout(function () { toast('← → 換頁・F 全螢幕・接投影機請按「延伸雙螢幕」', 4500); }, 600);
+          }
+          if (view.value === 'audience') document.addEventListener('dblclick', toggleFs);
+        }
+        document.addEventListener('keydown', function (e) {
+          var k = e.key;
+          if (view.value === 'embed') return;
+          if (view.value === 'presenter') {
+            if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(k) >= 0) { e.preventDefault(); go(cur.value + 1); }
+            else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(k) >= 0) { e.preventDefault(); go(cur.value - 1); }
+          }
+          if (k === 'f' || k === 'F' || k === 'F5') { e.preventDefault(); toggleFs(); }
+          else if (k === 'b' || k === 'B' || k === '.') setBlack(!black.value);
+          else if (k === 'Escape' && black.value) setBlack(false);
+          else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
+        });
+      });
+
+      return { view: view, deck: deck, slides: slides, cur: cur, black: black, audWin: audWin, isFs: isFs, uiHide: uiHide, toastMsg: toastMsg,
+        go: go, setBlack: setBlack, sendFx: sendFx, statHtml: statHtml, toggleFs: toggleFs, extend: extend, closeDeck: closeDeck, closePpt: closeDeck,
+        embedSrc: embedSrc, nowF: nowF, nextF: nextF, nowBox: nowBox, nextBox: nextBox, t0: t0, timer: timer, clock: clock, focusAud: focusAud, endShow: endShow,
+        squadFull: squadFull, chiefPhoto: chiefPhoto, chiefName: chiefName, chiefTerms: chiefTerms, chiefHonors: chiefHonors, selectedTraining: selectedTraining, selectedYear: selectedYear,
+        coverHexagons: coverHexagons, pptBirthdays: pptBirthdays, pptBirthdayRange: pptBirthdayRange, monthlyMissions: monthlyMissions, missionColors: missionColors,
+        dynamicRosterGroups: dynamicRosterGroups, processedDutyStats: processedDutyStats, getCellClass: getCellClass, trainingList: trainingList, nextTrainingId: nextTrainingId,
+        pptTeamItems: pptTeamItems, pptPolicyItems: pptPolicyItems, pptAdhocItems: pptAdhocItems, orgChartData: orgChartData, training: training,
+        danmakus: danmakus, isCandleBlown: isCandleBlown, blowCandle: blowCandle, triggerDanmaku: triggerDanmaku,
+        isAwardOpen: isAwardOpen, awardData: awardData, showAward: showAward, closeAward: closeAward };
+    }
+  }).mount('#app');
 })();
 </script>
 </body>

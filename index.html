@@ -2824,6 +2824,12 @@
                 <div class="flex gap-2"><input v-model="agendaForm.training.title" class="ag-in t flex-1" placeholder="訓練主題"><input v-model="agendaForm.training.tag" class="ag-in t" style="width:34%" placeholder="類別"></div>
                 <textarea v-model="agendaForm.training.content" rows="3" class="ag-in" placeholder="訓練內容"></textarea>
                 <input v-model="agendaForm.training.link" class="ag-in" placeholder="教材連結（選填）">
+                <div class="ag-h"><i class="fa-solid fa-medal" style="color:#e11d48"></i>分隊長經歷／榮譽<em>一行一項，選填</em></div>
+                <textarea v-model="agendaForm.chiefTerms" rows="2" class="ag-in" placeholder="經歷，例如：第六屆救護分隊長"></textarea>
+                <textarea v-model="agendaForm.chiefHonors" rows="3" class="ag-in" placeholder="榮譽，例如：109年救護楷模"></textarea>
+                <input v-model="agendaForm.chiefPhoto" class="ag-in" placeholder="分隊長照片網址（選填）">
+                <div class="ag-h"><i class="fa-solid fa-sitemap" style="color:#475569"></i>組織圖<em>選填</em></div>
+                <div class="flex gap-2"><input v-model="agendaForm.coordinator" class="ag-in t flex-1" placeholder="志工承辦人"><input v-model="agendaForm.advisor" class="ag-in t flex-1" placeholder="顧問"></div>
                 <div class="ag-h"><i class="fa-solid fa-people-group" style="color:#475569"></i>值班小隊<em>選填</em></div>
                 <input v-model="agendaForm.dutyTeam" class="ag-in" placeholder="例如：第三小隊">
                 <div class="afs-btns" style="position:sticky;bottom:0;background:#fff;padding-top:10px"><button class="sec" @click="agendaOpen = false">取消</button><button class="pri" :disabled="agendaBusy === 'save'" @click="saveAgenda">{{ agendaBusy === 'save' ? '儲存中…' : '儲存' }}</button></div>
@@ -9212,7 +9218,40 @@ const goToConfirmStep = (onlyShift = false) => {
                 if (topH.length) slides.push({ type: 'thanks', hours: topH, cases: topC, notes: '感謝 ' + topH.map((x) => x.n).join('、') + (topC.length ? '，以及案件最多的 ' + topC[0].n : '') + '，請大家給他們掌聲！' });
                 slides.push({ type: 'end', adhoc: !(ag.adhoc || []).length, notes: (ag.adhoc || []).length ? '報告完畢，散會。' : '臨時動議，散會。' });
                 const wdl = meetDate ? Number(meetDate.slice(5, 7)) + '/' + Number(meetDate.slice(8, 10)) + ' ' + getWeekday(meetDate) + (mt.startTime ? ' ' + mt.startTime : '') + (mt.location ? '・' + mt.location : '') : '';
-                return { v: 2, squad: currentSquadName.value || '', meeting: mt ? (mt.title || mM + ' 月分隊會議') : meetM + ' 月分隊會議', when: wdl, mLabel: M + ' 月', ym, range: Y + '/' + p2(M) + '/01 – ' + p2(M) + '/' + last, made: new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, -3), slides };
+                // ===== 常訓系統（原版投影片）要用的資料 =====
+                const sq = currentSquadName.value || '';
+                const isHS = sq.includes('海山');
+                const cwd = (d) => '(' + '日一二三四五六'[new Date(d + 'T00:00:00').getDay()] + ')';
+                const chiefName = byT('分隊長')[0] || '從缺';
+                const lines = (x) => String(x || '').split('\n').map((l) => l.trim()).filter(Boolean);
+                const chiefTerms = lines(ag.chiefTerms).length ? lines(ag.chiefTerms) : (isHS && chiefName === '陳政龍' ? ['第四屆、第五屆救護分隊長', '第六屆救護分隊長'] : []);
+                const chiefHonors = lines(ag.chiefHonors).length ? lines(ag.chiefHonors) : (isHS && chiefName === '陳政龍' ? ['113年救護菁英(差點鳳凰獎)', '109年救護楷模', '102年救護技術評比EMT-1第一名'] : []);
+                const cards = (ag.cards || []);
+                const meetingObj = { chairman: ag.chairman || '', c1Title: (cards[0] || {}).title || '同仁嘉勉', c1Text: (cards[0] || {}).text || '', c2Title: (cards[1] || {}).title || '中隊報告', c2Text: (cards[1] || {}).text || '', c3Title: (cards[2] || {}).title || '救護須知', c3Text: (cards[2] || {}).text || '' };
+                const missions = dutiesM.map((t) => ({ dateStr: Number(t.date.slice(5, 7)) + '月' + Number(t.date.slice(8, 10)) + '日', task: t.title || '公差', names: namesOf(t) }));
+                const GCOL = { '幹部': 'from-purple-500 to-indigo-600', '第一小隊': 'from-amber-400 to-orange-500', '第二小隊': 'from-rose-400 to-red-500', '第三小隊': 'from-cyan-400 to-blue-500', '第四小隊': 'from-emerald-400 to-teal-600', '第五小隊': 'from-fuchsia-400 to-pink-600' };
+                const rosterGroups = Object.keys(GCOL).map((g) => { const ppl = active.filter((m) => m.duty_group === g).sort((a, b) => getTitleWeight(a.duty_title) - getTitleWeight(b.duty_title) || a.姓名.localeCompare(b.姓名, 'zh-TW'));
+                    return { name: g, color: GCOL[g], num: ppl.reduce((n, m) => n + (parseInt(m.duty_count) || 0), 0), people: ppl.map((m) => ({ 姓名: m.姓名, duty_title: m.duty_title || '隊員', duty_count: parseInt(m.duty_count) || 0 })) }; }).filter((g) => g.people.length);
+                const dutyStats = active.slice().sort((a, b) => ((gOrder.indexOf(a.duty_group) + 1 || 99) - (gOrder.indexOf(b.duty_group) + 1 || 99)) || getTitleWeight(a.duty_title) - getTitleWeight(b.duty_title) || a.姓名.localeCompare(b.姓名, 'zh-TW'))
+                    .map((m) => { const row = { name: m.姓名 }; let tot = 0; for (let i = 1; i <= 12; i++) { if (isMonthOnLeave(m, i)) { row['m' + i] = '請假'; continue; } const h = r1((yHrs[m.姓名] || {})[i] || 0); row['m' + i] = h; tot += h; } row.total = r1(tot); return row; });
+                const TCLS = { '第一小隊': 'bg-blue-50 text-blue-600', '第二小隊': 'bg-emerald-50 text-emerald-600', '第三小隊': 'bg-orange-50 text-orange-600', '第四小隊': 'bg-rose-50 text-rose-600', '第五小隊': 'bg-purple-50 text-purple-600' };
+                const yMeet = meetingTasks.value.filter((t) => String(t.date || '').startsWith(String(meetDate ? meetDate.slice(0, 4) : Y))).sort((a, b) => a.date.localeCompare(b.date));
+                const trainingList = yMeet.map((t) => { const team = (t.agenda && t.agenda.dutyTeam) || ''; return { id: t.id, team: team || '全隊', teamClass: TCLS[team] || 'bg-slate-100 text-slate-600', dateStr: Number(t.date.slice(5, 7)) + '月' + Number(t.date.slice(8, 10)) + '日', dayStr: cwd(t.date), title: t.title || '常訓' }; });
+                const nextT = yMeet.find((t) => t.date >= getTodayStr());
+                const subL = (g) => active.filter((m) => m.duty_group === g && m.duty_title === '副小隊長').map((m) => m.姓名);
+                const orgChart = { coordinator: ag.coordinator || (isHS ? '林健煌' : '從缺'), advisor: ag.advisor || (isHS ? '徐震宇' : ''), chief: chiefName, deputy1: byT('副分隊長')[0] || '從缺', deputy2: byT('副分隊長')[1] || '從缺', officer1: byT('幹事')[0] || '從缺', officer2: byT('助理幹事')[0] || '從缺',
+                    squads: ['第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊'].map((g) => ({ name: g, leader: active.filter((m) => m.duty_group === g && m.duty_title === '小隊長').map((m) => m.姓名)[0] || '從缺', subLeaders: subL(g), members: active.filter((m) => m.duty_group === g && (!m.duty_title || m.duty_title === '隊員')).map((m) => m.姓名) })).filter((x) => x.leader !== '從缺' || x.subLeaders.length || x.members.length) };
+                const STAT = ['kpi', 'rank', 'groups', 'cases', 'upcoming', 'shifts', 'certs', 'thanks'];
+                const regular = {
+                    month: mM, dateStr: meetDate ? mM + '月' + Number(meetDate.slice(8, 10)) + '日' : mM + '月', dayStr: meetDate ? cwd(meetDate) : '',
+                    squadFull: (sq || '') + '義消救護分隊', chiefName, chiefTerms, chiefHonors, meeting: meetingObj,
+                    chiefPhoto: ag.chiefPhoto || (isHS && chiefName === '陳政龍' ? 'https://i.postimg.cc/g2KhNJpv/S-182943748.jpg' : ''),
+                    birthdays: mM % 2 === 0 ? bdays.map((b) => ({ name: b.n, displayDate: b.md.split('/').map((x) => x.padStart(2, '0')).join('/') })) : [], birthdayRange: mM % 2 === 0 ? (mM - 1) + '-' + mM + '月' : '',
+                    missions, rosterGroups, dutyYear: Y, dutyStats, trainingList, nextTrainingId: nextT ? nextT.id : null,
+                    team: ag.team || [], policy: ag.policy || [], adhoc: ag.adhoc || [], training: ag.training || {}, org: orgChart,
+                    stats: slides.filter((x) => STAT.includes(x.type)),
+                };
+                return { v: 3, regular, squad: currentSquadName.value || '', meeting: mt ? (mt.title || mM + ' 月分隊會議') : meetM + ' 月分隊會議', when: wdl, mLabel: M + ' 月', ym, range: Y + '/' + p2(M) + '/01 – ' + p2(M) + '/' + last, made: new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, -3), slides };
             };
             // 先在背景把投影片資料準備好；按「開始簡報」時直接開視窗（避免彈出式視窗被擋）
             const deckReady = ref(null), deckBuilding = ref(false); let deckSeq = 0, bdCache = {};
