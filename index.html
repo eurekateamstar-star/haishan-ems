@@ -958,6 +958,14 @@
         .dk-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}.dk-it{all:unset;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0;cursor:pointer}.dk-it.on{border-color:#2563eb;background:#eff6ff}
         .dk-m{width:46px;text-align:center;line-height:1.1}.dk-m b{display:block;font-size:20px;font-weight:900;color:#1d4ed8}.dk-m small{font-size:10px;font-weight:800;color:#94a3b8}.dk-t{flex:1;min-width:0}.dk-t b{display:block;font-size:14px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t small{font-size:12px;font-weight:700;color:#64748b}
         .dk-it em{font-style:normal;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#94a3b8}.dk-it em.ok{background:#dcfce7;color:#15803d}
+        .dk-t{flex:1;margin:0!important}
+        .stc-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}.stc-pick button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0}.stc-pick button.on{border-color:#06c755;background:#ecfdf3}.stc-pick b{display:block;font-size:13px;font-weight:900;color:#0f172a}.stc-pick small{font-size:10.5px;font-weight:700;color:#64748b}
+        .stc-b{background:linear-gradient(160deg,#0b1a3e,#1e3a8a);border-radius:20px;padding:20px;color:#fff;text-align:center}.stc-b small{font-size:11px;font-weight:800;color:#fdba74}.stc-b .d{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0}.stc-b .d span{font-size:20px;font-weight:900}.stc-b .d b{font-size:72px;line-height:1;font-weight:900}.stc-b .d em{font-style:normal;font-size:16px;font-weight:800;color:#93c5fd}
+        .stc-b .t{font-size:18px;font-weight:900}.stc-b p{font-size:13px;font-weight:700;color:#cbd5e1;margin:8px 0}.stc-b .tm{display:inline-block;background:#fff;color:#0b1a3e;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:900}
+        .stc-c{border:1px solid #e2e8f0;border-radius:18px;overflow:hidden}.stc-c .h{background:#2563eb;color:#fff;padding:12px 14px}.stc-c .h small{font-size:11px;font-weight:800;opacity:.8}.stc-c .h b{display:block;font-size:18px;font-weight:900}
+        .stc-c .r{display:flex;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid #f1f5f9;font-size:13px}.stc-c .r span{width:44px;font-weight:900;color:#0f172a}.stc-c .r em{font-style:normal;color:#94a3b8;font-weight:700;width:22px}.stc-c .r b{flex:1;font-weight:800;color:#334155}.stc-c .r i{font-style:normal;font-size:11px;font-weight:900;color:#2563eb;background:#eff6ff;border-radius:6px;padding:1px 6px}.stc-c .r.cur{background:#eff6ff}.stc-c .r.cur b{color:#1d4ed8}.stc-c .r.past{opacity:.45}
+        .stc-d{border-radius:18px;background:#fff;border:1px solid #e2e8f0;padding:14px}.stc-d small{font-size:11px;font-weight:800;color:#16a34a}.stc-d .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stc-d .g>div{border-radius:14px;padding:10px;text-align:center}.stc-d .c1{background:#2563eb;color:#fff}.stc-d .c2{background:#f1f5f9;color:#334155}
+        .stc-d span{display:block;font-size:11px;font-weight:900;opacity:.85}.stc-d .g b{display:block;font-size:26px;font-weight:900}.stc-d em{font-style:normal;font-size:11px;font-weight:800}.stc-d p{font-size:13px;font-weight:700;color:#334155;margin:0;line-height:1.7}
         .dk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dk-c{all:unset;box-sizing:border-box;position:relative;cursor:pointer;text-align:center;padding:8px 2px 7px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0}
         .dk-c b{display:block;font-size:16px;font-weight:900;color:#1d4ed8}.dk-c small{display:block;font-size:11.5px;font-weight:800;color:#334155;margin-top:1px}.dk-c.none b{color:#94a3b8}.dk-c.none small{color:#cbd5e1}.dk-c.past{opacity:.55}.dk-c.on{border-color:#2563eb;background:#eff6ff;opacity:1}
         .dk-c em{position:absolute;top:4px;right:5px;font-size:11px;color:#16a34a}.dk-tag{position:absolute;top:3px;left:4px;font-style:normal;font-size:9px;font-weight:900;color:#c2410c;background:#ffedd5;border-radius:6px;padding:0 4px}.dk-tag.o{color:#7c3aed;background:#ede9fe}
@@ -2838,6 +2846,8 @@
                     <div class="flex items-center gap-2"><b class="text-[15px] font-black text-slate-800">{{ deckPlanYear }} 年 {{ deckEdit.m }} 月</b><span v-if="deckSaving" class="text-[11px] font-bold text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i>儲存中</span><button v-if="deckEdit.date" class="ml-auto text-[12px] font-black text-rose-500" @click="clearDeckMonth">移除這個月</button></div>
                     <div class="ssc-seg" style="margin:8px 0 6px"><button :class="{ on: deckEdit.kind === 'fd' }" @click="setDeckKind('fd')">分隊常訓</button><button :class="{ on: deckEdit.kind === 'zd' }" @click="setDeckKind('zd')">中隊聯合</button><button :class="{ on: deckEdit.kind === 'other' }" @click="setDeckKind('other')">其他</button></div>
                     <input v-if="deckEdit.kind === 'other'" v-model="deckEdit.title" class="ag-in" placeholder="名稱，例如：尾牙、大隊常訓" @change="saveDeckMonth">
+                    <div v-if="deckEdit.date" class="flex gap-2 items-center mt-1"><input type="time" v-model="deckEdit.st" class="ag-in dk-t" @change="saveDeckMonth"><span class="text-slate-400 font-bold">–</span><input type="time" v-model="deckEdit.et" class="ag-in dk-t" @change="saveDeckMonth"></div>
+                    <input v-if="deckEdit.date" v-model="deckEdit.loc" class="ag-in" placeholder="地點" @change="saveDeckMonth">
                     <div class="text-[12px] font-bold text-slate-500 mt-1">{{ deckEdit.date ? '日期：' + Number(deckEdit.date.slice(5, 7)) + '/' + Number(deckEdit.date.slice(8, 10)) + ' ' + getWeekday(deckEdit.date) + '（點下面改）' : '點一天當作這個月的常訓日期' }}</div>
                     <div class="dk-cal" style="margin-left:0">
                         <div class="dk-cal-h"><span v-for="w in '日一二三四五六'" :key="w">{{ w }}</span></div>
@@ -2848,6 +2858,7 @@
                     <div class="dk-h"><span>2</span>填寫內容<small>{{ deckMeeting.title }}</small></div>
                     <div class="dk-sum"><span v-for="x in agendaSummary" :key="x.k" :class="{ ok: x.ok }"><i class="fa-solid" :class="x.ok ? 'fa-circle-check' : 'fa-circle'"></i>{{ x.k }}{{ x.v ? ' ' + x.v : '' }}</span></div>
                     <button class="w-full mt-2 py-3 rounded-xl bg-amber-50 text-amber-700 text-[14px] font-black border border-amber-200" @click="openAgenda"><i class="fa-solid fa-pen-to-square mr-1"></i>{{ deckMeeting.agenda ? '修改' : '填寫' }}會議內容</button>
+                    <button class="w-full mt-2 py-2.5 rounded-xl text-[14px] font-black border" style="background:#ecfdf3;color:#05a046;border-color:#bbf7d0" @click="openShareTrain"><i class="fa-brands fa-line mr-1"></i>分享這次常訓小卡到群組</button>
                     <div class="dk-h"><span>3</span>開始簡報</div>
                     <button class="ui-btn" :disabled="!deckReady" @click="startDeck"><i class="fa-solid mr-1" :class="deckReady ? 'fa-play' : 'fa-spinner fa-spin'"></i>{{ deckReady ? '開始簡報' : '整理投影片資料中…' }}</button>
                     <div class="text-[12px] font-bold text-slate-400 mt-2 leading-relaxed">公差支援名單用 {{ deckStatLabel }} 的公差；年度時數、常訓日期總覽用 {{ deckMeeting.date.slice(0, 4) }} 年。</div>
@@ -2880,10 +2891,20 @@
         <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: shareShiftOpen }">
             <div class="modal-scroll-area" style="padding-bottom:24px">
                 <h4 class="text-lg font-black text-slate-800 pt-2">分享小卡到 LINE</h4>
-                <div v-if="shareKind !== 'duty' && shareKind !== 'meeting'" class="ssc-seg"><button :class="{ on: shareKind === 'shift' }" @click="shareKind = 'shift'">排班小卡</button><button :class="{ on: shareKind === 'assist' }" @click="shareKind = 'assist'">協勤登記小卡</button></div>
-                <p class="text-[13px] font-bold text-slate-400 mt-1 mb-1">{{ shareKind === 'shift' ? '隊員點哪一天，就直接打開那天的登記排班。' : shareKind === 'duty' ? '隊員點小卡，就直接打開這個公差，按一下就報名。' : shareKind === 'meeting' ? '隊員點小卡，就直接打開這個會議，填出席調查。' : '隊員點小卡，就直接打開「登錄協勤」填這次的紀錄。' }}</p>
+                <div v-if="shareKind === 'shift' || shareKind === 'assist'" class="ssc-seg"><button :class="{ on: shareKind === 'shift' }" @click="shareKind = 'shift'">排班小卡</button><button :class="{ on: shareKind === 'assist' }" @click="shareKind = 'assist'">協勤登記小卡</button></div>
+                <p class="text-[13px] font-bold text-slate-400 mt-1 mb-1">{{ shareKind === 'train' ? '選一種樣式，分享到隊上的 LINE 群組。' : shareKind === 'shift' ? '隊員點哪一天，就直接打開那天的登記排班。' : shareKind === 'duty' ? '隊員點小卡，就直接打開這個公差，按一下就報名。' : shareKind === 'meeting' ? '隊員點小卡，就直接打開這個會議，填出席調查。' : '隊員點小卡，就直接打開「登錄協勤」填這次的紀錄。' }}</p>
                 <div v-if="shareKind === 'shift'" class="ssc-seg"><button :class="{ on: shareWeek === 0 }" @click="shareWeek = 0">本週</button><button :class="{ on: shareWeek === 1 }" @click="shareWeek = 1">下週</button><button :class="{ on: shareWeek === 2 }" @click="shareWeek = 2">下下週</button></div>
-                <div v-if="shareKind === 'shift'" class="ssc">
+                <template v-if="shareKind === 'train' && trainInfo">
+                    <div class="stc-pick"><button v-for="o in TRAIN_STYLES" :key="o.k" :class="{ on: trainStyle === o.k }" @click="trainStyle = o.k"><b>{{ o.t }}</b><small>{{ o.d }}</small></button></div>
+                    <div v-if="trainStyle === 'a'" class="ssd mt"><img src="assets/card-meeting.jpg" alt=""><div class="b"><small>常訓通知・新北市救護義消</small><b>{{ trainInfo.title }}</b>
+                        <div class="r"><i class="fa-solid fa-calendar-day"></i>{{ trainInfo.dateL }}</div><div class="r"><i class="fa-solid fa-clock"></i>{{ trainInfo.time }}</div><div class="r"><i class="fa-solid fa-location-dot"></i>{{ trainInfo.loc }}</div>
+                        <div class="q"><span>值班：{{ trainInfo.team }}</span><em>請準時出席</em></div><div class="go">打開協勤平台</div></div></div>
+                    <div v-else-if="trainStyle === 'b'" class="stc-b"><small>常訓通知・新北市救護義消</small><div class="d"><span>{{ trainInfo.mo }}月</span><b class="font-num">{{ trainInfo.day }}</b><em>{{ trainInfo.wd }}</em></div><div class="t">{{ trainInfo.title }}</div><p>⏰ {{ trainInfo.time }}<br>📍 {{ trainInfo.loc }}</p><div class="tm">值班 {{ trainInfo.team }}</div></div>
+                    <div v-else-if="trainStyle === 'c'" class="stc-c"><div class="h"><small>新北市救護義消・{{ trainInfo.squad }}</small><b>{{ trainInfo.year }} 常訓日期</b></div>
+                        <div v-for="r in trainInfo.rows" :key="r.id" class="r" :class="{ cur: r.cur, past: r.past }"><span class="font-num">{{ r.d }}</span><em>{{ r.w }}</em><b>{{ r.t }}</b><i>{{ r.team.replace('小隊', '') }}</i></div></div>
+                    <div v-else class="stc-d"><small>常訓通知・新北市救護義消</small><div class="g"><div class="c1"><span>本月常訓</span><b class="font-num">{{ trainInfo.dateS }}</b><em>{{ trainInfo.wd }}・{{ trainInfo.kind }}</em></div><div class="c2"><span>下次常訓</span><b class="font-num">{{ trainInfo.next ? trainInfo.next.d : '待排定' }}</b><em>{{ trainInfo.next ? trainInfo.next.w + '・' + trainInfo.next.t : '' }}</em></div></div><p>⏰ {{ trainInfo.time }}　📍 {{ trainInfo.loc }}<br>👥 值班：{{ trainInfo.team }}</p></div>
+                </template>
+                <div v-else-if="shareKind === 'shift'" class="ssc">
                     <div class="h"><small>排班招募・新北市救護義消</small><b class="font-num">{{ shareShiftRange }}</b><span>{{ shareShiftSummary }}</span></div>
                     <div v-for="d in shareShiftDays" :key="d.date" class="r" :class="{ past: d.past }"><span class="font-num">{{ d.label }}</span><em :style="{ color: d.color }">{{ d.status }}</em></div>
                     <div class="f"><div>我要排班</div></div>
@@ -2900,7 +2921,7 @@
                         <div class="go">{{ dutyCardInfo.btn }}</div>
                     </div>
                 </div>
-                <div v-else class="ssa">
+                <div v-else-if="shareKind === 'assist'" class="ssa">
                     <img src="assets/card-assist.jpg" alt="">
                     <span class="tag"><img src="assets/star-w120.png" alt="">NTPC EMS</span>
                     <div class="ov"><small>協勤登記・新北市救護義消</small><b>今天協勤辛苦了</b><p>出勤完成後，花一分鐘登記這次的時數與案件</p><div class="go">我要登記協勤 →</div></div>
@@ -9110,7 +9131,9 @@ const goToConfirmStep = (onlyShift = false) => {
                     return { m, key: y + '-' + String(m).padStart(2, '0'), date: e.date || '', kind: e.kind || 'fd', title: e.title || '', agenda: e.agenda || null, past: !!e.date && e.date < today }; });
             });
             const deckEdit = ref(null), deckSaving = ref(false);
-            const pickDeckMonth = (c) => { deckMeetingId.value = c.key; deckEdit.value = { m: c.m, date: c.date, kind: c.kind, title: c.title }; };
+            const deckHome = () => (currentSquadName.value || '').replace(/分隊$/, '') + '分隊';
+            const kindDef = (k) => k === 'zd' ? { st: '08:30', et: '12:30', loc: '' } : { st: '18:30', et: '21:30', loc: deckHome() };
+            const pickDeckMonth = (c) => { const e = planMonths(deckPlanYear.value)[c.m] || {}, d0 = kindDef(c.kind); deckMeetingId.value = c.key; deckEdit.value = { m: c.m, date: c.date, kind: c.kind, title: c.title, st: e.st || d0.st, et: e.et || d0.et, loc: e.loc != null ? e.loc : d0.loc }; };
             const savePlanMonth = async (y, m, patch) => {
                 deckSaving.value = true;
                 try {
@@ -9127,8 +9150,8 @@ const goToConfirmStep = (onlyShift = false) => {
                 } catch (e) { showAppAlert('error', '儲存失敗', String(e.message || e)); }
                 finally { deckSaving.value = false; }
             };
-            const saveDeckMonth = () => { const f = deckEdit.value; if (!f || !f.date) return; savePlanMonth(deckPlanYear.value, f.m, { date: f.date, kind: f.kind, title: f.kind === 'other' ? (f.title || '').trim() : '' }); };
-            const setDeckKind = (k) => { const f = deckEdit.value; if (!f) return; f.kind = k; if (k !== 'other') f.title = ''; saveDeckMonth(); };
+            const saveDeckMonth = () => { const f = deckEdit.value; if (!f || !f.date) return; savePlanMonth(deckPlanYear.value, f.m, { date: f.date, kind: f.kind, title: f.kind === 'other' ? (f.title || '').trim() : '', st: f.st || '', et: f.et || '', loc: f.loc || '' }); };
+            const setDeckKind = (k) => { const f = deckEdit.value; if (!f) return; const was = kindDef(f.kind), d0 = kindDef(k); if (f.st === was.st && f.et === was.et) { f.st = d0.st; f.et = d0.et; } if (f.loc === was.loc) f.loc = d0.loc; f.kind = k; if (k !== 'other') f.title = ''; saveDeckMonth(); };
             const clearDeckMonth = () => { const f = deckEdit.value; if (!f) return; const y = deckPlanYear.value, has = (planMonths(y)[f.m] || {}).agenda;
                 showAppConfirm('移除 ' + f.m + ' 月？', has ? '這個月已填的會議內容也會一起刪掉。' : '常訓日期總覽會少這一場。', async () => { appConfirm.value.show = false; await savePlanMonth(y, f.m, null); deckEdit.value = { m: f.m, date: '', kind: 'fd', title: '' }; }); };
             const deckCalDate = (m, d) => deckPlanYear.value + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
@@ -9137,7 +9160,7 @@ const goToConfirmStep = (onlyShift = false) => {
             watch(deckPlanYear, () => { deckEdit.value = null; if (!String(deckMeetingId.value).startsWith(deckPlanYear.value + '-')) deckMeetingId.value = ''; });
             const deckMeeting = computed(() => {
                 const k = deckMeetingId.value; if (!k) return null; const y = Number(k.slice(0, 4)), m = Number(k.slice(5, 7)), e = planMonths(y)[m];
-                if (!e || !e.date) return null; return { id: k, date: e.date, title: kindTitle(m, e.kind, e.title), agenda: e.agenda || null, y, m };
+                if (!e || !e.date) return null; return { id: k, date: e.date, title: kindTitle(m, e.kind, e.title), agenda: e.agenda || null, y, m, kind: e.kind || 'fd', st: e.st || '', et: e.et || '', loc: e.loc || '' };
             });
             watch(deckOpen, (on) => {
                 if (!on || deckMeetingId.value) return;
@@ -9362,7 +9385,8 @@ const goToConfirmStep = (onlyShift = false) => {
                 const PY = meetDate ? Number(meetDate.slice(0, 4)) : Y;
                 const yMeet = Object.entries(planMonths(PY)).filter(([, e]) => e.date).map(([m, e]) => ({ id: PY + '-' + String(m).padStart(2, '0'), date: e.date, title: kindLabel(e.kind, e.title), team: (e.agenda && e.agenda.dutyTeam) || rotTeam(Number(m)), agenda: e.agenda })).sort((a, b) => a.date.localeCompare(b.date));
                 const trainingList = yMeet.map((t) => { const team = t.team || ''; return { id: t.id, team: team || '全隊', teamClass: TCLS[team] || 'bg-slate-100 text-slate-600', dateStr: Number(t.date.slice(5, 7)) + '月' + Number(t.date.slice(8, 10)) + '日', dayStr: cwd(t.date), title: t.title || '常訓' }; });
-                const nextT = yMeet.find((t) => t.date >= getTodayStr());
+                const curT = mt ? yMeet.find((t) => t.id === mt.id) : null;
+                const nextT = meetDate ? yMeet.find((t) => t.date > meetDate) : yMeet.find((t) => t.date >= getTodayStr());
                 const subL = (g) => active.filter((m) => m.duty_group === g && m.duty_title === '副小隊長').map((m) => m.姓名);
                 const orgChart = { coordinator: ag.coordinator || (isHS ? '林健煌' : '從缺'), advisor: ag.advisor || (isHS ? '徐震宇' : ''), chief: chiefName, deputy1: byT('副分隊長')[0] || '從缺', deputy2: byT('副分隊長')[1] || '從缺', officer1: byT('幹事')[0] || '從缺', officer2: byT('助理幹事')[0] || '從缺',
                     squads: ['第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊'].map((g) => ({ name: g, leader: active.filter((m) => m.duty_group === g && m.duty_title === '小隊長').map((m) => m.姓名)[0] || '從缺', subLeaders: subL(g), members: active.filter((m) => m.duty_group === g && (!m.duty_title || m.duty_title === '隊員')).map((m) => m.姓名) })).filter((x) => x.leader !== '從缺' || x.subLeaders.length || x.members.length) };
@@ -9372,7 +9396,7 @@ const goToConfirmStep = (onlyShift = false) => {
                     squadFull: (sq || '') + '義消救護分隊', chiefName, chiefTerms, chiefHonors, meeting: meetingObj,
                     chiefPhoto: ag.chiefPhoto || (isHS && chiefName === '陳政龍' ? 'https://i.postimg.cc/g2KhNJpv/S-182943748.jpg' : ''),
                     birthdays: mM % 2 === 0 ? bdays.map((b) => ({ name: b.n, displayDate: b.md.split('/').map((x) => x.padStart(2, '0')).join('/') })) : [], birthdayRange: mM % 2 === 0 ? (mM - 1) + '-' + mM + '月' : '',
-                    missions, rosterGroups, dutyYear: DY, dutyStats, trainingList, trainingYear: PY, nextTrainingId: nextT ? nextT.id : null,
+                    missions, rosterGroups, dutyYear: DY, dutyStats, trainingList, trainingYear: PY, nextTrainingId: nextT ? nextT.id : null, currentTrainingId: curT ? curT.id : null,
                     team: ag.team || [], policy: ag.policy || [], adhoc: ag.adhoc || [], training: ag.training || {}, org: orgChart,
                     stats: slides.filter((x) => STAT.includes(x.type)),
                 };
@@ -9540,10 +9564,63 @@ const goToConfirmStep = (onlyShift = false) => {
                     ] },
                 },
             });
-            const shareShiftText = () => (shareKind.value === 'duty' || shareKind.value === 'meeting') ? '【' + dutyCardInfo.value.tag + '】' + shareTask.value.title + '\n' + dutyCardInfo.value.date + ' ' + dutyCardInfo.value.time + '\n地點：' + dutyCardInfo.value.loc + '\n' + dutyCardInfo.value.need + '\n點這裡' + dutyCardInfo.value.btn + '：' + dutyLink(shareTask.value) : shareKind.value === 'assist' ? '【協勤登記】出勤完成後，點這裡登記這次的協勤紀錄：' + assistLink : '【排班招募】' + shareShiftRange.value + '\n' + shareShiftDays.value.filter((d) => !d.past).map((d) => d.label + '　' + d.status).join('\n') + '\n點這裡排班：' + shiftLink();
+            // ===== 常訓小卡（4 種樣式）=====
+            const TRAIN_STYLES = [{ k: 'a', t: '照片通知', d: '照片＋資訊' }, { k: 'b', t: '大日期', d: '深色醒目' }, { k: 'c', t: '年度日程', d: '整年一覽' }, { k: 'd', t: '本月＋下次', d: '兩場並排' }];
+            const trainStyle = ref('a');
+            const trainInfo = computed(() => {
+                const t = deckMeeting.value; if (!t) return null;
+                const wd = getWeekday(t.date).replace('週', ''), team = (t.agenda && t.agenda.dutyTeam) || rotTeam(t.m), today = getTodayStr();
+                const rows = Object.entries(planMonths(t.y)).filter(([, e]) => e.date).sort((a, b) => a[1].date.localeCompare(b[1].date))
+                    .map(([m, e]) => ({ id: t.y + '-' + String(m).padStart(2, '0'), d: Number(e.date.slice(5, 7)) + '/' + Number(e.date.slice(8, 10)), w: getWeekday(e.date).replace('週', ''), t: kindLabel(e.kind, e.title), team: (e.agenda && e.agenda.dutyTeam) || rotTeam(Number(m)), date: e.date, cur: t.y + '-' + String(m).padStart(2, '0') === t.id, past: e.date < today && t.y + '-' + String(m).padStart(2, '0') !== t.id }));
+                const next = rows.find((r) => r.date > t.date) || null;
+                return { title: t.title, kind: kindLabel(t.kind, ''), mo: t.m, day: Number(t.date.slice(8, 10)), wd: '星期' + wd, dateS: t.m + '/' + Number(t.date.slice(8, 10)),
+                    dateL: t.y + '/' + t.m + '/' + Number(t.date.slice(8, 10)) + '（' + wd + '）', time: (t.st && t.et) ? t.st + ' – ' + t.et : (t.st || '時間另行通知'), loc: t.loc || '地點另行通知', team, rows, next, year: t.y, squad: currentSquadName.value || '' };
+            });
+            const openShareTrain = () => { if (!isAdmin.value || !deckMeeting.value) return; shareKind.value = 'train'; shareShiftOpen.value = true; };
+            const trainText = () => { const i = trainInfo.value; return '【常訓通知】' + i.title + '\n📅 ' + i.dateL + '\n⏰ ' + i.time + '\n📍 ' + i.loc + '\n👥 值班：' + i.team + (i.next ? '\n下次常訓：' + i.next.d + '（' + i.next.w + '）' + i.next.t : '') + '\n協勤平台：' + LIFF_URL; };
+            const buildTrainFlex = () => {
+                const i = trainInfo.value, link = LIFF_URL, st = trainStyle.value;
+                const alt = '常訓通知：' + i.title + '｜' + i.dateL + ' ' + i.time + '｜' + i.loc;
+                const txt = (text, o) => Object.assign({ type: 'text', text: String(text), wrap: true }, o || {});
+                const row = (icon, text) => ({ type: 'box', layout: 'horizontal', spacing: 'md', margin: 'sm', contents: [txt(icon, { size: 'sm', flex: 0, wrap: false }), txt(text, { size: 'sm', color: '#334155', weight: 'bold' })] });
+                const btn = (color, label) => ({ type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '0px', contents: [{ type: 'button', style: 'primary', color, height: 'sm', action: { type: 'uri', label, uri: link } }] });
+                let bubble;
+                if (st === 'a') bubble = { type: 'bubble', size: 'mega', action: { type: 'uri', label: '打開協勤平台', uri: link },
+                    hero: { type: 'image', url: SITE + 'assets/card-meeting.jpg', size: 'full', aspectRatio: '20:13', aspectMode: 'cover' },
+                    body: { type: 'box', layout: 'vertical', paddingAll: '16px', contents: [
+                        txt('常訓通知・新北市救護義消', { size: 'xxs', color: '#7c3aed', weight: 'bold' }), txt(i.title, { size: 'lg', color: '#0f172a', weight: 'bold', margin: 'xs' }),
+                        { type: 'box', layout: 'vertical', margin: 'md', contents: [row('📅', i.dateL), row('⏰', i.time), row('📍', i.loc)] },
+                        { type: 'box', layout: 'horizontal', margin: 'lg', backgroundColor: '#f5f3ff', cornerRadius: '10px', paddingAll: '10px', contents: [txt('值班：' + i.team, { size: 'sm', color: '#7c3aed', weight: 'bold' }), txt('請準時出席', { size: 'xs', color: '#64748b', align: 'end', gravity: 'center', flex: 0, wrap: false })] },
+                    ] }, footer: btn('#7c3aed', '打開協勤平台') };
+                else if (st === 'b') bubble = { type: 'bubble', size: 'mega', action: { type: 'uri', label: '打開協勤平台', uri: link },
+                    body: { type: 'box', layout: 'vertical', paddingAll: '22px', background: { type: 'linearGradient', angle: '160deg', startColor: '#0b1a3e', endColor: '#1e3a8a' }, contents: [
+                        txt('常訓通知・新北市救護義消', { size: 'xxs', color: '#fdba74', weight: 'bold', align: 'center' }),
+                        { type: 'box', layout: 'horizontal', justifyContent: 'center', alignItems: 'flex-end', spacing: 'md', margin: 'md', contents: [txt(i.mo + '月', { size: 'xl', color: '#ffffff', weight: 'bold', flex: 0, wrap: false }), txt(String(i.day), { size: '5xl', color: '#ffffff', weight: 'bold', flex: 0, wrap: false }), txt(i.wd, { size: 'md', color: '#93c5fd', weight: 'bold', flex: 0, wrap: false })] },
+                        txt(i.title, { size: 'lg', color: '#ffffff', weight: 'bold', align: 'center', margin: 'md' }),
+                        txt('⏰ ' + i.time, { size: 'sm', color: '#cbd5e1', align: 'center', margin: 'md' }), txt('📍 ' + i.loc, { size: 'sm', color: '#cbd5e1', align: 'center' }),
+                        { type: 'box', layout: 'vertical', margin: 'lg', backgroundColor: '#ffffff', cornerRadius: '20px', paddingAll: '8px', contents: [txt('值班 ' + i.team, { size: 'sm', color: '#0b1a3e', weight: 'bold', align: 'center' })] },
+                    ] } };
+                else if (st === 'c') bubble = { type: 'bubble', size: 'mega', action: { type: 'uri', label: '打開協勤平台', uri: link },
+                    header: { type: 'box', layout: 'vertical', backgroundColor: '#2563eb', paddingAll: '14px', contents: [txt('新北市救護義消・' + i.squad, { size: 'xxs', color: '#dbeafe', weight: 'bold' }), txt(i.year + ' 常訓日期', { size: 'lg', color: '#ffffff', weight: 'bold' })] },
+                    body: { type: 'box', layout: 'vertical', paddingAll: '8px', contents: i.rows.map((r) => ({ type: 'box', layout: 'horizontal', paddingAll: '6px', cornerRadius: '8px', backgroundColor: r.cur ? '#eff6ff' : '#ffffff', spacing: 'sm', contents: [
+                        txt(r.d, { size: 'sm', weight: 'bold', color: r.past ? '#cbd5e1' : '#0f172a', flex: 2, wrap: false }), txt(r.w, { size: 'xs', color: '#94a3b8', flex: 1, gravity: 'center', wrap: false }),
+                        txt(r.t, { size: 'sm', weight: 'bold', color: r.cur ? '#1d4ed8' : r.past ? '#cbd5e1' : '#334155', flex: 6 }), txt(r.team.replace('小隊', ''), { size: 'xs', color: '#2563eb', weight: 'bold', flex: 2, align: 'end', gravity: 'center', wrap: false }) ] })) },
+                    footer: btn('#2563eb', '打開協勤平台') };
+                else bubble = { type: 'bubble', size: 'mega', action: { type: 'uri', label: '打開協勤平台', uri: link },
+                    body: { type: 'box', layout: 'vertical', paddingAll: '16px', contents: [
+                        txt('常訓通知・新北市救護義消', { size: 'xxs', color: '#16a34a', weight: 'bold' }),
+                        { type: 'box', layout: 'horizontal', spacing: 'sm', margin: 'md', contents: [
+                            { type: 'box', layout: 'vertical', backgroundColor: '#2563eb', cornerRadius: '12px', paddingAll: '10px', contents: [txt('本月常訓', { size: 'xxs', color: '#dbeafe', weight: 'bold', align: 'center' }), txt(i.dateS, { size: 'xxl', color: '#ffffff', weight: 'bold', align: 'center' }), txt(i.wd + '・' + i.kind, { size: 'xxs', color: '#ffffff', align: 'center' })] },
+                            { type: 'box', layout: 'vertical', backgroundColor: '#f1f5f9', cornerRadius: '12px', paddingAll: '10px', contents: [txt('下次常訓', { size: 'xxs', color: '#64748b', weight: 'bold', align: 'center' }), txt(i.next ? i.next.d : '待排定', { size: 'xxl', color: '#334155', weight: 'bold', align: 'center' }), txt(i.next ? i.next.w + '・' + i.next.t : ' ', { size: 'xxs', color: '#64748b', align: 'center' })] },
+                        ] },
+                        { type: 'box', layout: 'vertical', margin: 'md', contents: [row('⏰', i.time), row('📍', i.loc), row('👥', '值班：' + i.team)] },
+                    ] }, footer: btn('#16a34a', '打開協勤平台') };
+                return { type: 'flex', altText: alt, contents: bubble };
+            };
+            const shareShiftText = () => shareKind.value === 'train' ? trainText() : (shareKind.value === 'duty' || shareKind.value === 'meeting') ? '【' + dutyCardInfo.value.tag + '】' + shareTask.value.title + '\n' + dutyCardInfo.value.date + ' ' + dutyCardInfo.value.time + '\n地點：' + dutyCardInfo.value.loc + '\n' + dutyCardInfo.value.need + '\n點這裡' + dutyCardInfo.value.btn + '：' + dutyLink(shareTask.value) : shareKind.value === 'assist' ? '【協勤登記】出勤完成後，點這裡登記這次的協勤紀錄：' + assistLink : '【排班招募】' + shareShiftRange.value + '\n' + shareShiftDays.value.filter((d) => !d.past).map((d) => d.label + '　' + d.status).join('\n') + '\n點這裡排班：' + shiftLink();
             const copyShareShiftLink = async () => {
                 if (!isAdmin.value) return;
-                try { await navigator.clipboard.writeText(shareShiftText()); showAppAlert('success', '已複製', (shareKind.value === 'assist' ? '協勤登記' : shareKind.value === 'duty' ? '公差' : shareKind.value === 'meeting' ? '會議' : '排班') + '文字和連結已複製，可以直接貼到 LINE 群組。'); }
+                try { await navigator.clipboard.writeText(shareShiftText()); showAppAlert('success', '已複製', (shareKind.value === 'train' ? '常訓' : shareKind.value === 'assist' ? '協勤登記' : shareKind.value === 'duty' ? '公差' : shareKind.value === 'meeting' ? '會議' : '排班') + '文字和連結已複製，可以直接貼到 LINE 群組。'); }
                 catch (_) { showAppAlert('error', '無法複製', '這個瀏覽器不能自動複製，請改用「選擇群組或好友分享」。'); }
             };
             const shareShiftCard = async () => {
@@ -9555,7 +9632,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 }
                 shareShiftBusy.value = true;
                 try {
-                    const res = await liff.shareTargetPicker([shareKind.value === 'assist' ? buildAssistFlex() : (shareKind.value === 'duty' || shareKind.value === 'meeting') ? buildDutyFlex() : buildShiftFlex()], { isMultiple: true });
+                    const res = await liff.shareTargetPicker([shareKind.value === 'train' ? buildTrainFlex() : shareKind.value === 'assist' ? buildAssistFlex() : (shareKind.value === 'duty' || shareKind.value === 'meeting') ? buildDutyFlex() : buildShiftFlex()], { isMultiple: true });
                     if (res) { shareShiftOpen.value = false; showAppAlert('success', '已分享', '小卡已送出。'); }
                 } catch (e) {
                     showAppAlert('error', '分享失敗', String((e && e.message) || e));
@@ -9570,7 +9647,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
