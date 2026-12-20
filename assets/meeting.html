@@ -91,6 +91,42 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
 .endsl{background:linear-gradient(135deg,#0b1a3e,#1d4ed8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .endsl h1{font-size:140px;margin:0;font-weight:900}.endsl p{font-size:40px;opacity:.8;font-weight:700;margin:24px 0 0}
 .black{position:fixed;inset:0;background:#000;z-index:50;display:none}.black.on{display:block}
+/* 壽星 */
+.bd{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;align-content:start}
+.bdc{padding:30px;display:flex;align-items:center;gap:22px}.bdc .ck{width:92px;height:92px;border-radius:28px;background:linear-gradient(135deg,#fda4af,#e11d48);color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;flex:none}
+.bdc b{display:block;font-size:40px;font-weight:900}.bdc span{font-size:30px;font-weight:800;color:#e11d48}
+/* 分隊長報告 */
+.chair{display:grid;grid-template-columns:1.15fr 1fr;gap:32px;height:100%}
+.chair .main{padding:44px 52px;font-size:36px;line-height:1.65;font-weight:700;white-space:pre-line;overflow:hidden;border-top:10px solid #f59e0b}
+.chair .side{display:flex;flex-direction:column;gap:24px;min-height:0}.chair .cc{flex:1;padding:26px 34px;overflow:hidden;min-height:0}.chair .cc h4{margin:0 0 10px;font-size:30px;font-weight:900;color:#b45309}.chair .cc p{margin:0;font-size:27px;line-height:1.55;font-weight:600;white-space:pre-line;color:#334155}
+/* 條列（隊務、政令、臨時動議） */
+.its{display:flex;flex-direction:column;gap:22px;height:100%}
+.it{display:flex;gap:28px;align-items:flex-start;padding:28px 40px;min-height:0;overflow:hidden}
+.it .no{width:76px;height:76px;border-radius:22px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;flex:none}
+.it h4{margin:4px 0 6px;font-size:38px;font-weight:900}.it p{margin:0;font-size:30px;line-height:1.55;font-weight:600;color:#475569;white-space:pre-line}
+.its.n4 .it{padding:20px 36px}.its.n4 h4{font-size:32px}.its.n4 p{font-size:25px}.its.n4 .no{width:62px;height:62px;font-size:32px}
+/* 公差名單 */
+.names{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.names span{font-size:24px;font-weight:800;background:#f1f5f9;color:#334155;border-radius:12px;padding:4px 14px}
+/* 輪值 */
+.rost{display:grid;gap:22px;height:100%}
+.rg{padding:24px 26px;display:flex;flex-direction:column;min-height:0}.rg h4{margin:0 0 14px;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:space-between}.rg h4 span{font-size:22px;color:#fff;background:var(--c);border-radius:999px;padding:4px 14px}
+.rp{display:flex;justify-content:space-between;align-items:center;font-size:25px;font-weight:800;padding:7px 0;border-bottom:1.5px solid #f1f5f9}.rp small{font-size:18px;color:#94a3b8;margin-right:8px}.rp b{font-size:28px;color:var(--c)}
+/* 年度時數表 */
+.ytb{width:100%;border-collapse:collapse;font-size:27px;font-weight:800}.ytb th{font-size:22px;color:#64748b;padding:8px 4px;border-bottom:2px solid #e2e8f0}.ytb td{text-align:center;padding:9px 4px;border-bottom:1px solid #f1f5f9}
+.ytb td.nm{text-align:left;white-space:nowrap}.ytb td.nm i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px}.ytb td.z{color:#ef4444}.ytb td.hi{color:#0891b2}.ytb td.lv{color:#f43f5e;font-size:19px}.ytb td.fu{color:#e2e8f0}.ytb td.tt{color:#1d4ed8;font-size:26px}
+/* 組織圖 */
+.org{display:flex;flex-direction:column;align-items:center;gap:26px;height:100%}
+.orow{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.ob{background:#fff;border-radius:22px;padding:14px 28px;text-align:center;box-shadow:0 1px 0 #e2e8f0,0 12px 26px -18px rgba(15,23,42,.4)}.ob small{display:block;font-size:20px;font-weight:800;color:#64748b}.ob b{font-size:32px;font-weight:900}
+.ob.top{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff}.ob.top small{color:#bfdbfe}
+.ogs{display:grid;gap:22px;width:100%;align-items:start}
+.og{padding:20px 22px;border-top:8px solid var(--c);min-height:0;overflow:hidden}.og h4{margin:0 0 10px;font-size:28px;font-weight:900;color:var(--c)}
+.og .ld{font-size:26px;font-weight:900;margin-bottom:6px}.og .ld small{font-size:19px;color:#64748b;margin-right:8px}.og .mm{display:flex;flex-wrap:wrap;gap:8px}.og .mm span{font-size:21px;font-weight:700;background:#f8fafc;border-radius:10px;padding:3px 10px}
+/* 教育訓練 */
+.trn{padding:60px 72px;height:100%;display:flex;flex-direction:column;border-top:12px solid #10b981}
+.trn .tg{align-self:flex-start;font-size:26px;font-weight:900;background:#ecfdf5;color:#059669;border-radius:999px;padding:8px 22px}
+.trn h2{font-size:72px;font-weight:900;margin:24px 0 18px}.trn p{font-size:34px;line-height:1.65;font-weight:600;color:#334155;white-space:pre-line;margin:0;flex:1;overflow:hidden}
+.trn .lk{font-size:26px;font-weight:800;color:#059669;word-break:break-all}
 /* ===== 單機模式工具列 ===== */
 .bar-ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(15,23,42,.86);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:8px 10px;z-index:60;transition:opacity .3s;font-size:15px;font-weight:700}
 .bar-ui.hide{opacity:0;pointer-events:none}
@@ -148,7 +184,7 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
   };
   var R = {
     cover: function (s) {
-      return '<div class="slide cover"><div class="big"><small>' + esc(deck.squad) + '分隊</small><h1>' + esc(deck.meeting) + '</h1><p>' + esc(deck.mLabel) + '工作報告・統計 ' + esc(deck.range) + '</p></div>' +
+      return '<div class="slide cover"><div class="big"><small>' + esc(deck.squad) + '分隊</small><h1>' + esc(deck.meeting) + '</h1><p>' + (deck.when ? esc(deck.when) + '<br>' : '') + esc(deck.mLabel) + '工作報告・統計 ' + esc(deck.range) + '</p></div>' +
         '<div class="star">' + STAR_W + '</div><div class="ft">新北市救護義消・資料產生於 ' + esc(deck.made) + '</div></div>';
     },
     kpi: function (s, i) {
@@ -184,9 +220,9 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
     duties: function (s, i) {
       var body = s.rows.length ? s.rows.map(function (r) {
         var p = r.q ? Math.min(100, r.n / r.q * 100) : 100;
-        return '<div class="row"><div class="dt"><b class="num">' + esc(r.md) + '</b><small>' + esc(r.wd) + '</small></div><div class="t">' + esc(r.title) + '<small><i class="fa-solid fa-clock"></i> ' + esc(r.time) + '　<i class="fa-solid fa-location-dot"></i> ' + esc(r.loc) + '</small></div><div class="meter"><div class="tr"><b style="width:' + p + '%"></b></div><span class="num">' + r.n + (r.q ? ' / ' + r.q : '') + ' 人</span></div></div>';
+        return '<div class="row"><div class="dt"><b class="num">' + esc(r.md) + '</b><small>' + esc(r.wd) + '</small></div><div class="t">' + esc(r.title) + '<small><i class="fa-solid fa-clock"></i> ' + esc(r.time) + '　<i class="fa-solid fa-location-dot"></i> ' + esc(r.loc) + '</small>' + ((r.names && r.names.length) ? '<div class="names">' + r.names.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div>' : '') + '</div><div class="meter"><div class="tr"><b style="width:' + p + '%"></b></div><span class="num">' + r.n + (r.q ? ' / ' + r.q : '') + ' 人</span></div></div>';
       }).join('') : '<div class="empty"><i class="fa-regular fa-clipboard"></i>這個月沒有公差</div>';
-      return '<div class="slide">' + head(i, '公差勤務回顧', deck.mLabel + '共 ' + s.rows.length + ' 場・出勤 ' + s.people + ' 人次') + '<div class="body"><div class="card rows">' + body + '</div></div></div>';
+      return '<div class="slide">' + head(i, '公差支援名單', deck.mLabel + '共 ' + s.rows.length + ' 場・出勤 ' + s.people + ' 人次') + '<div class="body"><div class="card rows">' + body + '</div></div></div>';
     },
     upcoming: function (s, i) {
       var body = s.rows.length ? s.rows.map(function (r) {
@@ -220,8 +256,49 @@ html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-sys
       var gold = ['#d97706', '#64748b', '#b45309'];
       return '<div class="slide">' + head(i, '感謝辛苦的夥伴', deck.mLabel + '表現最亮眼的隊員') + '<div class="body"><div class="podiums"><div class="card pod"><h3 style="margin:0;font-size:34px;font-weight:900"><i class="fa-solid fa-clock" style="color:#2563eb"></i> 協勤時數</h3>' + pod(s.hours, '小時', gold) + '</div><div class="card pod"><h3 style="margin:0;font-size:34px;font-weight:900"><i class="fa-solid fa-truck-medical" style="color:#e11d48"></i> 救護案件</h3>' + pod(s.cases, '件', gold) + '</div></div></div></div>';
     },
-    end: function () {
-      return '<div class="slide endsl"><div style="width:240px;height:240px;margin-bottom:40px">' + STAR_W + '</div><h1>臨時動議</h1><p>謝謝大家的辛勞，出勤平安！</p></div>';
+    end: function (s) {
+      return '<div class="slide endsl"><div style="width:240px;height:240px;margin-bottom:40px">' + STAR_W + '</div><h1>' + (s && s.adhoc === false ? '謝 謝 大 家' : '臨時動議') + '</h1><p>' + (s && s.adhoc === false ? '報告完畢・' : '') + '謝謝大家的辛勞，出勤平安！</p></div>';
+    },
+    birthdays: function (s, i) {
+      return '<div class="slide">' + head(i, '本期壽星', s.range + '・祝生日快樂！') + '<div class="body"><div class="bd">' + s.rows.map(function (b) {
+        return '<div class="card bdc"><div class="ck"><i class="fa-solid fa-cake-candles"></i></div><div><b>' + esc(b.n) + '</b><span class="num">' + esc(b.md) + '</span></div></div>';
+      }).join('') + '</div></div></div>';
+    },
+    chair: function (s, i) {
+      var side = s.cards.length ? '<div class="side">' + s.cards.map(function (c) { return '<div class="card cc"><h4>' + esc(c.title) + '</h4><p>' + esc(c.text) + '</p></div>'; }).join('') + '</div>' : '';
+      return '<div class="slide">' + head(i, '分隊長報告', '主席報告') + '<div class="body"><div class="chair" style="' + (side ? '' : 'grid-template-columns:1fr') + '"><div class="card main">' + esc(s.text || '（本日無報告事項）') + '</div>' + side + '</div></div></div>';
+    },
+    items: function (s, i) {
+      return '<div class="slide">' + head(i, s.title, s.sub) + '<div class="body"><div class="its' + (s.rows.length >= 4 ? ' n4' : '') + '">' + s.rows.slice(0, 6).map(function (r, k) {
+        return '<div class="card it" style="--c:' + s.c + '"><div class="no num">' + (k + 1) + '</div><div>' + (r.title ? '<h4>' + esc(r.title) + '</h4>' : '') + '<p>' + esc(r.text) + '</p></div></div>';
+      }).join('') + '</div></div></div>';
+    },
+    roster: function (s, i) {
+      return '<div class="slide">' + head(i, '公差輪值順序', '數字是今年支援公差的次數') + '<div class="body"><div class="rost" style="grid-template-columns:repeat(' + s.rows.length + ',1fr)">' + s.rows.map(function (g) {
+        return '<div class="card rg" style="--c:' + g.c + '"><h4>' + esc(g.g) + '<span class="num">' + g.total + '</span></h4>' + g.people.slice(0, 11).map(function (p) {
+          return '<div class="rp"><div><small>' + esc(p.t) + '</small>' + esc(p.n) + '</div><b class="num">' + p.v + '</b></div>';
+        }).join('') + (g.people.length > 11 ? '<div class="rp" style="color:#94a3b8">…另外 ' + (g.people.length - 11) + ' 人</div>' : '') + '</div>';
+      }).join('') + '</div></div></div>';
+    },
+    yeartable: function (s, i) {
+      var th = '<tr><th style="text-align:left">姓名</th>' + [1,2,3,4,5,6,7,8,9,10,11,12].map(function (m) { return '<th>' + m + '月</th>'; }).join('') + '<th>總計</th></tr>';
+      var rows = s.rows.map(function (r) {
+        return '<tr><td class="nm"><i style="background:' + r.c + '"></i>' + esc(r.n) + '</td>' + r.v.map(function (v, k) {
+          var c = v === '假' ? 'lv' : v === '' ? 'fu' : (v === 0 && k + 1 < s.upto) || (v === 0 && k + 1 === s.upto) ? 'z' : v >= 20 ? 'hi' : '';
+          return '<td class="num ' + c + '">' + (v === '' ? '·' : v) + '</td>';
+        }).join('') + '<td class="num tt">' + r.t + '</td></tr>';
+      }).join('');
+      return '<div class="slide">' + head(i, s.year + ' 年協勤時數表', '每月時數・紅色是 0 小時' + (s.part ? '・第 ' + s.part + ' 頁' : '')) + '<div class="body" style="top:300px"><div class="card" style="padding:18px 34px;height:100%;overflow:hidden"><table class="ytb">' + th + rows + '</table></div></div></div>';
+    },
+    org: function (s, i) {
+      var box = function (t, ns, top) { return ns.length ? '<div class="ob' + (top ? ' top' : '') + '"><small>' + t + '</small><b>' + esc(ns.join('、')) + '</b></div>' : ''; };
+      var gs = s.groups.map(function (g) {
+        return '<div class="card og" style="--c:' + g.c + '"><h4>' + esc(g.g) + '</h4>' + (g.leader.length ? '<div class="ld"><small>小隊長</small>' + esc(g.leader.join('、')) + '</div>' : '') + (g.sub.length ? '<div class="ld"><small>副小隊長</small>' + esc(g.sub.join('、')) + '</div>' : '') + '<div class="mm">' + g.mem.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div></div>';
+      }).join('');
+      return '<div class="slide">' + head(i, '分隊組織', esc(deck.squad) + '分隊') + '<div class="body" style="top:300px"><div class="org"><div class="orow">' + box('分隊長', s.chief, true) + '</div><div class="orow">' + box('副分隊長', s.deputy) + box('幹事', s.officer) + '</div>' + (gs ? '<div class="ogs" style="grid-template-columns:repeat(' + s.groups.length + ',1fr)">' + gs + '</div>' : '') + '</div></div></div>';
+    },
+    training: function (s, i) {
+      return '<div class="slide">' + head(i, '教育訓練', '') + '<div class="body" style="top:300px"><div class="card trn">' + (s.tag ? '<div class="tg">' + esc(s.tag) + '</div>' : '') + '<h2>' + esc(s.title || '教育訓練') + '</h2><p>' + esc(s.content || '') + '</p>' + (s.link ? '<div class="lk"><i class="fa-solid fa-link"></i> ' + esc(s.link) + '</div>' : '') + '</div></div></div>';
     },
   };
   var html = function (i) { var s = deck.slides[i]; return (R[s.type] || R.end)(s, i); };
