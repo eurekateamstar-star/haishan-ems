@@ -58,6 +58,7 @@ function stSet(v) {
 }
 export function resetLoginGuard() { stSet(null); }
 let lastDetail = '';
+let diag = '', hadCode = false, initErr = '';
 let clockSkew = null; // 這台電腦時間 − 伺服器時間（秒）
 function noteClock(res) {
   const d = res && res.headers && res.headers.get('date');
@@ -86,10 +87,16 @@ async function goLogin(reason) {
       const m = Math.round(Math.abs(clockSkew) / 60);
       tips.push('這台電腦的時間' + (clockSkew > 0 ? '快了' : '慢了') + '約 ' + (m >= 120 ? Math.round(m / 60) + ' 小時' : m + ' 分鐘') + '，請把電腦時間改成自動校正後再試。');
     }
+    if (reason === 'not-logged-in') {
+      let api = '?';
+      try { const r = await fetch('https://api.line.me/oauth2/v2.1/verify?access_token=x', { cache: 'no-store' }); api = 'ok' + r.status; } catch (_) { api = 'blocked'; }
+      diag = ' / 回傳碼 ' + (hadCode ? '有' : '無') + ' / LINE API ' + api + (initErr ? ' / init ' + initErr : '');
+      if (api === 'blocked') tips.push('這個網路連不到 LINE 的登入伺服器（api.line.me），請換網路（例如手機熱點）再試。');
+    }
     if (!storageWorks()) tips.push('這個瀏覽器封鎖了網站資料（Cookie／網站儲存空間），請允許 ntpc-ems.pages.dev 儲存資料，或換 Chrome／Edge 的一般視窗。');
     else if (reason === 'not-logged-in') tips.push('請確認不是無痕視窗，並允許 ntpc-ems.pages.dev 和 line.me 的 Cookie；或在 LINE 裡打開平台。');
     stSet(null);
-    throw new Error((REASON[reason] || '登入一直被退回。') + (lastDetail ? '（' + lastDetail + '）' : '') + (tips.length ? ' ' + tips.join(' ') : '') + ' 代碼：' + reason + (clockSkew !== null ? ' / 時差 ' + clockSkew + ' 秒' : ''));
+    throw new Error((REASON[reason] || '登入一直被退回。') + (lastDetail ? '（' + lastDetail + '）' : '') + (tips.length ? ' ' + tips.join(' ') : '') + ' 代碼：' + reason + (clockSkew !== null ? ' / 時差 ' + clockSkew + ' 秒' : '') + diag);
   }
   stSet({ n: recent + 1, t, reason });
   if (reason === 'rejected') { try { window.liff.logout(); } catch (_) {} } // 清掉瀏覽器裡過期的 LINE 憑證再重登
@@ -129,7 +136,9 @@ export async function getAccessToken() {
 export async function startAuth(config) {
   cfg = config;
   if (!window.liff) throw new Error('LIFF SDK 載入失敗，請確認網路後重新整理');
-  await window.liff.init({ liffId: cfg.liffId });
+  hadCode = /[?&]code=/.test(location.search) || /[?&]code%3D/.test(location.search);
+  try { await window.liff.init({ liffId: cfg.liffId }); }
+  catch (e) { initErr = (e && (e.code || e.message)) || 'error'; if (!hadCode) throw e; }
   // 沒有被 LIFF 再跳轉一次的話，現在才開始播登入動畫
   const root = document.documentElement;
   if (root.classList.contains('liff-hop')) {
