@@ -28,10 +28,27 @@ function saveCached() {
   } catch (_) {}
 }
 
+// 連驗證伺服器：先直接連 workers.dev；連不到（例如內網 DNS 擋 *.workers.dev）就改走本站的 /auth 轉送
+let viaRelay = false;
+try { viaRelay = sessionStorage.getItem('ems_auth_relay') === '1'; } catch (_) {}
+async function workerFetch(path, init) {
+  const relayUrl = location.origin + path;
+  const canRelay = /\.pages\.dev$/.test(location.hostname) || location.hostname === "localhost";
+  if (viaRelay && canRelay) return fetch(relayUrl, init);
+  try {
+    return await fetch(cfg.workerUrl.replace(/\/$/, '') + path, init);
+  } catch (e) {
+    if (!canRelay) throw e;
+    viaRelay = true;
+    try { sessionStorage.setItem('ems_auth_relay', '1'); } catch (_) {}
+    return fetch(relayUrl, init);
+  }
+}
+
 async function exchange() {
   const idToken = window.liff.getIDToken();
   if (!idToken) throw Object.assign(new Error('LINE 登入憑證不存在'), { needLogin: true });
-  const res = await fetch(cfg.workerUrl.replace(/\/$/, '') + '/auth/line', {
+  const res = await workerFetch('/auth/line', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
   });
   const data = await res.json().catch(() => ({}));
@@ -91,6 +108,6 @@ export const lineProfile = () => profile;
 export async function syncRichMenu() {
   try {
     const t = await getAccessToken();
-    await fetch(cfg.workerUrl.replace(/\/$/, '') + '/richmenu/sync', { method: 'POST', headers: { Authorization: 'Bearer ' + t } });
+    await workerFetch('/richmenu/sync', { method: 'POST', headers: { Authorization: 'Bearer ' + t } });
   } catch (_) {}
 }
