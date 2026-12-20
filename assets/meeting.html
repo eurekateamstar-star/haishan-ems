@@ -231,12 +231,12 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 /* E 氣球＋精緻蛋糕 */
 .bdE{background:radial-gradient(ellipse at 50% 100%,#fde7f3 0,#fdf2f8 35%,#e0f2fe 100%)}
 .bdE h2{position:absolute;top:4%;left:0;right:0;text-align:center;margin:0;font-size:6.2cqw;font-weight:900;color:#db2777;text-shadow:0 .4cqw 0 #fbcfe8;animation:pop .9s both;z-index:3}
-.bdE .bl{position:absolute;bottom:-40%;transform:translateY(0);width:11cqw;display:flex;flex-direction:column;align-items:center;z-index:2}
-.bdE .bl .ball{width:11cqw;height:13cqw;border-radius:50% 50% 48% 52%/60% 60% 40% 40%;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;box-shadow:inset -1cqw -1.3cqw 0 rgba(0,0,0,.08)}
+.bdE .bl{position:absolute;transform:translateY(60cqw);width:var(--s);display:flex;flex-direction:column;align-items:center;z-index:2}
+.bdE .bl .ball{width:var(--s);height:calc(var(--s) * 1.18);border-radius:50% 50% 48% 52%/60% 60% 40% 40%;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;box-shadow:inset -1cqw -1.3cqw 0 rgba(0,0,0,.08)}
 .bdE .bl .ball:before{content:"";position:absolute;left:22%;top:14%;width:20%;height:26%;border-radius:50%;background:rgba(255,255,255,.45)}
 .bdE .bl .ball:after{content:"";position:absolute;bottom:-.9cqw;left:50%;transform:translateX(-50%);border:.9cqw solid transparent;border-bottom-color:inherit}
-.bdE .bl .str{width:2px;height:12cqw;background:rgba(100,116,139,.45)}
-.bdE .bl b{font-size:2.3cqw;font-weight:900;position:relative}.bdE .bl small{font-size:1.4cqw;font-weight:800;position:relative;opacity:.92}
+.bdE .bl .str{width:2px;height:calc(var(--s) * 1.1);background:rgba(100,116,139,.45)}
+.bdE .bl b{font-size:calc(var(--s) * .21);white-space:nowrap;font-weight:900;position:relative}.bdE .bl small{font-size:calc(var(--s) * .13);font-weight:800;position:relative;opacity:.92}
 .bdE .conf{position:absolute;top:-5%;width:1cqw;height:1.6cqw;animation:fall linear infinite;z-index:1}
 .bdE .cake{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);width:36cqw;z-index:4;cursor:pointer;filter:drop-shadow(0 1.2cqw 1.6cqw rgba(190,24,93,.25))}
 .bdE .hint{position:absolute;left:0;right:0;bottom:66%;text-align:center;font-size:1.7cqw;font-weight:900;color:#db2777;z-index:5;animation:blink 1.4s infinite}
@@ -253,10 +253,9 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 
 .bdE{container-type:inline-size;overflow:hidden}
 .bdE.go .bl{animation:blUp var(--dur) var(--dl) cubic-bezier(.22,.9,.3,1) forwards}
-@keyframes blUp{0%{transform:translateY(0) rotate(-4deg)}75%{transform:translateY(calc((var(--up) + 2) * -1cqw)) rotate(3deg)}100%{transform:translateY(calc(var(--up) * -1cqw)) rotate(-2deg)}}
+@keyframes blUp{0%{transform:translateY(60cqw) rotate(-4deg)}75%{transform:translateY(-1.2cqw) rotate(3deg)}100%{transform:translateY(0) rotate(-1deg)}}
 .bdE.out .bl .ball{animation:hop .7s .5s ease-in-out}
 @keyframes hop{50%{transform:translateY(-2cqw)}}
-.bdE.many .bl{width:8.5cqw}.bdE.many .bl .ball{width:8.5cqw;height:10cqw}.bdE.many .bl b{font-size:1.8cqw}
 @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes fall{to{transform:translateY(70cqw) rotate(720deg)}}
 @keyframes flick{from{transform:scaleY(.92) rotate(-3deg)}to{transform:scaleY(1.08) rotate(3deg)}}
@@ -321,7 +320,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                             <div class="absolute bottom-10 text-slate-500 animate-bounce font-medium bg-white/80 px-4 py-1 md:px-10 md:py-4 rounded-full shadow-sm text-sm md:text-2xl">向左滑動開始 &rarr;</div>
                         </div>
                     </div>
-                    <div v-if="s.key === 'birthday'" class="swiper-slide p-0 relative w-full h-full bdE" :class="{ out: isCandleBlown, go: cur === si, many: pptBirthdays.length > 6 }">
+                    <div v-if="s.key === 'birthday'" class="swiper-slide p-0 relative w-full h-full bdE" :class="{ out: isCandleBlown, go: cur === si }">
                         <h2>🎉 Happy Birthday 🎉</h2>
                         <div class="hint">👆 點蛋糕吹蠟燭</div><div class="wish">🎂 生日快樂！</div>
                         <i v-for="c in confettiBits" :key="c.k" class="conf" :style="c.st"></i>
@@ -1213,13 +1212,25 @@ var cakeSVG = function () {
       var BCOL = ['#f43f5e', '#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ec4899'];
       var cakeSvg = cakeSVG();
       var confettiBits = []; for (var ci = 0; ci < 50; ci++) confettiBits.push({ k: ci, st: { left: Math.random() * 100 + '%', background: BCOL[ci % 6], animationDuration: (3 + Math.random() * 4) + 's', animationDelay: (-Math.random() * 6) + 's', borderRadius: Math.random() > .5 ? '50%' : '2px' } });
+      // 氣球排在蛋糕左右兩區、標題下方，人多就多排幾列並縮小，彼此不重疊
       var balloonList = (function () {
-        var n = pptBirthdays.length;
-        return pptBirthdays.map(function (p, i) {
-          var t = n === 1 ? 0 : i / (n - 1), x = n === 1 ? 22 : 8 + t * 84;
-          if (x > 34 && x < 66) x = x < 50 ? 30 - (50 - x) * .5 : 70 + (x - 50) * .5;
-          return { name: p.name, date: p.displayDate, c: BCOL[i % 6], st: { left: 'calc(' + x + '% - ' + (n > 6 ? 4.25 : 5.5) + 'cqw)', '--up': 36 + (i % 2) * 6, '--dur': (3400 + i * 250) + 'ms', '--dl': (i * 220) + 'ms' } };
+        var all = pptBirthdays, n = all.length, out = [];
+        var half = Math.ceil(n / 2), sides = [all.slice(0, half), all.slice(half)];
+        var maxK = Math.max(sides[0].length, sides[1].length);
+        var cols = maxK <= 1 ? 1 : maxK <= 4 ? 2 : 3, rows = Math.max(1, Math.ceil(maxK / cols));
+        var sz = rows <= 1 ? 12 : rows === 2 ? (cols === 3 ? 8.5 : 10.5) : rows === 3 ? 8 : 6.6;
+        var ballH = sz * 1.18 + 1, pitch = ballH + 2.2, top0 = 11.5;
+        var Z0 = [2, 67], ZW = 31; // 左區 2–33cqw、右區 67–98cqw（蛋糕在中間）
+        sides.forEach(function (list, sd) {
+          var c = Math.min(cols, list.length) || 1, cell = ZW / c;
+          list.forEach(function (p, j) {
+            var i = sd ? half + j : j, col = j % c, row = Math.floor(j / c);
+            var x = Z0[sd] + cell * col + (cell - sz) / 2;
+            var y = top0 + row * pitch + (col % 2 ? Math.min(3, pitch * .2) : 0) + (rows === 1 && c === 1 ? 6 : 0);
+            out.push({ name: p.name, date: p.displayDate, c: BCOL[i % 6], st: { left: x + 'cqw', top: y + 'cqw', zIndex: 2 + row, '--s': sz + 'cqw', '--dur': (3200 + i * 180) + 'ms', '--dl': (i * 160) + 'ms' } });
+          });
         });
+        return out;
       })();
       var triggerDanmaku = function () {
         var texts = ['分隊長連任！', '恭喜連任！', '太神啦！', '帥氣分隊長'];
