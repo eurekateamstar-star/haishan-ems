@@ -1272,7 +1272,7 @@
                 <!-- 狀態 4：登入失敗 -->
                 <div v-cloak v-else class="text-center space-y-4">
                     <p class="text-sm font-bold text-slate-500">無法登入，請確認網路後重試</p>
-                    <button @click="bootLine" class="med-btn w-full py-4 font-black">重新登入</button>
+                    <button @click="retryLogin" class="med-btn w-full py-4 font-black">重新登入</button>
                 </div>
             </div>
         </div>
@@ -4097,7 +4097,7 @@ window.__openBook = function (a, e) {
 <script type="module">
     import * as Store from './js/store.js?v=202611291110';
     import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611291110';
-    import { startAuth, logout as lineLogout, syncRichMenu } from './js/auth.js?v=202612200930';
+    import { startAuth, logout as lineLogout, syncRichMenu, resetLoginGuard } from './js/auth.js?v=202612201130';
 
     // 舊程式還會呼叫到的 Firebase 名稱，留空殼避免出錯
     const auth = { currentUser: null };
@@ -4275,6 +4275,7 @@ window.__openBook = function (a, e) {
                 }
                 authLoading.value = false;
             };
+            const retryLogin = () => { resetLoginGuard(); bootLine(); };
             const loadBindable = async () => {
                 bindForm.value.memberId = '';
                 bindableMembers.value = [];
@@ -9484,7 +9485,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
-                 authLoading, splashHold, googleUser, isBoundGoogleUser, loginWithGoogle, bindAndLogin, unbindGoogleAccount, binding, lineProfileRef, squads, bindableMembers, bindForm, bindLoading, loadBindable, bootLine, isSuperAdmin, currentSquadName, currentSquadIdRef, switchSquad, myRole,adminEditSections,isAdminMemberMenuOpen, adminSelectedMember, openAdminMemberMenu,showFinanceAmount,
+                 authLoading, splashHold, googleUser, isBoundGoogleUser, loginWithGoogle, bindAndLogin, unbindGoogleAccount, binding, lineProfileRef, squads, bindableMembers, bindForm, bindLoading, loadBindable, bootLine, retryLogin, isSuperAdmin, currentSquadName, currentSquadIdRef, switchSquad, myRole,adminEditSections,isAdminMemberMenuOpen, adminSelectedMember, openAdminMemberMenu,showFinanceAmount,
                 // 全域 UI 工具與搜尋
                 appAlert, appConfirm, showAppAlert, showAppConfirm, handleAddressInput, selectStreet, hideSuggestions, squadFinance, sortedCashHistory, personalCaseCounts, isCaseDetailModalOpen, selectedCaseType, cdYear, cdMonth, cdNoteOnly, cdYears, cdYearList, cdMonthly, cdMax, cdRescued, cdShown, 
     selectedCaseDetails, openCaseDetailModal, personalYearlyStats, toggleAdminStatus,isAddMemberModalOpen, newMemberForm, openAddMemberModal, submitAddMember,exportPaperFormatToExcel, exportShiftAssignmentToExcel, isExportModalOpen,

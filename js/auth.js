@@ -45,18 +45,72 @@ async function workerFetch(path, init) {
   }
 }
 
+// ---- 防止「登入 → 回來 → 又跳登入」無限循環：短時間內第 2 次要跳就停下來顯示原因 ----
+const LOOP_KEY = 'ems_login_try';
+function stGet() {
+  for (const st of [sessionStorage, localStorage]) { try { const v = st.getItem(LOOP_KEY); if (v) return JSON.parse(v); } catch (_) {} }
+  return null;
+}
+function stSet(v) {
+  let ok = false;
+  for (const st of [sessionStorage, localStorage]) { try { if (v) st.setItem(LOOP_KEY, JSON.stringify(v)); else st.removeItem(LOOP_KEY); ok = true; } catch (_) {} }
+  return ok;
+}
+export function resetLoginGuard() { stSet(null); }
+let lastDetail = '';
+let clockSkew = null; // 這台電腦時間 − 伺服器時間（秒）
+function noteClock(res) {
+  const d = res && res.headers && res.headers.get('date');
+  if (d) { const t = Date.parse(d); if (!isNaN(t)) clockSkew = Math.round((Date.now() - t) / 1000); }
+}
+async function checkClock() {
+  if (clockSkew !== null) return;
+  try { noteClock(await fetch(location.origin + '/?clock=' + Date.now(), { method: 'HEAD', cache: 'no-store' })); } catch (_) {}
+}
+function storageWorks() {
+  try { localStorage.setItem('ems_t', '1'); localStorage.removeItem('ems_t'); return true; } catch (_) { return false; }
+}
+const REASON = {
+  'not-logged-in': 'LINE 登入完成回到平台後，瀏覽器沒有留住登入狀態。',
+  'no-idtoken': 'LINE 沒有給登入憑證。',
+  'rejected': '驗證伺服器不接受 LINE 的登入憑證。',
+};
+async function goLogin(reason) {
+  const prev = stGet();
+  const t = Date.now();
+  const recent = prev && t - prev.t < 3 * 60 * 1000 ? prev.n : 0;
+  if (recent >= 1) {
+    await checkClock();
+    const tips = [];
+    if (clockSkew !== null && Math.abs(clockSkew) > 300) {
+      const m = Math.round(Math.abs(clockSkew) / 60);
+      tips.push('這台電腦的時間' + (clockSkew > 0 ? '快了' : '慢了') + '約 ' + (m >= 120 ? Math.round(m / 60) + ' 小時' : m + ' 分鐘') + '，請把電腦時間改成自動校正後再試。');
+    }
+    if (!storageWorks()) tips.push('這個瀏覽器封鎖了網站資料（Cookie／網站儲存空間），請允許 ntpc-ems.pages.dev 儲存資料，或換 Chrome／Edge 的一般視窗。');
+    else if (reason === 'not-logged-in') tips.push('請確認不是無痕視窗，並允許 ntpc-ems.pages.dev 和 line.me 的 Cookie；或在 LINE 裡打開平台。');
+    stSet(null);
+    throw new Error((REASON[reason] || '登入一直被退回。') + (lastDetail ? '（' + lastDetail + '）' : '') + (tips.length ? ' ' + tips.join(' ') : '') + ' 代碼：' + reason + (clockSkew !== null ? ' / 時差 ' + clockSkew + ' 秒' : ''));
+  }
+  stSet({ n: recent + 1, t, reason });
+  if (reason === 'rejected') { try { window.liff.logout(); } catch (_) {} } // 清掉瀏覽器裡過期的 LINE 憑證再重登
+  window.liff.login({ redirectUri: loginRedirect() });
+  await new Promise(() => {}); // 等待跳轉
+}
+
 async function exchange() {
   const idToken = window.liff.getIDToken();
-  if (!idToken) throw Object.assign(new Error('LINE 登入憑證不存在'), { needLogin: true });
+  if (!idToken) throw Object.assign(new Error('LINE 登入憑證不存在'), { needLogin: 'no-idtoken' });
   const res = await workerFetch('/auth/line', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
   });
+  noteClock(res);
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401) throw Object.assign(new Error(data.message || 'LINE 登入已過期'), { needLogin: true });
+  if (res.status === 401) { lastDetail = data.detail || data.message || ''; throw Object.assign(new Error(data.message || 'LINE 登入已過期'), { needLogin: 'rejected' }); }
   if (!res.ok || !data.ok) throw new Error(data.message || '登入失敗（' + res.status + '）');
   token = { access_token: data.access_token, expires_at: data.expires_at };
   profile = data.profile || profile;
   saveCached();
+  stSet(null); // 登入成功，循環計數歸零
 }
 
 // 給 supabase-js 用：每次請求前取得有效的憑證
@@ -65,7 +119,7 @@ export async function getAccessToken() {
   if (!refreshing) refreshing = exchange().finally(() => { refreshing = null; });
   try { await refreshing; }
   catch (e) {
-    if (e.needLogin) { window.liff.login({ redirectUri: loginRedirect() }); await new Promise(() => {}); }
+    if (e.needLogin) await goLogin(e.needLogin);
     throw e;
   }
   return token.access_token;
@@ -83,10 +137,7 @@ export async function startAuth(config) {
     window.__splashT0 = performance.now();
     if (window.__splashGo) window.__splashGo();
   }
-  if (!window.liff.isLoggedIn()) {
-    window.liff.login({ redirectUri: loginRedirect() });
-    await new Promise(() => {}); // 等待跳轉
-  }
+  if (!window.liff.isLoggedIn()) await goLogin('not-logged-in');
   loadCached();
   await getAccessToken();
   if (!profile?.name) {
