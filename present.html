@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>會議簡報｜救護義消協勤平台</title>
+<link rel="icon" href="icon1.jpg?v=1" type="image/jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1d4ed8;--ink:#0f172a;--sub:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b1220;font-family:'Inter',-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:var(--ink);overflow:hidden}
+.num{font-family:'Inter',sans-serif;font-weight:900;letter-spacing:-.03em}
+/* ===== 投影片（固定 1920×1080，再等比縮放） ===== */
+.stagewrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{color:var(--ink);text-align:left;position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(900px 600px at 92% -10%,#dbeafe 0,transparent 60%),radial-gradient(700px 500px at -5% 110%,#e0e7ff 0,transparent 60%),#f1f5f9}
+.slide .hd{position:absolute;left:96px;right:96px;top:56px;display:flex;align-items:center;justify-content:space-between}
+.chip{display:flex;align-items:center;gap:14px;background:#fff;border-radius:999px;padding:10px 26px 10px 12px;font-size:24px;font-weight:800;color:#334155;box-shadow:0 1px 0 #e2e8f0,0 8px 24px -14px rgba(15,23,42,.35)}
+.chip svg{width:44px;height:44px}
+.pg{font-size:24px;font-weight:800;color:#94a3b8}
+.ttl{position:absolute;left:96px;right:96px;top:150px}
+.ttl h1{margin:0;font-size:76px;font-weight:900;letter-spacing:-.01em}
+.ttl p{margin:10px 0 0;font-size:30px;font-weight:700;color:var(--sub)}
+.body{position:absolute;left:96px;right:96px;top:330px;bottom:80px}
+.card{background:#fff;border-radius:32px;box-shadow:0 1px 0 #e2e8f0,0 24px 48px -30px rgba(15,23,42,.35)}
+/* 封面 */
+.cover{background:linear-gradient(135deg,#0b1a3e 0%,#1d4ed8 70%,#3b82f6 100%);color:#fff}
+.cover .big{position:absolute;left:140px;top:250px}
+.cover .big small{display:inline-block;font-size:30px;font-weight:800;background:rgba(255,255,255,.16);padding:10px 26px;border-radius:999px;letter-spacing:.06em}
+.cover .big h1{font-size:150px;font-weight:900;margin:34px 0 0;line-height:1.05;letter-spacing:-.02em}
+.cover .big p{font-size:38px;font-weight:700;opacity:.85;margin:28px 0 0}
+.cover .star{position:absolute;right:120px;top:170px;width:700px;height:700px;filter:drop-shadow(0 30px 60px rgba(0,0,0,.35))}
+.cover .ft{position:absolute;left:140px;bottom:90px;font-size:28px;font-weight:700;opacity:.7}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:32px;height:100%}
+.kpi{padding:30px 40px;display:flex;flex-direction:column;justify-content:space-between;min-height:0}.kpi .hd2{display:flex;align-items:center;gap:20px}
+.kpi .ic{width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+.kpi .k{font-size:32px;font-weight:800;color:#475569}
+.kpi .v{font-size:96px;line-height:1}.kpi .v em{font-style:normal;font-size:36px;font-weight:800;color:#94a3b8;margin-left:10px}
+.kpi .d{font-size:26px;font-weight:800;margin-top:10px}.up{color:#059669}.dn{color:#e11d48}.eq{color:#94a3b8}
+/* 排行長條 */
+.bars{padding:40px 56px;height:100%;display:flex;flex-direction:column;justify-content:space-around}
+.bars.few{justify-content:flex-start;gap:56px;padding-top:56px}
+.bar{display:grid;grid-template-columns:70px 300px 1fr 170px;align-items:center;gap:22px;font-size:34px;font-weight:800}
+.bar .rk{font-size:30px;color:#94a3b8;text-align:center}.bar .rk.tp{color:#fff;background:var(--c,#1d4ed8);border-radius:16px;height:56px;display:flex;align-items:center;justify-content:center}
+.bar .nm{display:flex;align-items:center;gap:14px;white-space:nowrap;overflow:hidden}.bar .nm i{width:16px;height:16px;border-radius:50%;flex:none}
+.bar .tr{height:30px;background:#f1f5f9;border-radius:15px;overflow:hidden}.bar .tr b{display:block;height:100%;border-radius:15px;background:linear-gradient(90deg,var(--c,#1d4ed8),color-mix(in srgb,var(--c,#1d4ed8) 70%,#fff))}
+.bar .vv{text-align:right;font-size:40px}.bar .vv em{font-style:normal;font-size:22px;color:#94a3b8;margin-left:6px}
+/* 兩欄 */
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;height:100%}
+.pad{padding:40px 48px;display:flex;flex-direction:column}
+.pad h3{margin:0 0 22px;font-size:32px;font-weight:900;display:flex;justify-content:space-between;align-items:baseline}.pad h3 small{font-size:24px;color:#94a3b8;font-weight:800}
+.cb{display:grid;grid-template-columns:64px 190px 1fr 90px;align-items:center;gap:18px;font-size:30px;font-weight:800;margin:9px 0}
+.cb .ci{width:56px;height:56px;border-radius:16px;background:#fff1f2;color:#e11d48;display:flex;align-items:center;justify-content:center;font-size:26px}
+.cb .tr{height:24px;background:#f1f5f9;border-radius:12px;overflow:hidden}.cb .tr b{display:block;height:100%;background:#e11d48;border-radius:12px}
+.cb .vv{text-align:right;font-size:36px}
+.big2{display:flex;gap:28px;margin-bottom:26px}.big2 div{flex:1;background:#f8fafc;border-radius:24px;padding:24px 28px}.big2 small{font-size:24px;font-weight:800;color:#64748b}.big2 b{display:block;font-size:72px;line-height:1.1}
+/* 列表 */
+.rows{padding:22px 44px;height:100%;display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:150px 1fr 330px;align-items:center;gap:30px;padding:20px 0;border-bottom:2px solid #f1f5f9;font-size:32px;font-weight:800}
+.row:last-child{border-bottom:0}
+.dt{border-radius:20px;background:var(--c,#e11d48);color:#fff;text-align:center;padding:10px 0;line-height:1.05}.dt b{display:block;font-size:44px}.dt small{font-size:22px;opacity:.85}
+.row .t small{display:block;font-size:24px;color:#64748b;font-weight:700;margin-top:6px}
+.row .tag{display:inline-block;font-size:22px;padding:4px 14px;border-radius:999px;margin-right:12px;vertical-align:4px;color:#fff;background:var(--c)}
+.meter{display:flex;align-items:center;gap:16px;justify-content:flex-end}.meter .tr{flex:1;height:22px;background:#f1f5f9;border-radius:11px;overflow:hidden;max-width:170px}.meter .tr b{display:block;height:100%;background:var(--c,#e11d48);border-radius:11px}
+.meter span{font-size:30px;min-width:110px;text-align:right}
+.empty{flex:1;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:40px;font-weight:800;gap:20px}
+/* 排班覆蓋 */
+.cov{display:grid;grid-template-columns:repeat(7,1fr);gap:24px;height:100%}
+.cd{padding:26px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.cd .w{font-size:26px;font-weight:800;color:#64748b}.cd .d{font-size:48px}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#f1f5f9 0);display:flex;align-items:center;justify-content:center}
+.ring span{width:112px;height:112px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px}
+.cd .g{font-size:22px;font-weight:800;text-align:center;min-height:56px;line-height:1.25}
+/* 證照 */
+.cert{display:grid;grid-template-columns:1fr 260px 300px 220px;align-items:center;gap:24px;padding:18px 0;border-bottom:2px solid #f1f5f9;font-size:32px;font-weight:800}
+.pill{display:inline-block;font-size:26px;padding:8px 20px;border-radius:999px;font-weight:900}
+.pill.bad{background:#fee2e2;color:#dc2626}.pill.mid{background:#fef3c7;color:#b45309}
+/* 表揚 */
+.podiums{display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%}
+.pod{padding:36px 44px;display:flex;flex-direction:column}
+.pod .stand{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:26px}
+.pod .col{width:30%;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pod .av{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:#fff}
+.pod .nm{font-size:34px;font-weight:900}.pod .vv{font-size:28px;font-weight:800;color:#64748b}
+.pod .blk{width:100%;border-radius:22px 22px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:18px;font-size:58px;color:#fff}
+/* 結尾 */
+.endsl{background:linear-gradient(135deg,#0b1a3e,#1d4ed8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.endsl h1{font-size:140px;margin:0;font-weight:900}.endsl p{font-size:40px;opacity:.8;font-weight:700;margin:24px 0 0}
+.black{position:fixed;inset:0;background:#000;z-index:50;display:none}.black.on{display:block}
+/* ===== 單機模式工具列 ===== */
+.bar-ui{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(15,23,42,.86);backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:8px 10px;z-index:60;transition:opacity .3s;font-size:15px;font-weight:700}
+.bar-ui.hide{opacity:0;pointer-events:none}
+.bar-ui button{background:transparent;color:#fff;border:0;border-radius:999px;padding:10px 14px;font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px}
+.bar-ui button:hover{background:rgba(255,255,255,.12)}.bar-ui .main{background:#2563eb}.bar-ui .main:hover{background:#1d4ed8}
+.bar-ui .pgx{padding:0 8px;opacity:.8;min-width:64px;text-align:center}
+.toast{position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:14px 22px;border-radius:14px;font-size:16px;font-weight:700;z-index:70;max-width:90vw;box-shadow:0 10px 30px rgba(0,0,0,.4);display:none;line-height:1.5}
+/* ===== 簡報者檢視 ===== */
+.pv{position:fixed;inset:0;background:#0b1220;color:#e2e8f0;display:grid;grid-template-columns:1fr 34%;grid-template-rows:64px 1fr 96px;gap:18px;padding:18px}
+.pv>.top{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.pv>.top .tm{font-size:34px}.pv>.top .ck{opacity:.6;font-size:20px}
+.pv .now,.pv .next{position:relative;border-radius:14px;overflow:hidden;background:#111827}
+.pv .side{display:grid;grid-template-rows:auto 1fr;gap:18px;min-height:0}
+.pv .lbl{font-size:14px;letter-spacing:.1em;opacity:.55;font-weight:800;margin-bottom:8px}
+.pv .next{aspect-ratio:16/9}
+.pv .notes{background:#111827;border-radius:14px;padding:20px 22px;font-size:22px;line-height:1.6;overflow:auto;font-weight:600}
+.pv .ctl{grid-column:1/3;display:flex;gap:12px;align-items:center;justify-content:center}
+.pv .ctl button{background:#1f2937;color:#fff;border:0;border-radius:14px;padding:16px 26px;font:inherit;font-size:18px;font-weight:800;cursor:pointer;display:flex;gap:10px;align-items:center}
+.pv .ctl button.main{background:#2563eb;padding:16px 40px}.pv .ctl .pgx{font-size:24px;font-weight:900;min-width:110px;text-align:center}
+.nodeck{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cbd5e1;font-size:20px;font-weight:700;gap:14px;text-align:center;padding:30px}
+.nodeck a{color:#93c5fd}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="black" id="black"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var STAR = '<svg viewBox="-60 -60 120 120"><path fill="#1d4ed8" stroke="#1d4ed8" stroke-width="2" d="M-15.0,-55.0 15.0,-55.0 15.0,-26.0 40.1,-40.5 55.1,-14.5 30.0,-0.0 55.1,14.5 40.1,40.5 15.0,26.0 15.0,55.0 -15.0,55.0 -15.0,26.0 -40.1,40.5 -55.1,14.5 -30.0,0.0 -55.1,-14.5 -40.1,-40.5 -15.0,-26.0z"/><path fill="none" stroke="#fff" stroke-width="1.8" d="M-13.7,-53.7 13.7,-53.7 13.7,-23.7 39.7,-38.7 53.4,-15.0 27.4,-0.0 53.4,15.0 39.7,38.7 13.7,23.7 13.7,53.7 -13.7,53.7 -13.7,23.7 -39.7,38.7 -53.4,15.0 -27.4,0.0 -53.4,-15.0 -39.7,-38.7 -13.7,-23.7z"/><g transform="scale(.9)" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" fill="#fff"><path d="M -3.5,-42 C -3.5,-48 3.5,-48 3.5,-42 L 1.5,44 Q 0,49 -1.5,44 Z"/><path d="M -4,-12 C -10,-17 -13,-23 -11,-29 C -10,-35 -4,-38 1,-36 C 5,-35 4,-32 1,-31 C -3,-30 -7,-29 -6,-24 C -6,-21 -5,-19 -4,-18 Z"/><path d="M 3.5,-15 C 10,-9 12,-3 7,3 C 3,8 -5,8 -4,15 C -10,10 -8,5 -3,1 C 3,-3 5,-7 3.5,-15 Z"/><path d="M 2.8,13 C 8,19 7,24 2,28 C -2,31 -4,32 -3,37 C -8,31 -5,26 -1,23 C 3,20 4,17 2.8,13 Z"/><path d="M 2,37 C 6,41 4,45 0,47 C 2,43 3,40 2,37 Z"/><ellipse cx="-0.3" cy="-34.5" rx="1.15" ry="0.7" fill="#1d4ed8" stroke="none"/></g></svg>';
+  var STAR_W = STAR.replace(/#1d4ed8/g, '#ffffff').replace('fill="none" stroke="#fff"', 'fill="none" stroke="#1d4ed8"').replace(/fill="#fff"/g, 'fill="#1d4ed8"');
+  var params = new URLSearchParams(location.search);
+  var view = params.get('view') || 'solo';   // solo 單機｜audience 投影機畫面｜presenter 簡報者檢視
+  var deck = null;
+  try { deck = JSON.parse(localStorage.getItem('ems_deck') || 'null'); } catch (e) {}
+  var root = document.getElementById('root');
+  if (!deck || !deck.slides || !deck.slides.length) {
+    root.innerHTML = '<div class="nodeck"><i class="fa-solid fa-person-chalkboard" style="font-size:48px"></i>找不到簡報資料<br>請回平台，從右下角自己的名字 →「會議簡報」開啟<a href="./">回到平台</a></div>';
+    return;
+  }
+  var N = deck.slides.length, cur = Math.max(0, Math.min(N - 1, parseInt(params.get('i') || '0', 10) || 0));
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (n) { n = Math.round(Number(n || 0) * 10) / 10; return n.toLocaleString('zh-TW'); };
+  var delta = function (d, unit) {
+    if (d == null) return '<div class="d eq">—</div>';
+    if (d === 0) return '<div class="d eq">與上月持平</div>';
+    return '<div class="d ' + (d > 0 ? 'up' : 'dn') + '"><i class="fa-solid fa-arrow-' + (d > 0 ? 'up' : 'down') + '"></i> 比上月' + (d > 0 ? '多 ' : '少 ') + fmt(Math.abs(d)) + ' ' + (unit || '') + '</div>';
+  };
+  var head = function (i, title, sub) {
+    return '<div class="hd"><div class="chip">' + STAR + esc(deck.squad) + '分隊・' + esc(deck.meeting) + '</div><div class="pg num">' + (i + 1) + ' / ' + N + '</div></div>' +
+      '<div class="ttl"><h1>' + esc(title) + '</h1>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>';
+  };
+  var R = {
+    cover: function (s) {
+      return '<div class="slide cover"><div class="big"><small>' + esc(deck.squad) + '分隊</small><h1>' + esc(deck.meeting) + '</h1><p>' + esc(deck.mLabel) + '工作報告・統計 ' + esc(deck.range) + '</p></div>' +
+        '<div class="star">' + STAR_W + '</div><div class="ft">新北市救護義消・資料產生於 ' + esc(deck.made) + '</div></div>';
+    },
+    kpi: function (s, i) {
+      return '<div class="slide">' + head(i, deck.mLabel + '工作總覽', '統計 ' + deck.range) + '<div class="body"><div class="kpis">' + s.items.map(function (k) {
+        return '<div class="card kpi"><div class="hd2"><div class="ic" style="background:' + k.c + '1a;color:' + k.c + '"><i class="fa-solid ' + k.i + '"></i></div><div class="k">' + esc(k.k) + '</div></div><div><div class="v num">' + fmt(k.v) + '<em>' + esc(k.u) + '</em></div>' + delta(k.d, k.u) + '</div></div>';
+      }).join('') + '</div></div></div>';
+    },
+    rank: function (s, i) {
+      var max = Math.max.apply(null, [1].concat(s.rows.map(function (r) { return r.v; })));
+      var body = s.rows.length ? '<div class="card bars' + (s.rows.length < 6 ? ' few' : '') + '">' + s.rows.map(function (r, k) {
+        return '<div class="bar" style="--c:' + (r.gc || '#1d4ed8') + '"><div class="rk num ' + (k < 3 ? 'tp' : '') + '">' + (k + 1) + '</div><div class="nm"><i style="background:' + (r.gc || '#94a3b8') + '"></i>' + esc(r.n) + '<small style="font-size:22px;color:#94a3b8">' + esc(r.g || '') + '</small></div><div class="tr"><b style="width:' + Math.max(2, r.v / max * 100) + '%"></b></div><div class="vv num">' + fmt(r.v) + '<em>小時</em></div></div>';
+      }).join('') + '</div>' : '<div class="card empty" style="height:100%"><i class="fa-regular fa-clock"></i>這個月還沒有協勤紀錄</div>';
+      return '<div class="slide">' + head(i, '協勤時數排行', deck.mLabel + '前 ' + s.rows.length + ' 名・全隊共 ' + fmt(s.total) + ' 小時') + '<div class="body">' + body + '</div></div>';
+    },
+    groups: function (s, i) {
+      var max = Math.max.apply(null, [1].concat(s.rows.map(function (r) { return r.total; })));
+      return '<div class="slide">' + head(i, '各小隊協勤時數', deck.mLabel + '・依小隊統計') + '<div class="body"><div class="card bars' + (s.rows.length < 6 ? ' few' : '') + '">' + s.rows.map(function (r) {
+        return '<div class="bar" style="--c:' + r.c + ';grid-template-columns:0 300px 1fr 330px"><div></div><div class="nm"><i style="background:' + r.c + '"></i>' + esc(r.g) + '</div><div class="tr"><b style="width:' + Math.max(2, r.total / max * 100) + '%"></b></div><div class="vv num">' + fmt(r.total) + '<em>小時・' + r.n + ' 人出勤</em></div></div>';
+      }).join('') + '</div></div></div>';
+    },
+    cases: function (s, i) {
+      var max = Math.max.apply(null, [1].concat(s.types.map(function (r) { return r.v; })));
+      var dmax = Math.max.apply(null, [1].concat(s.dists.map(function (r) { return r.v; })));
+      var left = s.types.length ? s.types.map(function (t) {
+        return '<div class="cb"><div class="ci"><i class="fa-solid ' + t.icon + '"></i></div><div>' + esc(t.n) + '</div><div class="tr"><b style="width:' + Math.max(3, t.v / max * 100) + '%"></b></div><div class="vv num">' + t.v + '</div></div>';
+      }).join('') : '<div class="empty">本月沒有救護案件</div>';
+      var right = '<div class="big2"><div><small>救護案件</small><b class="num">' + s.total + '<span style="font-size:30px;color:#94a3b8"> 件</span></b></div><div><small>救出人數</small><b class="num" style="color:#059669">' + s.rescued + '<span style="font-size:30px;color:#94a3b8"> 人</span></b></div></div>' +
+        '<h3>發生地點<small>前 ' + s.dists.length + ' 區</small></h3>' + s.dists.map(function (d) {
+          return '<div class="cb" style="grid-template-columns:200px 1fr 80px"><div>' + esc(d.n) + '</div><div class="tr"><b style="background:#2563eb;width:' + Math.max(3, d.v / dmax * 100) + '%"></b></div><div class="vv num">' + d.v + '</div></div>';
+        }).join('');
+      return '<div class="slide">' + head(i, '救護案件統計', deck.mLabel + '協勤時處理的救護案件') + '<div class="body"><div class="two"><div class="card pad"><h3>案件種類<small>件數</small></h3>' + left + '</div><div class="card pad">' + right + '</div></div></div></div>';
+    },
+    duties: function (s, i) {
+      var body = s.rows.length ? s.rows.map(function (r) {
+        var p = r.q ? Math.min(100, r.n / r.q * 100) : 100;
+        return '<div class="row"><div class="dt"><b class="num">' + esc(r.md) + '</b><small>' + esc(r.wd) + '</small></div><div class="t">' + esc(r.title) + '<small><i class="fa-solid fa-clock"></i> ' + esc(r.time) + '　<i class="fa-solid fa-location-dot"></i> ' + esc(r.loc) + '</small></div><div class="meter"><div class="tr"><b style="width:' + p + '%"></b></div><span class="num">' + r.n + (r.q ? ' / ' + r.q : '') + ' 人</span></div></div>';
+      }).join('') : '<div class="empty"><i class="fa-regular fa-clipboard"></i>這個月沒有公差</div>';
+      return '<div class="slide">' + head(i, '公差勤務回顧', deck.mLabel + '共 ' + s.rows.length + ' 場・出勤 ' + s.people + ' 人次') + '<div class="body"><div class="card rows">' + body + '</div></div></div>';
+    },
+    upcoming: function (s, i) {
+      var body = s.rows.length ? s.rows.map(function (r) {
+        var c = r.kind === '會議' ? '#7c3aed' : '#e11d48';
+        var tail = r.kind === '會議' ? '<span class="num">已填 ' + r.n + ' 人</span>' : '<div class="tr"><b style="width:' + (r.q ? Math.min(100, r.n / r.q * 100) : 0) + '%"></b></div><span class="num">' + (r.q && r.n < r.q ? '缺 ' + (r.q - r.n) + ' 人' : r.n + ' 人') + '</span>';
+        return '<div class="row" style="--c:' + c + '"><div class="dt"><b class="num">' + esc(r.md) + '</b><small>' + esc(r.wd) + '</small></div><div class="t"><span class="tag">' + r.kind + '</span>' + esc(r.title) + '<small><i class="fa-solid fa-clock"></i> ' + esc(r.time) + '　<i class="fa-solid fa-location-dot"></i> ' + esc(r.loc) + '</small></div><div class="meter" style="--c:' + c + '">' + tail + '</div></div>';
+      }).join('') : '<div class="empty"><i class="fa-regular fa-calendar"></i>目前沒有已排定的公差或會議</div>';
+      return '<div class="slide">' + head(i, '接下來的公差與會議', '請大家到平台「排班」登記') + '<div class="body"><div class="card rows">' + body + '</div></div></div>';
+    },
+    shifts: function (s, i) {
+      var body = s.days.map(function (d) {
+        var c = d.p >= 100 ? '#059669' : d.p >= 50 ? '#d97706' : '#e11d48';
+        return '<div class="card cd"><div class="w">' + esc(d.wd) + '</div><div class="d num">' + esc(d.md) + '</div><div class="ring" style="--p:' + d.p + ';--c:' + c + '"><span class="num" style="color:' + c + '">' + d.p + '%</span></div><div class="g" style="color:' + c + '">' + esc(d.gap) + '</div></div>';
+      }).join('');
+      return '<div class="slide">' + head(i, '未來一週排班', '每天 08–24 時的排班覆蓋率，紅色的時段還需要人') + '<div class="body"><div class="cov">' + body + '</div></div></div>';
+    },
+    certs: function (s, i) {
+      var body = s.rows.length ? s.rows.map(function (r) {
+        return '<div class="cert"><div>' + esc(r.n) + '<small style="font-size:22px;color:#94a3b8;margin-left:12px">' + esc(r.g || '') + '</small></div><div>' + esc(r.cert) + '</div><div class="num" style="color:#64748b">' + esc(r.date) + '</div><div><span class="pill ' + (r.days < 0 ? 'bad' : 'mid') + '">' + (r.days < 0 ? '已到期' : '剩 ' + r.days + ' 天') + '</span></div></div>';
+      }).join('') : '<div class="empty"><i class="fa-solid fa-circle-check" style="color:#059669"></i>三個月內沒有到期的證照</div>';
+      return '<div class="slide">' + head(i, '證照到期提醒', 'EMT 與志工榮譽卡：已到期或 90 天內到期') + '<div class="body"><div class="card rows" style="padding:20px 48px">' + body + '</div></div></div>';
+    },
+    thanks: function (s, i) {
+      var pod = function (list, unit, cols) {
+        var order = [1, 0, 2], hs = [340, 260, 200];
+        return '<div class="stand">' + order.map(function (k) {
+          var p = list[k]; if (!p) return '<div class="col"></div>';
+          return '<div class="col"><div class="av" style="background:' + cols[k] + '">' + esc(p.n.charAt(0)) + '</div><div class="nm">' + esc(p.n) + '</div><div class="vv num">' + fmt(p.v) + ' ' + unit + '</div><div class="blk num" style="height:' + hs[k] + 'px;background:' + cols[k] + '">' + (k + 1) + '</div></div>';
+        }).join('') + '</div>';
+      };
+      var gold = ['#d97706', '#64748b', '#b45309'];
+      return '<div class="slide">' + head(i, '感謝辛苦的夥伴', deck.mLabel + '表現最亮眼的隊員') + '<div class="body"><div class="podiums"><div class="card pod"><h3 style="margin:0;font-size:34px;font-weight:900"><i class="fa-solid fa-clock" style="color:#2563eb"></i> 協勤時數</h3>' + pod(s.hours, '小時', gold) + '</div><div class="card pod"><h3 style="margin:0;font-size:34px;font-weight:900"><i class="fa-solid fa-truck-medical" style="color:#e11d48"></i> 救護案件</h3>' + pod(s.cases, '件', gold) + '</div></div></div></div>';
+    },
+    end: function () {
+      return '<div class="slide endsl"><div style="width:240px;height:240px;margin-bottom:40px">' + STAR_W + '</div><h1>臨時動議</h1><p>謝謝大家的辛勞，出勤平安！</p></div>';
+    },
+  };
+  var html = function (i) { var s = deck.slides[i]; return (R[s.type] || R.end)(s, i); };
+  // 把 1920×1080 的投影片縮放到容器
+  var fit = function (box, el) {
+    var w = box.clientWidth, h = box.clientHeight, k = Math.min(w / 1920, h / 1080);
+    el.style.transform = 'translate(' + (w - 1920 * k) / 2 + 'px,' + (h - 1080 * k) / 2 + 'px) scale(' + k + ')';
+  };
+  var mount = function (box, i) { box.innerHTML = i < N ? html(i) : '<div class="slide endsl" style="background:#111827"><p>簡報結束</p></div>'; var el = box.firstChild; fit(box, el); };
+  var toast = function (t, ms) { var el = document.getElementById('toast'); el.innerHTML = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, ms || 4000); };
+
+  // ===== 兩個視窗同步 =====
+  var ch = ('BroadcastChannel' in window) ? new BroadcastChannel('ems-deck') : null;
+  var black = false;
+  var send = function (m) { if (ch) ch.postMessage(m); };
+  var go = function (i, fromRemote) {
+    cur = Math.max(0, Math.min(N, i));
+    render();
+    if (!fromRemote) send({ t: 'go', i: cur, black: black });
+  };
+  var setBlack = function (on, fromRemote) { black = on; document.getElementById('black').classList.toggle('on', on && view !== 'presenter'); if (!fromRemote) send({ t: 'go', i: cur, black: black }); render(); };
+  if (ch) ch.onmessage = function (e) {
+    var m = e.data || {};
+    if (m.t === 'go') { black = !!m.black; document.getElementById('black').classList.toggle('on', black && view !== 'presenter'); go(m.i, true); }
+    if (m.t === 'hello' && view !== 'audience') send({ t: 'go', i: cur, black: black });
+    if (m.t === 'bye' && view === 'audience') { /* 簡報者關掉了，投影畫面留著 */ }
+  };
+
+  var render;
+  if (view === 'presenter') {
+    root.innerHTML = '<div class="pv"><div class="top"><div><i class="fa-solid fa-person-chalkboard"></i> 簡報者檢視・' + esc(deck.meeting) + '</div><div class="tm num" id="tm">00:00</div><div class="ck num" id="ck"></div></div>' +
+      '<div class="now" id="now"></div><div class="side"><div><div class="lbl">下一張</div><div class="next" id="nx"></div></div><div style="display:flex;flex-direction:column;min-height:0"><div class="lbl">講稿提示</div><div class="notes" id="nt"></div></div></div>' +
+      '<div class="ctl"><button id="bp"><i class="fa-solid fa-chevron-left"></i>上一張</button><div class="pgx num" id="pg"></div><button class="main" id="bn">下一張<i class="fa-solid fa-chevron-right"></i></button><button id="bb"><i class="fa-solid fa-moon"></i>黑畫面</button><button id="br"><i class="fa-solid fa-rotate-left"></i>計時歸零</button><button id="bx"><i class="fa-solid fa-xmark"></i>結束簡報</button></div></div>';
+    var t0 = Date.now();
+    setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); document.getElementById('tm').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); document.getElementById('ck').textContent = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' }); }, 500);
+    render = function () {
+      mount(document.getElementById('now'), cur); mount(document.getElementById('nx'), cur + 1);
+      var s = deck.slides[cur]; document.getElementById('nt').innerHTML = esc((s && s.notes) || '（這張沒有提示）').replace(/\n/g, '<br>');
+      document.getElementById('pg').textContent = Math.min(cur + 1, N) + ' / ' + N;
+      document.getElementById('bb').style.background = black ? '#b45309' : '';
+    };
+    document.getElementById('bp').onclick = function () { go(cur - 1); };
+    document.getElementById('bn').onclick = function () { go(cur + 1); };
+    document.getElementById('bb').onclick = function () { setBlack(!black); };
+    document.getElementById('br').onclick = function () { t0 = Date.now(); };
+    document.getElementById('bx').onclick = function () { send({ t: 'close' }); window.close(); };
+    window.addEventListener('beforeunload', function () { send({ t: 'bye' }); });
+    send({ t: 'hello' });
+  } else {
+    root.innerHTML = '<div class="stagewrap" id="st"></div>' + (view === 'solo' ? '<div class="bar-ui" id="ui"><button id="bp" title="上一張（←）"><i class="fa-solid fa-chevron-left"></i></button><span class="pgx num" id="pg"></span><button id="bn" title="下一張（→）"><i class="fa-solid fa-chevron-right"></i></button><button id="bf" title="全螢幕（F）"><i class="fa-solid fa-expand"></i>全螢幕</button><button class="main" id="bd"><i class="fa-solid fa-display"></i>延伸雙螢幕</button><button id="bx" title="關閉"><i class="fa-solid fa-xmark"></i></button></div>' : '');
+    var st = document.getElementById('st');
+    render = function () { mount(st, cur); var pg = document.getElementById('pg'); if (pg) pg.textContent = Math.min(cur + 1, N) + ' / ' + N; };
+    st.addEventListener('click', function () { go(cur + 1); });
+    if (ch && view === 'audience') {
+      ch.addEventListener('message', function (e) { if ((e.data || {}).t === 'close') window.close(); });
+      send({ t: 'hello' });
+    }
+    if (view === 'solo') {
+      var ui = document.getElementById('ui'), hideT;
+      var wake = function () { ui.classList.remove('hide'); clearTimeout(hideT); hideT = setTimeout(function () { ui.classList.add('hide'); }, 2500); };
+      document.addEventListener('mousemove', wake); document.addEventListener('touchstart', wake); wake();
+      ui.addEventListener('click', function (e) { e.stopPropagation(); });
+      document.getElementById('bp').onclick = function () { go(cur - 1); };
+      document.getElementById('bn').onclick = function () { go(cur + 1); };
+      document.getElementById('bf').onclick = function () { toggleFs(); };
+      document.getElementById('bx').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); window.close(); setTimeout(function () { location.href = './'; }, 200); };
+      document.getElementById('bd').onclick = extend;
+    }
+  }
+  var toggleFs = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {}); };
+
+  // ===== 延伸雙螢幕 =====
+  // 支援的瀏覽器（Chrome / Edge）：這個視窗全螢幕到投影機，另外開一個「簡報者檢視」在筆電螢幕
+  // 其他瀏覽器：另開一個投影視窗，拖到投影機後按 F 全螢幕
+  async function extend() {
+    var feat = function (s) { return 'popup=yes,left=' + (s.availLeft || 0) + ',top=' + (s.availTop || 0) + ',width=' + (s.availWidth || 1280) + ',height=' + (s.availHeight || 800); };
+    if ('getScreenDetails' in window) {
+      try {
+        var sd = await window.getScreenDetails();
+        var here = sd.currentScreen, other = sd.screens.find(function (s) { return s !== here; });
+        if (!other) { toast('只偵測到一個螢幕。<br>請先接上投影機，並按 <b>Windows 鍵 + P</b> 選「<b>延伸</b>」，再按一次這個按鈕。', 7000); return; }
+        await document.documentElement.requestFullscreen({ screen: other });
+        view = 'audience';
+        var bar = document.getElementById('ui'); if (bar) bar.remove();
+        var w = window.open('present.html?view=presenter', 'emsPresenter', feat(here));
+        if (!w) toast('投影機已經全螢幕，但「簡報者檢視」視窗被擋住了。請允許這個網站開啟彈出式視窗。', 8000);
+        return;
+      } catch (e) {
+        if (e && e.name === 'NotAllowedError') toast('需要允許「視窗管理」權限，才能自動把簡報放到投影機。也可以改用下面的方式。', 6000);
+      }
+    }
+    var a = window.open('present.html?view=audience&i=' + cur, 'emsAudience', 'popup=yes,width=1280,height=720');
+    if (!a) { toast('彈出式視窗被擋住了，請允許這個網站開啟彈出式視窗。', 6000); return; }
+    view = 'presenter';
+    location.replace('present.html?view=presenter&i=' + cur);
+    try { a.focus(); } catch (e) {}
+  }
+  if (view === 'audience' && !document.fullscreenElement) {
+    toast('把這個視窗拖到<b>投影機畫面</b>，再按 <b>F</b> 或點兩下變全螢幕', 9000);
+    document.addEventListener('dblclick', toggleFs);
+  }
+
+  // ===== 鍵盤／簡報筆 =====
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n'].indexOf(k) >= 0) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'p'].indexOf(k) >= 0) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
+    else if (k === 'f' || k === 'F' || k === 'F5') { e.preventDefault(); toggleFs(); }
+    else if (k === 'b' || k === 'B' || k === '.') setBlack(!black);
+    else if (k === 'Escape' && black) setBlack(false);
+  });
+  window.addEventListener('resize', function () { render(); });
+  render();
+  if (view === 'solo') setTimeout(function () { toast('← → 或點畫面換頁・F 全螢幕・接投影機請按「延伸雙螢幕」', 4500); }, 400);
+})();
+</script>
+</body>
+</html>

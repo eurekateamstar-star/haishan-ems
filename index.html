@@ -2787,6 +2787,18 @@
             </div>
         </div>
 
+        <div v-cloak v-if="isAdmin" class="bottom-sheet-overlay" :class="{ active: deckOpen }" @click="deckOpen = false"></div>
+        <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: deckOpen }">
+            <div class="modal-scroll-area" style="padding-bottom:24px">
+                <h4 class="text-lg font-black text-slate-800 pt-2"><i class="fa-solid fa-person-chalkboard text-blue-600 mr-1"></i>會議簡報</h4>
+                <p class="text-[13px] font-bold text-slate-400 mt-1">用平台的資料自動做成投影片：工作總覽、協勤時數排行、各小隊時數、救護案件、公差回顧、接下來的公差與會議、未來一週排班、證照到期、感謝夥伴。</p>
+                <div class="text-[12px] font-black text-slate-500 mt-4 mb-2">統計月份</div>
+                <div class="flex flex-wrap gap-2"><button v-for="m in deckMonths" :key="m.ym" @click="deckMonth = m.ym" class="px-3 py-2 rounded-xl text-[13px] font-black" :class="deckMonth === m.ym ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'">{{ m.label }}</button></div>
+                <button class="ui-btn mt-5" @click="startDeck"><i class="fa-solid fa-play mr-1"></i>開始簡報</button>
+                <div class="text-[12px] font-bold text-slate-400 mt-3 leading-relaxed"><i class="fa-solid fa-display mr-1"></i>接投影機開會：電腦先按 <b>Windows 鍵 + P</b> 選「延伸」，打開簡報後按「延伸雙螢幕」。投影機只顯示投影片，筆電會顯示下一張和講稿提示。建議用 Chrome 或 Edge。</div>
+            </div>
+        </div>
+
         <div v-cloak v-if="isAdmin" class="bottom-sheet-overlay" :class="{ active: shareShiftOpen }" @click="shareShiftOpen = false"></div>
         <div v-cloak v-if="isAdmin" class="bottom-sheet" :class="{ active: shareShiftOpen }">
             <div class="modal-scroll-area" style="padding-bottom:24px">
@@ -4014,6 +4026,7 @@
     <div v-cloak v-if="meMenu" class="me-pop">
         <div class="me-hd"><span class="av"><img v-cloak v-if="meAvatar" :src="meAvatar" referrerpolicy="no-referrer" alt="" @error="meAvatarBad = true"><template v-cloak v-else>{{ userData.姓名?.charAt(0) }}</template></span><div><b>{{ userData.姓名 }}</b><small>{{ currentSquadName ? currentSquadName + '分隊' : '' }}・{{ userData['duty_title'] || '隊員' }}</small></div></div>
         <button v-cloak v-if="isAdmin" @click="meOpenConsole"><i class="fa-solid fa-satellite-dish"></i>隊員主控台<em class="go">›</em></button>
+        <button v-cloak v-if="isAdmin" @click="meMenu = false; deckOpen = true"><i class="fa-solid fa-person-chalkboard"></i>會議簡報<em class="go">›</em></button>
         <button @click="meMenu = false; openNewsModal()"><i class="fa-solid fa-bell"></i>最新消息<em v-cloak v-if="unreadCount > 0" class="bd">{{ unreadCount }}</em></button>
         <div v-cloak v-if="meNewTasks.length" class="me-nt"><button v-for="p in meNewTasks" :key="p.t.id" :style="{ '--c': p.c }" @click="meMenu = false; currPage = 'schedule'; goTask(p)"><span>{{ p.kind === 'duty' ? '公差' : '會議' }}</span><b>{{ p.t.title || p.t.name || '' }}</b><small>{{ String(p.t.date || '').slice(5).replace('-', '/') }}</small></button></div>
         <label v-cloak v-if="isSuperAdmin" class="me-row"><i class="fa-solid fa-right-left"></i>切換分隊
@@ -8990,6 +9003,89 @@ const goToConfirmStep = (onlyShift = false) => {
                 }
                 return out;
             });
+            // ===== 會議簡報：用平台資料自動產生投影片，開在 present.html（可延伸雙螢幕）=====
+            const deckOpen = ref(false);
+            const deckMonths = computed(() => {
+                const out = [], d = new Date(); d.setDate(1);
+                for (let k = 0; k < 12; k++) { const x = new Date(d.getFullYear(), d.getMonth() - k, 1); out.push({ ym: x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'), label: (x.getFullYear() !== d.getFullYear() ? x.getFullYear() + '/' : '') + (x.getMonth() + 1) + ' 月' + (k === 0 ? '（本月）' : '') }); }
+                return out;
+            });
+            const deckMonth = ref((() => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); })());
+            const buildDeck = (ym) => {
+                const [Y, M] = ym.split('-').map(Number);
+                const pm = new Date(Y, M - 2, 1), pym = pm.getFullYear() + '-' + String(pm.getMonth() + 1).padStart(2, '0');
+                const last = new Date(Y, M, 0).getDate();
+                const meetM = (M % 12) + 1;
+                const hrs = (r) => { const t = (x) => { const [h, m] = String(x || '').split(':').map(Number); return isNaN(h) ? NaN : h * 60 + (m || 0); }; const a = t(r.shiftStart), b = t(r.shiftEnd); return isNaN(a) || isNaN(b) ? 0 : Math.max(0, (b - a) / 60); };
+                const realCases = (r) => rtCases(r).filter((c) => c && c.caseType);
+                const resc = (c) => c.rescuedCount === '>4' ? 5 : (Number(c.rescuedCount) || 0);
+                const inM = (list, k) => list.filter((r) => String(r.date || '').startsWith(k));
+                const recs = inM(allAssistanceRecords.value || [], ym), prev = inM(allAssistanceRecords.value || [], pym);
+                const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
+                const memBy = {}; members.value.forEach((m) => { memBy[m.姓名] = m; });
+                const grpOf = (n) => (memBy[n] && memBy[n].duty_group) || '';
+                const hours = {}, cases = {};
+                recs.forEach((r) => { hours[r.userName] = (hours[r.userName] || 0) + hrs(r); cases[r.userName] = (cases[r.userName] || 0) + realCases(r).length; });
+                const totH = sum(recs, hrs), prevH = sum(prev, hrs);
+                const allC = recs.flatMap(realCases), prevC = prev.flatMap(realCases);
+                const dutiesM = officialTasks.value.filter((t) => String(t.date || '').startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+                const dutiesP = officialTasks.value.filter((t) => String(t.date || '').startsWith(pym));
+                const people = new Set(recs.map((r) => r.userName)).size, peopleP = new Set(prev.map((r) => r.userName)).size;
+                const regN = (t) => getTaskRegCount(t.id);
+                const md = (d) => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+                const wd = (d) => getWeekday(d);
+                const r1 = (n) => Math.round(n * 10) / 10;
+                const slides = [];
+                slides.push({ type: 'cover', notes: '開場：今天報告 ' + M + ' 月的工作情形，接著看接下來的公差、排班和證照提醒。' });
+                slides.push({ type: 'kpi', items: [
+                    { k: '協勤總時數', v: r1(totH), u: '小時', d: r1(totH - prevH), i: 'fa-clock', c: '#2563eb' },
+                    { k: '協勤人次', v: recs.length, u: '人次', d: recs.length - prev.length, i: 'fa-user-check', c: '#059669' },
+                    { k: '出勤人數', v: people, u: '人', d: people - peopleP, i: 'fa-users', c: '#0891b2' },
+                    { k: '救護案件', v: allC.length, u: '件', d: allC.length - prevC.length, i: 'fa-truck-medical', c: '#e11d48' },
+                    { k: '救出人數', v: sum(allC, resc), u: '人', d: sum(allC, resc) - sum(prevC, resc), i: 'fa-heart-pulse', c: '#db2777' },
+                    { k: '公差場次', v: dutiesM.length, u: '場', d: dutiesM.length - dutiesP.length, i: 'fa-clipboard-check', c: '#7c3aed' },
+                ], notes: M + ' 月協勤共 ' + r1(totH) + ' 小時（上月 ' + r1(prevH) + ' 小時），' + people + ' 位隊員出勤 ' + recs.length + ' 人次，處理救護案件 ' + allC.length + ' 件。' });
+                const rank = Object.keys(hours).map((n) => ({ n, v: r1(hours[n]), g: grpOf(n), gc: HR_COL[grpOf(n)] || '#1d4ed8' })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 10);
+                slides.push({ type: 'rank', rows: rank, total: r1(totH), notes: rank.length ? '時數第一名是 ' + rank[0].n + '，' + rank[0].v + ' 小時。謝謝大家的付出。' : '這個月還沒有協勤紀錄。' });
+                const gmap = {};
+                recs.forEach((r) => { const g = grpOf(r.userName) || '未分組'; gmap[g] = gmap[g] || { total: 0, names: new Set() }; gmap[g].total += hrs(r); gmap[g].names.add(r.userName); });
+                const groups = Object.keys(gmap).map((g) => ({ g, c: HR_COL[g] || '#475569', total: r1(gmap[g].total), n: gmap[g].names.size })).sort((a, b) => b.total - a.total);
+                if (groups.length > 1) slides.push({ type: 'groups', rows: groups, notes: '各小隊時數：' + groups.map((x) => x.g + ' ' + x.total + ' 小時').join('、') + '。' });
+                const tc = {}, dc = {};
+                allC.forEach((c) => { tc[c.caseType] = (tc[c.caseType] || 0) + 1; if (c.district) dc[c.district] = (dc[c.district] || 0) + 1; });
+                const types = Object.keys(tc).map((n) => ({ n, v: tc[n], icon: (caseTypes.find((x) => x.name === n) || {}).icon || 'fa-truck-medical' })).sort((a, b) => b.v - a.v).slice(0, 8);
+                const dists = Object.keys(dc).map((n) => ({ n, v: dc[n] })).sort((a, b) => b.v - a.v).slice(0, 5);
+                slides.push({ type: 'cases', types, dists, total: allC.length, rescued: sum(allC, resc), notes: allC.length ? '案件以「' + types[0].n + '」最多，共 ' + types[0].v + ' 件；救出 ' + sum(allC, resc) + ' 人。' : '本月沒有救護案件。' });
+                const drows = dutiesM.map((t) => ({ md: md(t.date), wd: wd(t.date), title: t.title || '公差', time: (t.startTime || '') + '–' + (t.endTime || ''), loc: t.location || '', n: regN(t), q: Number(t.quota) || 0 })).slice(0, 6);
+                slides.push({ type: 'duties', rows: drows, people: dutiesM.reduce((n, t) => n + regN(t), 0), notes: dutiesM.length ? M + ' 月共 ' + dutiesM.length + ' 場公差，感謝參加的夥伴。' + (dutiesM.length > 6 ? '（畫面只列前 6 場）' : '') : '這個月沒有公差。' });
+                const today = getTodayStr(), endNext = (() => { const x = new Date(); return toLocalDateStr(new Date(x.getFullYear(), x.getMonth() + 2, 0)); })();
+                const up = [...officialTasks.value.map((t) => ({ t, kind: '公差' })), ...meetingTasks.value.map((t) => ({ t, kind: '會議' }))]
+                    .filter((x) => x.t.date >= today && x.t.date <= endNext).sort((a, b) => (a.t.date + (a.t.startTime || '')).localeCompare(b.t.date + (b.t.startTime || ''))).slice(0, 6)
+                    .map(({ t, kind }) => ({ kind, md: md(t.date), wd: wd(t.date), title: t.title || kind, time: (t.startTime || '') + '–' + (t.endTime || ''), loc: t.location || '', n: regN(t), q: Number(t.quota) || 0 }));
+                slides.push({ type: 'upcoming', rows: up, notes: up.filter((x) => x.kind === '公差' && x.q > x.n).map((x) => x.title + ' 還缺 ' + (x.q - x.n) + ' 人').join('；') || '接下來的公差名額都已經滿了，或還沒有排定。' });
+                const p2 = (n) => String(n).padStart(2, '0');
+                const days = Array.from({ length: 7 }, (_, k) => { const x = new Date(); x.setDate(x.getDate() + k); const d = toLocalDateStr(x); const g = gapsOfDate(d); const miss = g.reduce((n, a) => n + a[1] - a[0], 0); const p = Math.round((1 - miss / (DUTY_END - DUTY_START)) * 100);
+                    return { md: md(d), wd: k === 0 ? '今天' : wd(d), p, gap: p >= 100 ? '已排滿' : g.length === 1 && g[0][0] === DUTY_START && g[0][1] === DUTY_END ? '整天缺人' : '缺 ' + g.slice(0, 2).map((a) => p2(a[0]) + '–' + p2(a[1])).join('、') + (g.length > 2 ? '…' : '') }; });
+                slides.push({ type: 'shifts', days, notes: '排班缺口：' + (days.filter((d) => d.p < 100).map((d) => d.md + ' ' + d.gap).join('；') || '未來一週都排滿了。') });
+                const certs = [];
+                members.value.filter((m) => !m.is_suspended).forEach((m) => { [['EMT', m.emt_expiry], ['志工榮譽卡', m.honor_expiry]].forEach(([c, d]) => { if (!d) return; const left = ovLeft(d); if (left.days <= 90) certs.push({ n: m.姓名, g: m.duty_group || '', cert: c, date: String(d).slice(0, 10).replace(/-/g, '/'), days: left.days }); }); });
+                certs.sort((a, b) => a.days - b.days);
+                slides.push({ type: 'certs', rows: certs.slice(0, 8), notes: certs.length ? '請以下隊員留意證照到期，記得報名複訓或換證：' + certs.map((x) => x.n + '（' + x.cert + '）').join('、') + (certs.length > 8 ? '（畫面只列前 8 位）' : '') : '三個月內沒有到期的證照。' });
+                const topH = rank.slice(0, 3);
+                const topC = Object.keys(cases).map((n) => ({ n, v: cases[n] })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 3);
+                if (topH.length) slides.push({ type: 'thanks', hours: topH, cases: topC, notes: '感謝 ' + topH.map((x) => x.n).join('、') + (topC.length ? '，以及案件最多的 ' + topC[0].n : '') + '，請大家給他們掌聲！' });
+                slides.push({ type: 'end', notes: '臨時動議，散會。' });
+                return { v: 1, squad: currentSquadName.value || '', meeting: meetM + ' 月分隊會議', mLabel: M + ' 月', ym, range: Y + '/' + p2(M) + '/01 – ' + p2(M) + '/' + last, made: new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, -3), slides };
+            };
+            const startDeck = () => {
+                if (!isAdmin.value) return;
+                try { localStorage.setItem('ems_deck', JSON.stringify(buildDeck(deckMonth.value))); }
+                catch (e) { showAppAlert('error', '無法開啟簡報', String(e.message || e)); return; }
+                deckOpen.value = false;
+                const w = window.open('present.html', 'emsDeck');
+                if (!w) location.href = 'present.html';
+            };
+
             // ===== 排班小卡（管理員分享到 LINE，點了直接開排班）=====
             const LIFF_URL = 'https://liff.line.me/' + (window.APP_CONFIG && window.APP_CONFIG.liffId);
             const shiftLink = (date) => LIFF_URL + '?page=schedule' + (date ? '&date=' + date : '');
@@ -9162,7 +9258,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
