@@ -228,6 +228,41 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .nodeck{background:#0b1220}
 
 .embed .swiper-pagination{display:none}
+/* E 氣球＋精緻蛋糕 */
+.bdE{background:radial-gradient(ellipse at 50% 100%,#fde7f3 0,#fdf2f8 35%,#e0f2fe 100%)}
+.bdE h2{position:absolute;top:4%;left:0;right:0;text-align:center;margin:0;font-size:6.2cqw;font-weight:900;color:#db2777;text-shadow:0 .4cqw 0 #fbcfe8;animation:pop .9s both;z-index:3}
+.bdE .bl{position:absolute;bottom:-40%;transform:translateY(0);width:11cqw;display:flex;flex-direction:column;align-items:center;z-index:2}
+.bdE .bl .ball{width:11cqw;height:13cqw;border-radius:50% 50% 48% 52%/60% 60% 40% 40%;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;box-shadow:inset -1cqw -1.3cqw 0 rgba(0,0,0,.08)}
+.bdE .bl .ball:before{content:"";position:absolute;left:22%;top:14%;width:20%;height:26%;border-radius:50%;background:rgba(255,255,255,.45)}
+.bdE .bl .ball:after{content:"";position:absolute;bottom:-.9cqw;left:50%;transform:translateX(-50%);border:.9cqw solid transparent;border-bottom-color:inherit}
+.bdE .bl .str{width:2px;height:12cqw;background:rgba(100,116,139,.45)}
+.bdE .bl b{font-size:2.3cqw;font-weight:900;position:relative}.bdE .bl small{font-size:1.4cqw;font-weight:800;position:relative;opacity:.92}
+.bdE .conf{position:absolute;top:-5%;width:1cqw;height:1.6cqw;animation:fall linear infinite;z-index:1}
+.bdE .cake{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);width:36cqw;z-index:4;cursor:pointer;filter:drop-shadow(0 1.2cqw 1.6cqw rgba(190,24,93,.25))}
+.bdE .hint{position:absolute;left:0;right:0;bottom:66%;text-align:center;font-size:1.7cqw;font-weight:900;color:#db2777;z-index:5;animation:blink 1.4s infinite}
+.bdE .wish{position:absolute;left:0;right:0;bottom:64%;text-align:center;font-size:3.4cqw;font-weight:900;color:#be185d;z-index:5;opacity:0;transform:scale(.5)}
+.bdE.out .wish{animation:pop .8s .35s cubic-bezier(.34,1.56,.64,1) forwards}.bdE.out .hint{display:none}
+.bdE .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .11s infinite alternate}
+.bdE .flame.b{animation-duration:.14s;animation-direction:alternate-reverse}
+.bdE .glow{animation:glow 1.2s ease-in-out infinite alternate}
+.bdE.out .flame,.bdE.out .glow{opacity:0;transform:scale(0) translateY(-6px);transition:all .3s;animation:none}
+.bdE .smk{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.bdE.out .smk{animation:smk 2.2s forwards}.bdE.out .smk.s2{animation-delay:.15s}.bdE.out .smk.s3{animation-delay:.3s}
+@keyframes glow{from{opacity:.55}to{opacity:.95}}
+@keyframes smk{0%{opacity:.75;transform:translateY(0) scale(.6)}60%{opacity:.35}100%{opacity:0;transform:translateY(-26px) scale(2.2) rotate(12deg)}}
+
+.bdE{container-type:inline-size;overflow:hidden}
+.bdE.go .bl{animation:blUp var(--dur) var(--dl) cubic-bezier(.22,.9,.3,1) forwards}
+@keyframes blUp{0%{transform:translateY(0) rotate(-4deg)}75%{transform:translateY(calc((var(--up) + 2) * -1cqw)) rotate(3deg)}100%{transform:translateY(calc(var(--up) * -1cqw)) rotate(-2deg)}}
+.bdE.out .bl .ball{animation:hop .7s .5s ease-in-out}
+@keyframes hop{50%{transform:translateY(-2cqw)}}
+.bdE.many .bl{width:8.5cqw}.bdE.many .bl .ball{width:8.5cqw;height:10cqw}.bdE.many .bl b{font-size:1.8cqw}
+@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fall{to{transform:translateY(70cqw) rotate(720deg)}}
+@keyframes flick{from{transform:scaleY(.92) rotate(-3deg)}to{transform:scaleY(1.08) rotate(3deg)}}
+@keyframes blink{50%{opacity:.35}}
+
+.bdE .cakebox{display:contents}
 </style>
 </head>
 <body>
@@ -286,167 +321,12 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                             <div class="absolute bottom-10 text-slate-500 animate-bounce font-medium bg-white/80 px-4 py-1 md:px-10 md:py-4 rounded-full shadow-sm text-sm md:text-2xl">向左滑動開始 &rarr;</div>
                         </div>
                     </div>
-                    <div v-if="s.key === 'birthday'" class="swiper-slide px-0 relative w-full h-full overflow-hidden party-bg flex flex-col justify-between py-6 md:py-10">
-                        <div class="w-full text-center shrink-0 z-20 mt-4 md:mt-8 h-auto">
-                             <h2 class="text-5xl md:text-[8rem] font-black text-slate-800 tracking-tighter drop-shadow-sm mb-2">Happy Birthday</h2>
-                        </div>
-                        <div class="flex-1 w-full flex flex-col items-center justify-center overflow-y-auto no-scrollbar z-20 min-h-0 py-4">
-                            <div class="flex flex-col md:flex-row justify-center items-start gap-8 md:gap-20 w-full max-w-7xl px-4">
-                                <div class="w-full flex flex-col items-center">
-                                    <div class="mb-4 md:mb-6">
-                                        <span class="text-slate-400 font-black text-base md:text-2xl tracking-[0.2em] uppercase border-b-4 border-pink-200 pb-2">★ {{ pptBirthdayRange }} 壽星 ★</span>
-                                    </div>
-                                    <div class="flex flex-wrap justify-center content-center w-full gap-3 md:gap-4">
-                                        <div v-for="b in pptBirthdays" :key="b.name" class="group relative min-w-[140px] md:min-w-[180px] m-2 animate-pop">
-                                            <div class="bg-white/80 backdrop-blur-sm border-2 border-white rounded-3xl px-6 py-4 shadow-sm flex flex-col items-center justify-center transform group-hover:scale-105 transition-all hover:shadow-lg hover:border-pink-200">
-                                                <span class="text-2xl md:text-5xl font-black text-slate-800 tracking-wider">{{ b.name }}</span>
-                                                <span class="text-sm md:text-xl text-pink-500 font-bold mt-2 bg-pink-50 px-4 py-1 rounded-full">{{ b.displayDate }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- 互動式吹蠟燭蛋糕 -->
-                        <div class="shrink-0 w-full flex flex-col justify-center items-center pb-6 md:pb-10 z-30">
-                            <div class="relative interactive-cake-container animate-float-party" 
-                                 :class="{'is-blown': isCandleBlown}" 
-                                 @click="blowCandle">
-                                
-                                <!-- 發光背景 (吹熄後消失) -->
-                                <div class="cake-glow" v-show="!isCandleBlown"></div>
-                                
-                                <!-- 極致擬真 SVG 蛋糕 -->
-                                <svg viewBox="0 0 200 200" class="w-56 h-56 md:w-[26rem] md:h-[26rem] drop-shadow-[0_15px_25px_rgba(0,0,0,0.4)] relative z-10">
-                                    <!-- 定義漸層與濾鏡 -->
-                                    <defs>
-                                        <!-- 盤子立體漸層 -->
-                                        <radialGradient id="plateGrad" cx="50%" cy="50%" r="50%" fx="30%" fy="30%">
-                                            <stop offset="40%" stop-color="#f8fafc" />
-                                            <stop offset="90%" stop-color="#cbd5e1" />
-                                            <stop offset="100%" stop-color="#94a3b8" />
-                                        </radialGradient>
-                                        <!-- 蛋糕體巧克力圓柱漸層 (創造兩側暗、中間亮的立體感) -->
-                                        <linearGradient id="cakeSide" x1="0%" y1="0%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#451a03" />
-                                            <stop offset="15%" stop-color="#78350f" />
-                                            <stop offset="50%" stop-color="#92400e" />
-                                            <stop offset="85%" stop-color="#78350f" />
-                                            <stop offset="100%" stop-color="#451a03" />
-                                        </linearGradient>
-                                        <!-- 草莓糖霜圓柱漸層 -->
-                                        <linearGradient id="frostingSide" x1="0%" y1="0%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#be185d" />
-                                            <stop offset="20%" stop-color="#f472b6" />
-                                            <stop offset="50%" stop-color="#fbcfe8" />
-                                            <stop offset="80%" stop-color="#f472b6" />
-                                            <stop offset="100%" stop-color="#be185d" />
-                                        </linearGradient>
-                                        <!-- 頂部糖霜的放射漸層 -->
-                                        <radialGradient id="frostingTop" cx="40%" cy="40%" r="60%">
-                                            <stop offset="0%" stop-color="#fdf2f8" />
-                                            <stop offset="50%" stop-color="#f9a8d4" />
-                                            <stop offset="100%" stop-color="#db2777" />
-                                        </radialGradient>
-                                        <!-- 蠟燭圓柱漸層 -->
-                                        <linearGradient id="candleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#eab308" />
-                                            <stop offset="30%" stop-color="#fef08a" />
-                                            <stop offset="70%" stop-color="#fde047" />
-                                            <stop offset="100%" stop-color="#ca8a04" />
-                                        </linearGradient>
-                                        <!-- 火焰發光濾鏡 -->
-                                        <filter id="glowFilter" x="-50%" y="-50%" width="200%" height="200%">
-                                            <feGaussianBlur stdDeviation="4" result="blur" />
-                                            <feMerge>
-                                                <feMergeNode in="blur" />
-                                                <feMergeNode in="SourceGraphic" />
-                                            </feMerge>
-                                        </filter>
-                                        <!-- 高光模糊濾鏡 -->
-                                        <filter id="highlightBlur"><feGaussianBlur stdDeviation="1.5" /></filter>
-                                    </defs>
-
-                                    <!-- 盤子陰影與盤子本體 -->
-                                    <ellipse cx="100" cy="174" rx="92" ry="26" fill="rgba(0,0,0,0.15)" filter="blur(2px)" />
-                                    <ellipse cx="100" cy="170" rx="95" ry="28" fill="url(#plateGrad)" />
-                                    <ellipse cx="100" cy="168" rx="80" ry="22" fill="#e2e8f0" /> <!-- 盤子內圈 -->
-
-                                    <!-- 巧克力蛋糕體底座陰影 -->
-                                    <ellipse cx="100" cy="158" rx="72" ry="20" fill="rgba(0,0,0,0.3)" filter="blur(1px)"/>
-                                    <!-- 巧克力蛋糕體 (側邊) -->
-                                    <path d="M30 100 v55 a70 20 0 0 0 140 0 v-55 z" fill="url(#cakeSide)" />
-
-                                    <!-- 不規則的有機草莓糖霜 (Drips) -->
-                                    <path d="M30 100 
-                                             C 30 125, 45 130, 55 105 
-                                             C 65 140, 85 145, 95 110 
-                                             C 105 135, 120 140, 135 110 
-                                             C 145 125, 160 120, 170 100 
-                                             Z" fill="url(#frostingSide)" />
-                                    
-                                    <!-- 糖霜側邊立體反光 -->
-                                    <path d="M35 100 C 35 120, 45 120, 50 105" stroke="#fbcfe8" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round" filter="url(#highlightBlur)"/>
-                                    <path d="M68 100 C 70 130, 80 130, 90 110" stroke="#fbcfe8" stroke-width="3" fill="none" opacity="0.5" stroke-linecap="round" filter="url(#highlightBlur)"/>
-
-                                    <!-- 蛋糕頂部草莓面 -->
-                                    <ellipse cx="100" cy="100" rx="70" ry="20" fill="url(#frostingTop)" />
-                                    <!-- 頂部高光 (Glossy Reflection) 讓它看起來像濕潤的果醬 -->
-                                    <ellipse cx="90" cy="94" rx="40" ry="8" fill="#ffffff" opacity="0.4" filter="url(#highlightBlur)" transform="rotate(-5 90 94)"/>
-
-                                    <!-- 糖果碎片 (加上微陰影) -->
-                                    <g filter="drop-shadow(1px 1px 1px rgba(0,0,0,0.2))">
-                                        <rect x="55" y="95" width="10" height="4" rx="2" fill="#38BDF8" transform="rotate(35 55 95)" />
-                                        <rect x="125" y="105" width="12" height="4" rx="2" fill="#FDE047" transform="rotate(-55 125 105)" />
-                                        <rect x="135" y="90" width="8" height="4" rx="2" fill="#A3E635" transform="rotate(70 135 90)" />
-                                        <rect x="85" y="110" width="10" height="4" rx="2" fill="#C084FC" transform="rotate(-15 85 110)" />
-                                        <rect x="75" y="90" width="8" height="4" rx="2" fill="#FB923C" transform="rotate(10 75 90)" />
-                                        <rect x="110" y="98" width="9" height="4" rx="2" fill="#34D399" transform="rotate(-20 110 98)" />
-                                    </g>
-
-                                    <!-- 蠟燭底部插進蛋糕的陰影 -->
-                                    <ellipse cx="100" cy="85" rx="12" ry="4" fill="rgba(190, 24, 93, 0.6)" filter="blur(1px)"/>
-
-                                    <!-- 蠟燭體 -->
-                                    <rect x="92" y="45" width="16" height="40" fill="url(#candleGrad)" rx="2" />
-                                    <!-- 蠟燭紅白色旋轉條紋 -->
-                                    <g stroke="#EF4444" stroke-width="3" fill="none" opacity="0.8">
-                                        <path d="M92 50 Q100 55 108 50" />
-                                        <path d="M92 60 Q100 65 108 60" />
-                                        <path d="M92 70 Q100 75 108 70" />
-                                        <path d="M92 80 Q100 85 108 80" />
-                                    </g>
-                                    <!-- 蠟燭左側反光 -->
-                                    <rect x="94" y="46" width="3" height="38" fill="#ffffff" opacity="0.4" rx="1" filter="url(#highlightBlur)"/>
-
-                                    <!-- 燭芯 -->
-                                    <path d="M100 45 Q98 40 100 35" stroke="#1e293b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                                    <!-- 燭芯火光紅點 -->
-                                    <circle cx="100" cy="35" r="1.5" fill="#ef4444" class="svg-flame-core"/>
-
-                                    <!-- 白煙 (預設隱藏，吹熄時動畫) -->
-                                    <circle class="svg-smoke s1" cx="100" cy="25" r="6" fill="#e2e8f0" opacity="0"/>
-                                    <circle class="svg-smoke s2" cx="95" cy="15" r="10" fill="#f1f5f9" opacity="0"/>
-                                    <circle class="svg-smoke s3" cx="108" cy="5" r="14" fill="#ffffff" opacity="0"/>
-
-                                    <!-- 火焰環境光暈 (照亮蛋糕) -->
-                                    <ellipse class="svg-glow" cx="100" cy="40" rx="35" ry="35" fill="rgba(252, 211, 77, 0.15)" filter="blur(5px)" />
-
-                                    <!-- 真實多層次火焰 -->
-                                    <!-- 外層光暈 (紅橘) -->
-                                    <path class="svg-flame-outer" d="M100 5 Q85 30 100 40 Q115 30 100 5" fill="#ea580c" filter="url(#glowFilter)" opacity="0.8"/>
-                                    <!-- 中層火焰 (金黃) -->
-                                    <path class="svg-flame-inner" d="M100 12 Q92 30 100 38 Q108 30 100 12" fill="#fde047" />
-                                    <!-- 內層高溫焰心 (白) -->
-                                    <path class="svg-flame-core" d="M100 22 Q96 32 100 37 Q104 32 100 22" fill="#ffffff" />
-                                </svg>
-                            </div>
-                            
-                            <!-- 操作提示字樣 -->
-                            <div class="mt-4 bg-pink-100/80 text-pink-500 px-4 py-1.5 rounded-full font-bold text-sm md:text-xl tracking-widest animate-pulse border border-pink-200" v-show="!isCandleBlown">
-                                👆 點擊蛋糕吹熄蠟燭
-                            </div>
-                        </div>
+                    <div v-if="s.key === 'birthday'" class="swiper-slide p-0 relative w-full h-full bdE" :class="{ out: isCandleBlown, go: cur === si, many: pptBirthdays.length > 6 }">
+                        <h2>🎉 Happy Birthday 🎉</h2>
+                        <div class="hint">👆 點蛋糕吹蠟燭</div><div class="wish">🎂 生日快樂！</div>
+                        <i v-for="c in confettiBits" :key="c.k" class="conf" :style="c.st"></i>
+                        <div v-for="(b, k) in balloonList" :key="'bl' + k" class="bl" :style="b.st"><div class="ball" :style="{ background: b.c, borderColor: b.c }"><b>{{ b.name }}</b><small>{{ b.date }}</small></div><div class="str"></div></div>
+                        <div class="cakebox" @click.stop="blowCandle" v-html="cakeSvg"></div>
                     </div>
                     <div v-if="s.key === 'div1'" class="swiper-slide px-0 relative w-full h-full overflow-hidden bg-white">
                         <div class="absolute inset-0 bg-grid-slate opacity-50"></div>
@@ -1240,6 +1120,53 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
   };
 
   var N = 0;
+function burst(el) {
+  var cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none'; el.appendChild(cv);
+  var W = cv.width = el.clientWidth * 2, H = cv.height = el.clientHeight * 2, x = cv.getContext('2d'), P = [];
+  var cols = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#fde047'];
+  for (var i = 0; i < 180; i++) { var a = Math.random() * Math.PI * 2, s = 6 + Math.random() * 16; P.push({ x: W / 2, y: H * .45, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 8, c: cols[i % 6], r: Math.random() * 6, w: 6 + Math.random() * 8 }); }
+  (function f() { x.clearRect(0, 0, W, H); var alive = 0; P.forEach(function (p) { p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += .2; if (p.y < H + 20) alive++; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x.restore(); }); if (alive) requestAnimationFrame(f); else cv.remove(); })();
+}
+var cakeSVG = function () {
+  var sprinkle = '', cols = ['#f43f5e', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7', '#fde047'];
+  for (var i = 0; i < 28; i++) { var x = 40 + Math.random() * 220, y = 168 + Math.random() * 40; sprinkle += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="7" height="2.6" rx="1.3" fill="' + cols[i % 6] + '" transform="rotate(' + (Math.random() * 180).toFixed(0) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')"/>'; }
+  var candle = function (cx, c1, c2, k) {
+    return '<g><rect x="' + (cx - 5) + '" y="74" width="10" height="44" rx="3" fill="url(#cd' + k + ')"/>' +
+      '<path d="M' + (cx - 5) + ' 84l10-6v6l-10 6zM' + (cx - 5) + ' 98l10-6v6l-10 6zM' + (cx - 5) + ' 112l10-6v6l-10 6z" fill="#fff" opacity=".75"/>' +
+      '<line x1="' + cx + '" y1="74" x2="' + cx + '" y2="68" stroke="#334155" stroke-width="1.6"/>' +
+      '<circle class="glow" cx="' + cx + '" cy="56" r="17" fill="url(#gl)"/>' +
+      '<path class="flame" d="M' + cx + ' 40 C ' + (cx + 9) + ' 52, ' + (cx + 7) + ' 66, ' + cx + ' 68 C ' + (cx - 7) + ' 66, ' + (cx - 9) + ' 52, ' + cx + ' 40Z" fill="url(#fo)"/>' +
+      '<path class="flame b" d="M' + cx + ' 50 C ' + (cx + 4.5) + ' 57, ' + (cx + 4) + ' 65, ' + cx + ' 66.5 C ' + (cx - 4) + ' 65, ' + (cx - 4.5) + ' 57, ' + cx + ' 50Z" fill="#fef9c3"/>' +
+      '<g fill="#cbd5e1"><circle class="smk" cx="' + cx + '" cy="62" r="4"/><circle class="smk s2" cx="' + (cx + 2) + '" cy="56" r="3.5"/><circle class="smk s3" cx="' + (cx - 2) + '" cy="50" r="3"/></g></g>';
+  };
+  return '<svg class="cake" viewBox="0 0 300 300"><defs>' +
+    '<linearGradient id="t1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbcfe8"/><stop offset="1" stop-color="#f472b6"/></linearGradient>' +
+    '<linearGradient id="t2" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff7ed"/><stop offset="1" stop-color="#fed7aa"/></linearGradient>' +
+    '<linearGradient id="t3" x1="0" x2="1"><stop offset="0" stop-color="#7c2d12"/><stop offset=".5" stop-color="#9a3412"/><stop offset="1" stop-color="#6b2410"/></linearGradient>' +
+    '<linearGradient id="pl" x1="0" x2="1"><stop offset="0" stop-color="#e2e8f0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>' +
+    '<radialGradient id="fo" cx=".5" cy=".75" r=".7"><stop offset="0" stop-color="#fde047"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626" stop-opacity=".85"/></radialGradient>' +
+    '<radialGradient id="gl"><stop offset="0" stop-color="#fde68a" stop-opacity=".9"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="cd0" x1="0" x2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>' +
+    '<linearGradient id="cd1" x1="0" x2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#db2777"/></linearGradient>' +
+    '<linearGradient id="cd2" x1="0" x2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient></defs>' +
+    '<ellipse cx="150" cy="282" rx="138" ry="14" fill="#be185d" opacity=".12"/>' +
+    '<ellipse cx="150" cy="268" rx="140" ry="18" fill="url(#pl)"/><ellipse cx="150" cy="264" rx="126" ry="12" fill="#f8fafc"/>' +
+    // 底層：巧克力
+    '<rect x="34" y="196" width="232" height="66" rx="14" fill="url(#t3)"/>' +
+    '<path d="M34 206 h232 v6 q-10 16 -20 2 q-12 20 -24 0 q-10 14 -22 2 q-12 22 -24 0 q-10 12 -20 0 q-12 20 -24 2 q-10 14 -22 0 q-12 18 -24 0 q-10 14 -20 0 q-10 16 -18 2 z" fill="#fce7f3"/>' +
+    '<rect x="34" y="196" width="232" height="14" rx="7" fill="#fce7f3"/>' +
+    // 中層：香草＋莓果
+    '<rect x="62" y="150" width="176" height="52" rx="12" fill="url(#t2)"/>' +
+    '<path d="M62 158 h176 v4 q-9 13 -17 1 q-10 16 -20 0 q-9 11 -18 1 q-10 17 -20 0 q-9 10 -17 0 q-10 15 -20 1 q-9 12 -18 0 q-10 14 -20 0 q-8 12 -16 1 z" fill="#f472b6"/>' +
+    '<rect x="62" y="150" width="176" height="12" rx="6" fill="#f472b6"/>' + sprinkle +
+    // 頂層：粉紅
+    '<rect x="92" y="114" width="116" height="42" rx="10" fill="url(#t1)"/>' +
+    '<path d="M92 120 h116 v3 q-7 10 -13 0 q-8 13 -16 0 q-7 9 -14 0 q-8 13 -16 0 q-7 9 -13 0 q-8 12 -16 0 q-7 10 -14 0 q-7 9 -14 1 z" fill="#fff"/>' +
+    '<rect x="92" y="114" width="116" height="9" rx="4.5" fill="#fff"/>' +
+    '<circle cx="104" cy="114" r="6" fill="#e11d48"/><circle cx="196" cy="114" r="6" fill="#e11d48"/><path d="M104 108 q2 -6 6 -7" stroke="#15803d" stroke-width="2" fill="none"/><path d="M196 108 q2 -6 6 -7" stroke="#15803d" stroke-width="2" fill="none"/>' +
+    '<circle cx="76" cy="150" r="5.5" fill="#e11d48"/><circle cx="224" cy="150" r="5.5" fill="#e11d48"/><circle cx="150" cy="150" r="5.5" fill="#e11d48"/>' +
+    candle(122, 0, 0, 0) + candle(150, 0, 0, 1) + candle(178, 0, 0, 2) + '</svg>';
+};
   var hide = function () {};
   Vue.createApp({
     setup: function () {
@@ -1279,9 +1206,21 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
       var danmakus = ref([]);
       var isCandleBlown = ref(false);
       var blowCandle = function () {
-        if (isCandleBlown.value) return; isCandleBlown.value = true;
-        setTimeout(function () { var id = Date.now(); danmakus.value.push({ id: id, text: '🎉 生日快樂！！！', style: { color: '#fff', fontSize: '60px', top: '40%', animationDuration: '5s' } }); setTimeout(function () { danmakus.value = danmakus.value.filter(function (d) { return d.id !== id; }); }, 5000); }, 300);
+        if (isCandleBlown.value) { isCandleBlown.value = false; return; }
+        isCandleBlown.value = true;
+        setTimeout(function () { var el = document.querySelector('.swiper-slide-active.bdE') || document.querySelector('.bdE'); if (el) burst(el); }, 500);
       };
+      var BCOL = ['#f43f5e', '#3b82f6', '#f59e0b', '#10b981', '#a855f7', '#ec4899'];
+      var cakeSvg = cakeSVG();
+      var confettiBits = []; for (var ci = 0; ci < 50; ci++) confettiBits.push({ k: ci, st: { left: Math.random() * 100 + '%', background: BCOL[ci % 6], animationDuration: (3 + Math.random() * 4) + 's', animationDelay: (-Math.random() * 6) + 's', borderRadius: Math.random() > .5 ? '50%' : '2px' } });
+      var balloonList = (function () {
+        var n = pptBirthdays.length;
+        return pptBirthdays.map(function (p, i) {
+          var t = n === 1 ? 0 : i / (n - 1), x = n === 1 ? 22 : 8 + t * 84;
+          if (x > 34 && x < 66) x = x < 50 ? 30 - (50 - x) * .5 : 70 + (x - 50) * .5;
+          return { name: p.name, date: p.displayDate, c: BCOL[i % 6], st: { left: 'calc(' + x + '% - ' + (n > 6 ? 4.25 : 5.5) + 'cqw)', '--up': 36 + (i % 2) * 6, '--dur': (3400 + i * 250) + 'ms', '--dl': (i * 220) + 'ms' } };
+        });
+      })();
       var triggerDanmaku = function () {
         var texts = ['分隊長連任！', '恭喜連任！', '太神啦！', '帥氣分隊長'];
         var id = Date.now() + Math.random();
@@ -1441,7 +1380,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
         coverHexagons: coverHexagons, pptBirthdays: pptBirthdays, pptBirthdayRange: pptBirthdayRange, monthlyMissions: monthlyMissions, missionColors: missionColors,
         dynamicRosterGroups: dynamicRosterGroups, processedDutyStats: processedDutyStats, getCellClass: getCellClass, trainingList: trainingList, nextTrainingId: nextTrainingId,
         pptTeamItems: pptTeamItems, pptPolicyItems: pptPolicyItems, pptAdhocItems: pptAdhocItems, orgChartData: orgChartData, training: training,
-        danmakus: danmakus, isCandleBlown: isCandleBlown, blowCandle: blowCandle, triggerDanmaku: triggerDanmaku,
+        danmakus: danmakus, isCandleBlown: isCandleBlown, blowCandle: blowCandle, cakeSvg: cakeSvg, confettiBits: confettiBits, balloonList: balloonList, triggerDanmaku: triggerDanmaku,
         isAwardOpen: isAwardOpen, awardData: awardData, showAward: showAward, closeAward: closeAward };
     }
   }).mount('#app');
