@@ -966,7 +966,7 @@
         .stc-c .r{display:flex;align-items:center;gap:8px;padding:6px 14px;border-top:1px solid #f1f5f9;font-size:13px}.stc-c .r span{width:44px;font-weight:900;color:#0f172a}.stc-c .r em{font-style:normal;color:#94a3b8;font-weight:700;width:22px}.stc-c .r b{flex:1;font-weight:800;color:#334155}.stc-c .r i{font-style:normal;font-size:11px;font-weight:900;color:#2563eb;background:#eff6ff;border-radius:6px;padding:1px 6px}.stc-c .r.cur{background:#eff6ff}.stc-c .r.cur b{color:#1d4ed8}.stc-c .r.past{opacity:.45}
         .stc-y{background:#fafafa;border:1px solid #e2e8f0;border-radius:18px;padding:14px 10px;text-align:center}.stc-y .ttl{display:block;font-size:18px;font-weight:900;color:#1e293b}.stc-y .bar{display:block;width:150px;height:4px;border-radius:2px;margin:4px auto 4px;background:linear-gradient(90deg,#3b82f6,#22d3ee)}.stc-y>small{font-size:10.5px;font-weight:700;color:#94a3b8}
         .stc-y .g{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.stc-y .c{position:relative;background:#fff;border:1px solid #eef2f6;border-radius:10px;padding:8px 2px 6px}.stc-y .c em{font-style:normal;font-size:9.5px;font-weight:900;border-radius:4px;padding:0 4px}.stc-y .c b{display:block;font-size:14px;font-weight:900;color:#1e293b;margin-top:3px;white-space:nowrap}.stc-y .c small{display:block;font-size:9.5px;font-weight:700;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        .stc-y em.e1{background:#dbeafe;color:#1d4ed8}.stc-y em.e2{background:#dcfce7;color:#15803d}.stc-y em.e3{background:#ffedd5;color:#c2410c}.stc-y em.e0{background:#f1f5f9;color:#475569}.stc-y .c.cur{border:2.5px solid #2563eb;background:#eff6ff}.stc-y .c.nx{border:2px solid #ef4444}.stc-y .c.none b{color:#cbd5e1}.stc-y .bd{position:absolute;top:-7px;right:-3px;font-size:9px;font-weight:900;color:#fff;background:#2563eb;border-radius:8px;padding:0 5px}.stc-y .bd.r{background:#ef4444}
+        .stc-y em.te1{background:#dbeafe;color:#1d4ed8}.stc-y em.te2{background:#dcfce7;color:#15803d}.stc-y em.te3{background:#ffedd5;color:#c2410c}.stc-y em.te0{background:#f1f5f9;color:#475569}.stc-y .c.cur{border:2.5px solid #2563eb;background:#eff6ff}.stc-y .c small.zd{color:#e11d48;font-weight:900}.stc-y .pl{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;border:1.5px solid #bfdbfe;color:#2563eb;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;background:#fff;line-height:1}.stc-y .gb{margin-top:10px;border:1.5px solid #dbe3ee;background:#fff;border-radius:12px;padding:9px;font-size:13px;font-weight:900;color:#1e293b}.stc-y .c.nx{border:2px solid #ef4444}.stc-y .c.none b{color:#cbd5e1}.stc-y .bd{position:absolute;top:-7px;right:-3px;font-size:9px;font-weight:900;color:#fff;background:#2563eb;border-radius:8px;padding:0 5px}.stc-y .bd.r{background:#ef4444}
         .stc-d{border-radius:18px;background:#fff;border:1px solid #e2e8f0;padding:14px}.stc-d small{font-size:11px;font-weight:800;color:#16a34a}.stc-d .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stc-d .g>div{border-radius:14px;padding:10px;text-align:center}.stc-d .c1{background:#2563eb;color:#fff}.stc-d .c2{background:#f1f5f9;color:#334155}
         .stc-d span{display:block;font-size:11px;font-weight:900;opacity:.85}.stc-d .g b{display:block;font-size:26px;font-weight:900}.stc-d em{font-style:normal;font-size:11px;font-weight:800}.stc-d p{font-size:13px;font-weight:700;color:#334155;margin:0;line-height:1.7}
         .dk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dk-c{all:unset;box-sizing:border-box;position:relative;cursor:pointer;text-align:center;padding:8px 2px 7px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0}
@@ -2944,8 +2944,8 @@
                         <div class="r"><i class="fa-solid fa-calendar-day"></i>{{ trainInfo.dateL }}</div><div class="r"><i class="fa-solid fa-clock"></i>{{ trainInfo.time }}</div><div class="r"><i class="fa-solid fa-location-dot"></i>{{ trainInfo.loc }}</div>
                         <div class="q"><span>值班：{{ trainInfo.team }}</span><em>請準時出席</em></div><div class="go">打開協勤平台</div></div></div>
                     <div v-else-if="trainStyle === 'b'" class="stc-b"><small>常訓通知・新北市救護義消</small><div class="d"><span>{{ trainInfo.mo }}月</span><b class="font-num">{{ trainInfo.day }}</b><em>{{ trainInfo.wd }}</em></div><div class="t">{{ trainInfo.title }}</div><p>⏰ {{ trainInfo.time }}<br>📍 {{ trainInfo.loc }}</p><div class="tm">值班 {{ trainInfo.team }}</div></div>
-                    <div v-else-if="trainStyle === 'c'" class="stc-y"><b class="ttl">{{ trainInfo.year }}年 常訓日期總覽</b><i class="bar"></i><small>藍框是本月常訓・紅框是下次常訓</small>
-                        <div class="g"><div v-for="c in trainInfo.months" :key="c.m" class="c" :class="{ cur: c.cur, nx: c.next, none: !c.d }"><span v-if="c.cur" class="bd">本月</span><span v-else-if="c.next" class="bd r">下次</span><em v-if="c.d" :class="c.tc">{{ c.team }}</em><b>{{ c.d ? c.m + '月' + c.day + '日' : c.m + '月' }}</b><small>{{ c.d ? '(' + c.w + ')｜' + c.t : '未排定' }}</small></div></div></div>
+                    <div v-else-if="trainStyle === 'c'" class="stc-y"><b class="ttl">{{ trainInfo.year }}年 常訓日期總覽</b><i class="bar"></i><small>新北市救護義消・{{ trainInfo.squad }}・點方塊加入行事曆</small>
+                        <div class="g"><div v-for="c in trainInfo.months" :key="c.m" class="c" :class="{ none: !c.d }"><span v-if="c.d" class="pl">＋</span><em v-if="c.d" :class="c.tc">{{ c.team }}</em><b>{{ c.d ? c.m + '月' + c.day + '日' : c.m + '月' }}</b><small :class="{ zd: c.kind !== 'fd' }">{{ c.d ? '(' + c.w + ')｜' + c.t : '未排定' }}</small></div></div><div class="gb">📅 全年 {{ trainInfo.rows.length }} 場加入 Google 行事曆</div></div>
                     <div v-else class="stc-d"><small>常訓通知・新北市救護義消</small><div class="g"><div class="c1"><span>本月常訓</span><b class="font-num">{{ trainInfo.dateS }}</b><em>{{ trainInfo.wd }}・{{ trainInfo.kind }}</em></div><div class="c2"><span>下次常訓</span><b class="font-num">{{ trainInfo.next ? trainInfo.next.d : '待排定' }}</b><em>{{ trainInfo.next ? trainInfo.next.w + '・' + trainInfo.next.t : '' }}</em></div></div><p>⏰ {{ trainInfo.time }}　📍 {{ trainInfo.loc }}<br>👥 值班：{{ trainInfo.team }}</p></div>
                 </template>
                 <div v-else-if="shareKind === 'shift'" class="ssc">
@@ -9668,7 +9668,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 },
             });
             // ===== 常訓小卡（4 種樣式）=====
-            const TRAIN_STYLES = [{ k: 'a', t: '照片通知', d: '照片＋資訊' }, { k: 'b', t: '大日期', d: '深色醒目' }, { k: 'c', t: '年度總覽', d: '12個月大卡' }, { k: 'd', t: '本月＋下次', d: '兩場並排' }];
+            const TRAIN_STYLES = [{ k: 'a', t: '照片通知', d: '照片＋資訊' }, { k: 'b', t: '大日期', d: '深色醒目' }, { k: 'c', t: '年度總覽', d: '可加入行事曆' }, { k: 'd', t: '本月＋下次', d: '兩場並排' }];
             const trainStyle = ref('a');
             const trainInfo = computed(() => {
                 const t = deckMeeting.value; if (!t) return null;
@@ -9676,11 +9676,11 @@ const goToConfirmStep = (onlyShift = false) => {
                 const rows = Object.entries(planMonths(t.y)).filter(([, e]) => e.date).sort((a, b) => a[1].date.localeCompare(b[1].date))
                     .map(([m, e]) => ({ id: t.y + '-' + String(m).padStart(2, '0'), d: Number(e.date.slice(5, 7)) + '/' + Number(e.date.slice(8, 10)), w: getWeekday(e.date).replace('週', ''), t: kindLabel(e.kind, e.title), team: (e.agenda && e.agenda.dutyTeam) || rotTeam(Number(m)), date: e.date, cur: t.y + '-' + String(m).padStart(2, '0') === t.id, past: e.date < today && t.y + '-' + String(m).padStart(2, '0') !== t.id }));
                 const next = rows.find((r) => r.date > t.date) || null;
-                const TC = { '第一小隊': 'e1', '第二小隊': 'e2', '第三小隊': 'e3' };
+                const TC = { '第一小隊': 'te1', '第二小隊': 'te2', '第三小隊': 'te3' };
                 const months = Array.from({ length: 12 }, (_, k) => { const m = k + 1, e = planMonths(t.y)[m] || {}, id = t.y + '-' + String(m).padStart(2, '0'), team = (e.agenda && e.agenda.dutyTeam) || rotTeam(m);
-                    return { m, d: e.date || '', day: e.date ? Number(e.date.slice(8, 10)) : '', w: e.date ? getWeekday(e.date).replace('週', '') : '', t: kindLabel(e.kind, e.title), team, tc: TC[team] || 'e0', cur: id === t.id, next: !!(next && next.id === id) }; });
+                    return { m, d: e.date || '', day: e.date ? Number(e.date.slice(8, 10)) : '', w: e.date ? getWeekday(e.date).replace('週', '') : '', t: kindLabel(e.kind, e.title), kind: e.kind || 'fd', st: e.st || '', et: e.et || '', loc: e.loc || '', title: kindTitle(m, e.kind, e.title), team, tc: TC[team] || 'te0', cur: id === t.id, next: !!(next && next.id === id) }; });
                 return { title: t.title, kind: kindLabel(t.kind, ''), mo: t.m, day: Number(t.date.slice(8, 10)), wd: '星期' + wd, dateS: t.m + '/' + Number(t.date.slice(8, 10)),
-                    dateL: t.y + '/' + t.m + '/' + Number(t.date.slice(8, 10)) + '（' + wd + '）', time: (t.st && t.et) ? t.st + ' – ' + t.et : (t.st || '時間另行通知'), loc: t.loc || '地點另行通知', team, rows, months, next, year: t.y, squad: currentSquadName.value || '' };
+                    dateL: t.y + '/' + t.m + '/' + Number(t.date.slice(8, 10)) + '（' + wd + '）', time: (t.st && t.et) ? t.st + ' – ' + t.et : (t.st || '時間另行通知'), loc: t.loc || '地點另行通知', team, rows, months, next, year: t.y, home: deckHome(), squad: currentSquadName.value || '' };
             });
             const openShareTrain = () => { if (!isAdmin.value || !deckMeeting.value) return; shareKind.value = 'train'; shareShiftOpen.value = true; };
             const trainText = () => { const i = trainInfo.value; return '【常訓通知】' + i.title + '\n📅 ' + i.dateL + '\n⏰ ' + i.time + '\n📍 ' + i.loc + '\n👥 值班：' + i.team + (i.next ? '\n下次常訓：' + i.next.d + '（' + i.next.w + '）' + i.next.t : '') + '\n協勤平台：' + LIFF_URL; };
@@ -9707,23 +9707,33 @@ const goToConfirmStep = (onlyShift = false) => {
                         { type: 'box', layout: 'vertical', margin: 'lg', backgroundColor: '#ffffff', cornerRadius: '20px', paddingAll: '8px', contents: [txt('值班 ' + i.team, { size: 'sm', color: '#0b1a3e', weight: 'bold', align: 'center' })] },
                     ] } };
                 else if (st === 'c') {
-                    const TCOL = { e1: ['#dbeafe', '#1d4ed8'], e2: ['#dcfce7', '#15803d'], e3: ['#ffedd5', '#c2410c'], e0: ['#f1f5f9', '#475569'] };
-                    const cell = (c) => { const col = TCOL[c.tc] || TCOL.e0;
-                        return { type: 'box', layout: 'vertical', flex: 1, alignItems: 'center', paddingTop: '10px', paddingBottom: '8px', paddingStart: '2px', paddingEnd: '2px', cornerRadius: '10px',
-                            backgroundColor: c.cur ? '#eff6ff' : '#ffffff', borderColor: c.cur ? '#2563eb' : c.next ? '#ef4444' : '#eef2f6', borderWidth: c.cur ? 'bold' : c.next ? 'semi-bold' : 'light',
-                            contents: c.d ? [
-                                { type: 'box', layout: 'vertical', backgroundColor: c.cur ? '#2563eb' : c.next ? '#ef4444' : col[0], cornerRadius: '4px', paddingStart: '5px', paddingEnd: '5px', contents: [txt(c.cur ? '本月・' + c.team.replace('小隊', '') : c.next ? '下次・' + c.team.replace('小隊', '') : c.team, { size: 'xxs', color: (c.cur || c.next) ? '#ffffff' : col[1], weight: 'bold', wrap: false })] },
+                    // P1 白卡細框：跟簡報「常訓日期總覽」一樣；點格子＝加入 Google 行事曆，下方按鈕＝全年加入
+                    const TCOL = { te1: ['#dbeafe', '#1d4ed8'], te2: ['#dcfce7', '#15803d'], te3: ['#ffedd5', '#c2410c'], te0: ['#f1f5f9', '#475569'] };
+                    const gdt = (d, t) => d.replace(/-/g, '') + 'T' + (t || '00:00').replace(':', '') + '00';
+                    const gcal = (c) => { const st0 = c.st || '18:30', et0 = c.et || '21:30';
+                        return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(i.squad + ' ' + c.title) + '&dates=' + gdt(c.d, st0) + '/' + gdt(c.d, et0) + '&ctz=Asia%2FTaipei' + (c.loc ? '&location=' + encodeURIComponent(c.loc) : '') + '&details=' + encodeURIComponent('值班：' + c.team); };
+                    const cell = (c) => { const col = TCOL[c.tc] || TCOL.te0;
+                        if (!c.d) return { type: 'box', layout: 'vertical', flex: 1, paddingTop: '14px', paddingBottom: '12px', cornerRadius: '12px', backgroundColor: '#ffffff', borderColor: '#eef2f6', borderWidth: 'light', contents: [txt(c.m + '月', { size: 'md', weight: 'bold', color: '#cbd5e1', align: 'center', wrap: false }), txt('未排定', { size: 'xxs', color: '#cbd5e1', align: 'center', wrap: false })] };
+                        return { type: 'box', layout: 'vertical', flex: 1, paddingTop: '9px', paddingBottom: '8px', paddingStart: '2px', paddingEnd: '2px', cornerRadius: '12px', backgroundColor: '#ffffff', borderColor: '#eef2f6', borderWidth: 'light',
+                            action: { type: 'uri', label: '加入行事曆', uri: gcal(c) },
+                            contents: [
+                                { type: 'box', layout: 'horizontal', justifyContent: 'center', contents: [{ type: 'box', layout: 'vertical', flex: 0, backgroundColor: col[0], cornerRadius: '4px', paddingStart: '5px', paddingEnd: '5px', contents: [txt(c.team, { size: 'xxs', color: col[1], weight: 'bold', wrap: false })] }] },
                                 txt(c.m + '月' + c.day + '日', { size: 'md', weight: 'bold', color: '#1e293b', align: 'center', margin: 'sm', wrap: false, adjustMode: 'shrink-to-fit' }),
-                                txt('(' + c.w + ')｜' + c.t, { size: 'xxs', color: '#94a3b8', align: 'center', wrap: false, adjustMode: 'shrink-to-fit' }),
-                            ] : [txt(c.m + '月', { size: 'md', weight: 'bold', color: '#cbd5e1', align: 'center', margin: 'lg', wrap: false }), txt('未排定', { size: 'xxs', color: '#cbd5e1', align: 'center', wrap: false })] }; };
+                                txt('(' + c.w + ')｜' + c.t, { size: 'xxs', color: c.kind !== 'fd' ? '#e11d48' : '#94a3b8', weight: c.kind !== 'fd' ? 'bold' : 'regular', align: 'center', wrap: false, adjustMode: 'shrink-to-fit' }),
+                                { type: 'box', layout: 'vertical', position: 'absolute', offsetTop: '3px', offsetEnd: '3px', width: '14px', height: '14px', cornerRadius: '7px', borderColor: '#bfdbfe', borderWidth: 'light', justifyContent: 'center', contents: [txt('＋', { size: 'xxs', color: '#2563eb', align: 'center', wrap: false })] },
+                            ] }; };
                     const rowsBox = [0, 1, 2].map((r) => ({ type: 'box', layout: 'horizontal', spacing: 'sm', margin: r ? 'sm' : 'lg', contents: i.months.slice(r * 4, r * 4 + 4).map(cell) }));
-                    bubble = { type: 'bubble', size: 'giga', action: { type: 'uri', label: '打開協勤平台', uri: link },
+                    // 全年加入：平台小頁面（下載 .ics＋每場 Google 按鈕）
+                    const evs = i.months.filter((c) => c.d).map((c) => [c.d.slice(5, 7) + c.d.slice(8, 10), c.kind, (c.st || '').replace(':', '') + (c.et || '').replace(':', ''), c.kind === 'other' ? c.t : '', c.loc === i.home ? '' : c.loc, c.team.replace('小隊', '')].join('|'));
+                    const calUrl = SITE + 'assets/cal.html?y=' + i.year + '&s=' + encodeURIComponent(i.squad) + '&l=' + encodeURIComponent(i.home) + '&e=' + encodeURIComponent(evs.join('~'));
+                    bubble = { type: 'bubble', size: 'giga',
                         body: { type: 'box', layout: 'vertical', paddingAll: '14px', backgroundColor: '#fafafa', contents: [
                             txt(i.year + '年 常訓日期總覽', { size: 'xl', weight: 'bold', color: '#1e293b', align: 'center' }),
                             { type: 'box', layout: 'horizontal', justifyContent: 'center', margin: 'sm', contents: [{ type: 'box', layout: 'vertical', width: '170px', height: '4px', cornerRadius: '2px', background: { type: 'linearGradient', angle: '90deg', startColor: '#3b82f6', endColor: '#22d3ee' }, contents: [] }] },
-                            txt('新北市救護義消・' + i.squad + '　藍框是本月常訓・紅框是下次常訓', { size: 'xxs', color: '#94a3b8', align: 'center', margin: 'sm' }),
+                            txt('新北市救護義消・' + i.squad + '・點格子加入行事曆', { size: 'xxs', color: '#94a3b8', align: 'center', margin: 'sm' }),
                             ...rowsBox,
-                        ] }, footer: btn('#2563eb', '打開協勤平台') };
+                        ] },
+                        footer: { type: 'box', layout: 'vertical', paddingAll: '12px', paddingTop: '0px', backgroundColor: '#fafafa', contents: [{ type: 'button', style: 'secondary', height: 'sm', action: { type: 'uri', label: '📅 全年 ' + evs.length + ' 場加入行事曆', uri: calUrl.length < 1000 ? calUrl : SITE + 'assets/cal.html?y=' + i.year } }] } };
                 }
                 else bubble = { type: 'bubble', size: 'mega', action: { type: 'uri', label: '打開協勤平台', uri: link },
                     body: { type: 'box', layout: 'vertical', paddingAll: '16px', contents: [

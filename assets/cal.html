@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>年度常訓・加入行事曆</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#0f172a}
+.w{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:22px;font-weight:900;text-align:center;margin:0}
+.bar{width:160px;height:4px;border-radius:2px;margin:8px auto 6px;background:linear-gradient(90deg,#3b82f6,#22d3ee)}
+.sub{text-align:center;font-size:12.5px;font-weight:700;color:#94a3b8}
+.all{margin:18px 0 6px;display:grid;gap:8px}
+.btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:16px;font-size:15px;font-weight:900;cursor:pointer;text-align:center}
+.pri{background:#1d4ed8;color:#fff}.sec{background:#fff;border:1.5px solid #dbe3ee;color:#1e293b}
+.tip{font-size:12px;font-weight:700;color:#64748b;line-height:1.7;background:#fff;border-radius:14px;padding:10px 12px;margin-top:6px}
+.g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.c{background:#fff;border:1px solid #eef2f6;border-radius:16px;padding:12px 10px;text-align:center;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.c i{display:inline-block;font-style:normal;font-size:11px;font-weight:900;border-radius:6px;padding:1px 7px}
+.c b{display:block;font-size:22px;font-weight:900;margin-top:6px}.c small{display:block;font-size:12px;font-weight:700;color:#94a3b8;margin-top:2px}.c small.zd{color:#e11d48;font-weight:900}
+.c p{margin:4px 0 0;font-size:11.5px;font-weight:700;color:#64748b}
+.c a{display:block;margin-top:9px;padding:8px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-size:13px;font-weight:900;text-decoration:none}
+.e1{background:#dbeafe;color:#1d4ed8}.e2{background:#dcfce7;color:#15803d}.e3{background:#ffedd5;color:#c2410c}.e0{background:#f1f5f9;color:#475569}
+.empty{text-align:center;color:#94a3b8;font-weight:800;margin-top:40px}
+</style>
+</head>
+<body><div class="w">
+<h1 id="t">常訓日期總覽</h1><div class="bar"></div><div class="sub" id="s"></div>
+<div class="all" id="all"></div>
+<div class="g" id="g"></div>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var Y = q.get('y') || '', S = q.get('s') || '', L = q.get('l') || '', E = q.get('e') || '';
+  document.getElementById('t').textContent = (Y ? Y + '年 ' : '') + '常訓日期總覽';
+  document.getElementById('s').textContent = '新北市救護義消' + (S ? '・' + S : '');
+  var WD = '日一二三四五六', TC = { '第一': 'e1', '第二': 'e2', '第三': 'e3' };
+  var KL = { fd: '分隊常訓', zd: '中隊聯合常訓' };
+  var evs = E ? E.split('~').map(function (x) {
+    var p = x.split('|'), md = p[0] || '', k = p[1] || 'fd', tm = p[2] || '';
+    var m = Number(md.slice(0, 2)), d = Number(md.slice(2, 4));
+    var st = tm.length >= 4 ? tm.slice(0, 2) + ':' + tm.slice(2, 4) : (k === 'zd' ? '08:30' : '18:30');
+    var et = tm.length >= 8 ? tm.slice(4, 6) + ':' + tm.slice(6, 8) : (k === 'zd' ? '12:30' : '21:30');
+    var date = Y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    var kind = k === 'other' ? (p[3] || '其他') : KL[k] || '分隊常訓';
+    var title = k === 'other' ? kind : m + '月份' + (k === 'zd' ? '中隊聯合常訓' : '常訓');
+    return { m: m, d: d, date: date, st: st, et: et, k: k, kind: kind, title: title, loc: p[4] || (k === 'zd' ? '' : L), team: (p[5] || '') ? p[5] + '小隊' : '' };
+  }).filter(function (e) { return e.m && e.d && Y; }) : [];
+  var g = document.getElementById('g');
+  if (!evs.length) { g.outerHTML = '<div class="empty">這個連結沒有常訓日期，請請幹部重新分享小卡。</div>'; return; }
+  var gdt = function (d, t) { return d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00'; };
+  var gurl = function (e) { return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent((S ? S + ' ' : '') + e.title) + '&dates=' + gdt(e.date, e.st) + '/' + gdt(e.date, e.et) + '&ctz=Asia%2FTaipei' + (e.loc ? '&location=' + encodeURIComponent(e.loc) : '') + (e.team ? '&details=' + encodeURIComponent('值班：' + e.team) : ''); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  evs.forEach(function (e) {
+    var w = WD[new Date(e.date + 'T00:00:00').getDay()];
+    var tc = TC[(e.team || '').replace('小隊', '')] || 'e0';
+    var div = document.createElement('div'); div.className = 'c';
+    div.innerHTML = (e.team ? '<i class="' + tc + '">' + esc(e.team) + '</i>' : '') + '<b>' + e.m + '月' + e.d + '日</b><small class="' + (e.k !== 'fd' ? 'zd' : '') + '">(' + w + ')｜' + esc(e.kind) + '</small><p>' + esc(e.st + '–' + e.et) + (e.loc ? '・' + esc(e.loc) : '') + '</p><a target="_blank" rel="noopener" href="' + esc(gurl(e)) + '">＋ Google 行事曆</a>';
+    g.appendChild(div);
+  });
+  // .ics：iPhone 行事曆、Google 日曆（電腦匯入）、Outlook 都能用
+  var ics = function () {
+    var z = function (d, t) { return d.replace(/-/g, '') + 'T' + t.replace(':', '') + '00'; };
+    var now = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    var fold = function (s) { return String(s).replace(/[\\;,]/g, function (c) { return '\\' + c; }); };
+    var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NTPC EMS//Training//ZH', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + fold((S || '') + ' ' + Y + ' 常訓'),
+      'BEGIN:VTIMEZONE', 'TZID:Asia/Taipei', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0800', 'TZOFFSETTO:+0800', 'TZNAME:CST', 'END:STANDARD', 'END:VTIMEZONE'];
+    evs.forEach(function (e, n) {
+      out.push('BEGIN:VEVENT', 'UID:ems-' + Y + '-' + e.m + '-' + n + '-' + encodeURIComponent(S) + '@ntpc-ems.pages.dev', 'DTSTAMP:' + now,
+        'DTSTART;TZID=Asia/Taipei:' + z(e.date, e.st), 'DTEND;TZID=Asia/Taipei:' + z(e.date, e.et), 'SUMMARY:' + fold((S ? S + ' ' : '') + e.title));
+      if (e.loc) out.push('LOCATION:' + fold(e.loc));
+      if (e.team) out.push('DESCRIPTION:' + fold('值班：' + e.team));
+      out.push('BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + fold('明天常訓：' + e.title), 'END:VALARM', 'END:VEVENT');
+    });
+    out.push('END:VCALENDAR');
+    return out.join('\r\n');
+  };
+  var all = document.getElementById('all');
+  var b1 = document.createElement('button'); b1.className = 'btn pri'; b1.textContent = '📅 下載全年 ' + evs.length + ' 場（行事曆檔）';
+  b1.onclick = function () {
+    var blob = new Blob([ics()], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (S || 'ems') + '-' + Y + '-常訓.ics';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  };
+  all.appendChild(b1);
+  var tip = document.createElement('div'); tip.className = 'tip';
+  tip.innerHTML = '・<b>iPhone</b>：按上面的按鈕，選「全部加入」就會放進行事曆。<br>・<b>Android</b>：下載後點檔案，用 Google 日曆開啟。<br>・在 LINE 裡沒反應的話，按右上角「⋯」→「用預設瀏覽器開啟」再按一次。<br>・只想加某一場：按下面那一格的「＋ Google 行事曆」。';
+  all.appendChild(tip);
+})();
+</script>
+</body></html>
