@@ -327,6 +327,36 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .th-photo .swiper-slide:not([data-k="dutystats"]):not([data-k="policy"]) > [class*="absolute"][class*="inset-0"]:is([class*="bg-grid"],[class*="bg-gradient"],[class*="tech-grid"],[class*="z-0"],[class*="bg-white"]){display:none!important}
 .th-photo .swiper-slide[data-k^="div"]{padding-left:14%!important}
 .th-photo .swiper-slide.bdE{background:linear-gradient(100deg,rgba(255,255,255,.9) 0 60%,rgba(255,255,255,.6)),url(deck-bg1.jpg) center/cover no-repeat!important}
+/* ===== 動態特效（章節開場、封面救護車、結尾心跳）===== */
+#kfx{position:fixed;inset:0;z-index:10010;pointer-events:none;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.kx-sec{position:absolute;inset:0;background:#0b2a6e;clip-path:inset(0 0 0 0);animation:kxOut .7s 2.05s cubic-bezier(.7,0,.3,1) forwards}
+.kx-sec.c1{background:#b45309}.kx-sec.c2{background:#b91c1c}.kx-sec.c3{background:#0b2a6e}.kx-sec.c4{background:#6d28d9}
+@keyframes kxOut{to{clip-path:inset(0 0 0 100%)}}
+.kx-row{position:absolute;left:-10%;white-space:nowrap;font-size:5.2vw;font-weight:900;letter-spacing:.6vw;color:rgba(255,255,255,.09);animation:kxL 3s linear both}
+.kx-row:nth-child(even){animation-name:kxR}
+@keyframes kxL{from{transform:translateX(0)}to{transform:translateX(-18%)}}@keyframes kxR{from{transform:translateX(-18%)}to{transform:translateX(0)}}
+.kx-num{position:absolute;left:8%;top:50%;transform:translateY(-50%);font-size:30vw;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:.35vw rgba(255,255,255,.9);animation:kxNum .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes kxNum{from{opacity:0;transform:translateY(-50%) scale(1.6)}to{opacity:1;transform:translateY(-50%) scale(1)}}
+.kx-ttl{position:absolute;left:44%;top:50%;transform:translateY(-50%);color:#fff}
+.kx-ttl .ch{display:inline-block;font-size:9vw;font-weight:900;opacity:0;animation:kxCh .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes kxCh{from{opacity:0;transform:translateY(60%) rotate(8deg)}to{opacity:1;transform:none}}
+.kx-tag{display:inline-block;margin-bottom:1.4vw;background:#fff;color:#0b2a6e;font-size:1.6vw;font-weight:900;letter-spacing:.3vw;padding:.4vw 1.2vw;animation:kxTag .5s .2s both}
+@keyframes kxTag{from{opacity:0;transform:translateX(-40%)}to{opacity:1;transform:none}}
+.kx-bar{position:absolute;left:0;bottom:0;height:1.2vw;background:#fff;animation:kxBar 2s cubic-bezier(.65,0,.35,1) both}@keyframes kxBar{from{width:0}to{width:100%}}
+.kx-ecg{position:absolute;left:0;right:0;top:72%;height:9vw;opacity:.85}.kx-ecg path{stroke-dasharray:1400;stroke-dashoffset:1400;animation:kxDraw 1.6s .3s ease-out forwards}@keyframes kxDraw{to{stroke-dashoffset:0}}
+/* 封面：救護車開過、生命之星組合 */
+.kx-amb{position:absolute;bottom:3%;left:0;width:24vw;animation:kxDrive 3.4s cubic-bezier(.45,0,.2,1) both}
+@keyframes kxDrive{0%{transform:translateX(-30vw)}60%{transform:translateX(42vw)}100%{transform:translateX(130vw)}}
+.kx-amb .lt{animation:kxSiren .35s steps(2) infinite}@keyframes kxSiren{50%{fill:#ef4444}}
+.kx-road{position:absolute;left:0;right:0;bottom:3%;height:.4vw;background:repeating-linear-gradient(90deg,rgba(15,23,42,.25) 0 3vw,transparent 3vw 6vw);animation:kxFade 3.4s both}
+@keyframes kxFade{0%,80%{opacity:1}100%{opacity:0}}
+.kx-star{position:absolute;right:6%;top:8%;width:13vw;animation:kxFade 3.6s both}.kx-star rect{transform-origin:50px 50px;animation:kxArm .9s cubic-bezier(.2,.8,.2,1) both}
+.kx-star rect:nth-child(2){animation-delay:.15s}.kx-star rect:nth-child(3){animation-delay:.3s}
+@keyframes kxArm{from{opacity:0;transform:rotate(var(--r)) scaleY(0)}to{opacity:1;transform:rotate(var(--r)) scaleY(1)}}
+/* 結尾：心跳 */
+.kx-end{position:absolute;left:0;right:0;bottom:12%;height:12vw}.kx-end path{stroke-dasharray:2400;stroke-dashoffset:2400;animation:kxDraw 2.6s ease-in-out forwards}
+.kx-heart{position:absolute;right:8%;bottom:14%;width:6vw;animation:kxBeat 1.1s .9s ease-in-out 3 both}@keyframes kxBeat{0%,100%{transform:scale(1)}20%{transform:scale(1.25)}40%{transform:scale(1)}60%{transform:scale(1.15)}}
+
 /* 進場動畫（新風格都有）：每張投影片的內容依序浮上來 */
 @keyframes thUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
 @keyframes thPop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
@@ -1426,6 +1456,32 @@ var cakeSVG = function () {
         if (document.fullscreenElement) document.exitFullscreen().catch(function () {});
         location.replace(location.pathname + '?view=presenter&i=' + cur.value + '&aud=1');
       };
+      // ===== 動態特效：換到章節頁播開場動畫、封面救護車開過、結尾心電圖 =====
+      var kfxOn = (function () { try { return localStorage.getItem('ems_deck_fx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
+      var SEC = { div1: ['01', '主席報告', 'CHAIRMAN', 'c1'], div2: ['02', '隊務報告', 'TEAM REPORT', 'c2'], div3: ['03', '政令宣達', 'ANNOUNCEMENT', 'c3'], div4: ['04', '臨時動議', 'PROPOSALS', 'c4'] };
+      var kfxT = null;
+      var kfx = function (k) {
+        if (!kfxOn) return; var box = document.getElementById('kfx'); if (!box) return;
+        clearTimeout(kfxT); box.innerHTML = '';
+        var ecg = '<svg class="kx-ecg" viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="M0 44 H380 l14 -8 l12 8 h24 l12 -40 l16 72 l14 -54 l10 22 h40 l16 -10 l16 10 H1000" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linejoin="round"/></svg>';
+        var dur = 0;
+        if (SEC[k]) {
+          var s = SEC[k], rows = '';
+          for (var r = 0; r < 7; r++) rows += '<div class="kx-row" style="top:' + (r * 14 - 2) + '%">' + new Array(9).join(s[1] + '　' + s[2] + '　') + '</div>';
+          var ch = s[1].split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (0.35 + i * 0.08) + 's">' + c + '</span>'; }).join('');
+          box.innerHTML = '<div class="kx-sec ' + s[3] + '">' + rows + '<div class="kx-num">' + s[0] + '</div><div class="kx-ttl"><div class="kx-tag">' + s[2] + '</div><div>' + ch + '</div></div>' + ecg + '<div class="kx-bar"></div></div>';
+          dur = 2900;
+        } else if (k === 'cover') {
+          box.innerHTML = '<div class="kx-road"></div><svg class="kx-amb" viewBox="0 0 320 200"><rect x="20" y="70" width="190" height="96" rx="14" fill="#fff" stroke="#0f172a" stroke-width="4"/><path d="M210 92h52l40 38v36H210z" fill="#fff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><path d="M222 102h36l28 28h-64z" fill="#bfdbfe" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="132" width="282" height="12" fill="#dc2626"/><rect x="86" y="86" width="16" height="44" rx="3" fill="#dc2626"/><rect x="72" y="100" width="44" height="16" rx="3" fill="#dc2626"/><rect class="lt" x="120" y="54" width="40" height="16" rx="5" fill="#2563eb"/><circle cx="76" cy="168" r="20" fill="#0f172a"/><circle cx="76" cy="168" r="8" fill="#fff"/><circle cx="250" cy="168" r="20" fill="#0f172a"/><circle cx="250" cy="168" r="8" fill="#fff"/></svg>'
+            + '<svg class="kx-star" viewBox="0 0 100 100"><g fill="#1d4ed8">' + [0, 60, 120].map(function (r) { return '<rect x="38" y="4" width="24" height="92" rx="2" style="--r:' + r + 'deg;transform:rotate(' + r + 'deg)"/>'; }).join('') + '</g></svg>';
+          dur = 3700;
+        } else if (k === 'end') {
+          box.innerHTML = '<svg class="kx-end" viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="M0 44 H120 l12 -8 l10 8 h18 l10 -36 l14 66 l12 -48 l8 18 h60 l12 -8 l10 8 h18 l10 -36 l14 66 l12 -48 l8 18 h60 l12 -8 l10 8 h18 l10 -36 l14 66 l12 -48 l8 18 H1000" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linejoin="round"/></svg><svg class="kx-heart" viewBox="0 0 48 48"><path d="M24 42S4 30 4 16A10 10 0 0124 10a10 10 0 0120 6c0 14-20 26-20 26z" fill="#dc2626"/></svg>';
+          dur = 5200;
+        }
+        if (dur) kfxT = setTimeout(function () { box.innerHTML = ''; }, dur);
+      };
+      var kfxSlide = function () { var el = document.querySelectorAll('.pptSwiper .swiper-slide')[cur.value]; kfx(el && el.getAttribute('data-k')); };
       var started = ref(false);
       var startShow = function () { if (started.value) return; extend(); };
       // 點一下投影片＝下一張（按鈕、蛋糕、名字、照片等可以點的東西除外）；右鍵＝上一張
@@ -1485,6 +1541,8 @@ var cakeSVG = function () {
             swiper = new Swiper('.pptSwiper', Object.assign({ initialSlide: cur.value, speed: still ? 0 : (FX.speed || 300), allowTouchMove: view.value !== 'embed' || ctl, simulateTouch: true,
               pagination: { el: '.swiper-pagination', clickable: true }, keyboard: { enabled: view.value !== 'embed', pageUpDown: true } }, FX.effect ? { effect: FX.effect, creativeEffect: FX.creativeEffect, fadeEffect: FX.fadeEffect, cubeEffect: FX.cubeEffect } : {}, { speed: still ? 0 : (FX.speed || 300) }));
             swiper.on('slideChange', function () { cur.value = swiper.activeIndex; if (!remote) send({ t: 'go', i: cur.value, black: black.value }); });
+            swiper.on('slideChangeTransitionStart', function () { nextTick(kfxSlide); });
+            if (view.value === 'audience' || view.value === 'solo' || ctl) setTimeout(kfxSlide, 400);
             if (view.value === 'audience') send({ t: 'hello' });
           });
           if (view.value === 'solo') {
@@ -1538,5 +1596,6 @@ var cakeSVG = function () {
   }).mount('#app');
 })();
 </script>
+<div id="kfx"></div>
 </body>
 </html>
