@@ -959,6 +959,8 @@
         .dk-m{width:46px;text-align:center;line-height:1.1}.dk-m b{display:block;font-size:20px;font-weight:900;color:#1d4ed8}.dk-m small{font-size:10px;font-weight:800;color:#94a3b8}.dk-t{flex:1;min-width:0}.dk-t b{display:block;font-size:14px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-t small{font-size:12px;font-weight:700;color:#64748b}
         .dk-it em{font-style:normal;font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:#f1f5f9;color:#94a3b8}.dk-it em.ok{background:#dcfce7;color:#15803d}
         .dk-t{flex:1;margin:0!important}
+        .dk-th{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}.dk-th button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;border-radius:12px;border:1.5px solid #e2e8f0;background:#fff}.dk-th button.on{border-color:#1d4ed8;background:#eff6ff}
+        .dk-th i{display:block;width:28px;height:18px;border-radius:6px;margin:0 auto 3px;border:1px solid rgba(0,0,0,.08)}.dk-th b{display:block;font-size:12px;font-weight:900;color:#0f172a}.dk-th small{font-size:10px;font-weight:700;color:#94a3b8}
         .stc-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 10px}.stc-pick button{all:unset;cursor:pointer;text-align:center;padding:7px 2px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0}.stc-pick button.on{border-color:#06c755;background:#ecfdf3}.stc-pick b{display:block;font-size:13px;font-weight:900;color:#0f172a}.stc-pick small{font-size:10.5px;font-weight:700;color:#64748b}
         .stc-b{background:linear-gradient(160deg,#0b1a3e,#1e3a8a);border-radius:20px;padding:20px;color:#fff;text-align:center}.stc-b small{font-size:11px;font-weight:800;color:#fdba74}.stc-b .d{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:6px 0}.stc-b .d span{font-size:20px;font-weight:900}.stc-b .d b{font-size:72px;line-height:1;font-weight:900}.stc-b .d em{font-style:normal;font-size:16px;font-weight:800;color:#93c5fd}
         .stc-b .t{font-size:18px;font-weight:900}.stc-b p{font-size:13px;font-weight:700;color:#cbd5e1;margin:8px 0}.stc-b .tm{display:inline-block;background:#fff;color:#0b1a3e;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:900}
@@ -2881,6 +2883,7 @@
                     <button class="w-full mt-2 py-3 rounded-xl bg-amber-50 text-amber-700 text-[14px] font-black border border-amber-200" @click="openAgenda"><i class="fa-solid fa-pen-to-square mr-1"></i>{{ deckMeeting.agenda ? '修改' : '填寫' }}會議內容</button>
                     <button class="w-full mt-2 py-2.5 rounded-xl text-[14px] font-black border" style="background:#ecfdf3;color:#05a046;border-color:#bbf7d0" @click="openShareTrain"><i class="fa-brands fa-line mr-1"></i>分享這次常訓小卡到群組</button>
                     <div class="dk-h"><span>3</span>開始簡報</div>
+                    <div class="dk-th"><button v-for="t in DECK_THEMES" :key="t.k" :class="{ on: deckTheme === t.k }" @click="setDeckTheme(t.k)"><i :style="{ background: t.c }"></i><b>{{ t.t }}</b><small>{{ t.d }}</small></button></div>
                     <button class="ui-btn" :disabled="!deckReady" @click="startDeck"><i class="fa-solid mr-1" :class="deckReady ? 'fa-play' : 'fa-spinner fa-spin'"></i>{{ deckReady ? '開始簡報' : '整理投影片資料中…' }}</button>
                     <div class="text-[12px] font-bold text-slate-400 mt-2 leading-relaxed">公差支援名單用 {{ deckStatLabel }} 的公差；年度時數、常訓日期總覽用 {{ deckMeeting.date.slice(0, 4) }} 年。</div>
                 </template>
@@ -9156,6 +9159,10 @@ const goToConfirmStep = (onlyShift = false) => {
             const deckMonth = ref((() => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); })());
             // ===== 月例會內容（移植自常訓系統）：存在會議（tasks.kind = meeting）的 extra.agenda =====
             // 常訓日程：每年一筆隱藏資料（tasks，category=常訓日程），存每個月的日期、類型和會議內容；不會出現在會議登記
+            // 簡報風格（存在這台電腦，簡報視窗會讀）
+            const DECK_THEMES = [{ k: 'orig', t: '原版', d: '彩色', c: 'linear-gradient(135deg,#f59e0b,#3b82f6,#a855f7)' }, { k: 'navy', t: '深藍', d: '縮放', c: 'linear-gradient(135deg,#0b1a3e,#2563eb)' }, { k: 'mini', t: '極簡', d: '淡入', c: '#ffffff' }, { k: 'fire', t: '消防紅', d: '立方', c: 'linear-gradient(135deg,#1f2937,#dc2626)' }, { k: 'soft', t: '柔和', d: '上滑', c: 'linear-gradient(135deg,#e6ecfa,#a78bfa)' }];
+            const deckTheme = ref((() => { try { return localStorage.getItem('ems_deck_theme') || 'orig'; } catch (_) { return 'orig'; } })());
+            const setDeckTheme = (k) => { deckTheme.value = k; try { localStorage.setItem('ems_deck_theme', k); } catch (_) {} };
             const PLAN_CAT = '常訓日程';
             const deckPlans = ref([]);
             const deckMeetingId = ref(''); // 'YYYY-MM'
@@ -9776,7 +9783,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agTab, agFocus, agTabs, setAgTab, agSec, agPreview, agFocusLabel, agChief, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckMonths, deckMonth, startDeck, DECK_THEMES, deckTheme, setDeckTheme, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agTab, agFocus, agTabs, setAgTab, agSec, agPreview, agFocusLabel, agChief, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,

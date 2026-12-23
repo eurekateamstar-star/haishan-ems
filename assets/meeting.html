@@ -267,6 +267,66 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 @keyframes blink{50%{opacity:.35}}
 
 .bdE .cakebox{display:contents}
+/* ===== 簡報風格（th-navy 深藍協勤卡／th-mini 白底極簡／th-fire 消防紅／th-soft 柔和卡片）===== */
+.th-navy{--tb:linear-gradient(135deg,#0b1a3e,#14306e 55%,#1d4ed8);--tc:rgba(255,255,255,.07);--tl:rgba(255,255,255,.14);--ta:#fbbf24}
+.th-fire{--tb:linear-gradient(160deg,#1f2937,#0f141c);--tc:#1f2937;--tl:#374151;--ta:#ef4444}
+.th-navy .swiper-slide,.th-fire .swiper-slide{background:var(--tb)!important;color:#e2e8f0}
+.th-navy .swiper-slide :is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-gray-50"],[class*="bg-gray-100"],[class*="bg-[#F"],[class*="bg-[#f"]),
+.th-fire .swiper-slide :is([class*="bg-white"],[class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-gray-50"],[class*="bg-gray-100"],[class*="bg-[#F"],[class*="bg-[#f"]){background-color:var(--tc)!important;border-color:var(--tl)!important;box-shadow:none!important}
+.th-navy .swiper-slide :is([class*="text-slate-9"],[class*="text-slate-8"],[class*="text-slate-7"],[class*="text-gray-9"],[class*="text-gray-8"],[class*="text-gray-7"],[class*="text-black"]),
+.th-fire .swiper-slide :is([class*="text-slate-9"],[class*="text-slate-8"],[class*="text-slate-7"],[class*="text-gray-9"],[class*="text-gray-8"],[class*="text-gray-7"],[class*="text-black"]){color:#f8fafc!important}
+.th-navy .swiper-slide :is([class*="text-slate-6"],[class*="text-slate-5"],[class*="text-slate-4"],[class*="text-gray-6"],[class*="text-gray-5"],[class*="text-gray-4"]),
+.th-fire .swiper-slide :is([class*="text-slate-6"],[class*="text-slate-5"],[class*="text-slate-4"],[class*="text-gray-6"],[class*="text-gray-5"],[class*="text-gray-4"]){color:#9fb0c8!important}
+.th-navy .swiper-slide :is([class*="border-slate"],[class*="border-gray"],[class*="border-white"]),.th-fire .swiper-slide :is([class*="border-slate"],[class*="border-gray"],[class*="border-white"]){border-color:var(--tl)!important}
+.th-navy .swiper-slide :is(h1,h2,h3)[class*="text-transparent"],.th-fire .swiper-slide :is(h1,h2,h3)[class*="text-transparent"]{filter:brightness(1.4)}
+.th-navy .swiper-slide::after{content:"";position:absolute;right:-12%;top:-30%;width:60%;aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.08) 0 30%,transparent 30.4%),radial-gradient(circle,transparent 0 48%,rgba(255,255,255,.06) 48.3% 49%,transparent 49.3%),radial-gradient(circle,transparent 0 66%,rgba(255,255,255,.05) 66.3% 67%,transparent 67.3%)}
+.th-navy .swiper-slide::before{content:"NEW TAIPEI EMS VOLUNTEER";position:absolute;left:3%;bottom:3%;font-size:14px;letter-spacing:4px;font-weight:900;color:rgba(251,191,36,.55);pointer-events:none;z-index:1}
+.th-fire .swiper-slide::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(135deg,#ef4444 0 28px,#b91c1c 28px 56px);pointer-events:none;z-index:2}
+.th-fire .swiper-slide::after{content:"";position:absolute;right:-10%;bottom:-35%;width:55%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(239,68,68,.35),transparent 65%);pointer-events:none;z-index:0}
+.th-navy .bdE,.th-fire .bdE{background:var(--tb)!important}.th-navy .bdE h2,.th-fire .bdE h2{filter:brightness(1.3)}
+.th-navy .swiper-slide [class*="absolute"]:is([class*="from-white"],[class*="via-white"],[class*="from-slate-50"],[class*="from-gray-50"],[class*="from-gray-1"],[class*="from-slate-1"],[class*="from-orange-50"],[class*="from-blue-50"]),.th-fire .swiper-slide [class*="absolute"]:is([class*="from-white"],[class*="via-white"],[class*="from-slate-50"],[class*="from-gray-50"],[class*="from-gray-1"],[class*="from-slate-1"],[class*="from-orange-50"],[class*="from-blue-50"]){opacity:0!important}
+.th-navy .swiper-slide .bg-grid-slate,.th-fire .swiper-slide .bg-grid-slate{opacity:.06!important}
+.th-navy .swiper-slide img[src*="unsplash"],.th-fire .swiper-slide img[src*="unsplash"]{opacity:.1!important}
+.th-navy .swiper-slide [class*="bg-clip-text"]:is([class*="from-slate"],[class*="from-gray"]),.th-fire .swiper-slide [class*="bg-clip-text"]:is([class*="from-slate"],[class*="from-gray"]){background-image:linear-gradient(90deg,#ffffff,#cbd5e1)!important}
+/* 白底極簡 */
+.th-mini .swiper-slide{background:#ffffff!important}
+.th-mini .swiper-slide :is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-gray-50"],[class*="bg-[#F"],[class*="bg-[#f"]){background-color:#ffffff!important}
+.th-mini .swiper-slide [class*="shadow"]{box-shadow:none!important}
+.th-mini .swiper-slide :is([class*="rounded-2xl"],[class*="rounded-3xl"],[class*="rounded-xl"])[class*="bg-white"]{border:1.5px solid #e5e7eb!important}
+.th-mini .swiper-slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:#1d4ed8;pointer-events:none;z-index:2}
+.th-mini .swiper-slide::after{content:"新北市救護義消";position:absolute;right:3%;bottom:3%;font-size:15px;letter-spacing:3px;font-weight:900;color:#cbd5e1;pointer-events:none}
+/* 柔和卡片 */
+.th-soft .swiper-slide{background:#eef2f7!important}
+.th-soft .swiper-slide :is([class*="bg-slate-50"],[class*="bg-slate-100"],[class*="bg-gray-50"],[class*="bg-[#F"],[class*="bg-[#f"]){background-color:transparent!important}
+.th-soft .swiper-slide :is([class*="rounded-2xl"],[class*="rounded-3xl"],[class*="rounded-xl"])[class*="bg-white"]{border:0!important;border-radius:28px!important;box-shadow:0 18px 40px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04)!important}
+.th-soft .swiper-slide::after{content:"";position:absolute;inset:22px;border-radius:36px;border:2px solid rgba(255,255,255,.9);pointer-events:none;z-index:0}
+.th-soft .bdE{background:#eef2f7!important}
+
+/* 各風格的主色：把原版彩色漸層（六角形、標題膠囊、色條）統一換成該風格的顏色 */
+.th-navy .swiper-slide:not(.bdE) [class*="bg-gradient-to"]:not([class*="absolute"]):not([class*="bg-clip-text"]){background-image:linear-gradient(135deg,#fbbf24,#d97706)!important}
+.th-navy .swiper-slide:not(.bdE) [class*="bg-clip-text"][class*="bg-gradient-to"]{background-image:linear-gradient(90deg,#fde68a,#fbbf24)!important}
+.th-fire .swiper-slide:not(.bdE) [class*="bg-gradient-to"]:not([class*="absolute"]):not([class*="bg-clip-text"]){background-image:linear-gradient(135deg,#ef4444,#991b1b)!important}
+.th-fire .swiper-slide:not(.bdE) [class*="bg-clip-text"][class*="bg-gradient-to"]{background-image:linear-gradient(90deg,#fecaca,#f87171)!important}
+.th-mini .swiper-slide:not(.bdE) [class*="bg-gradient-to"]:not([class*="absolute"]){background-image:none!important;background-color:#1d4ed8!important}
+.th-mini .swiper-slide:not(.bdE) [class*="hexagon-clip"][class*="bg-white"]{background:#dbeafe!important}
+.th-mini .swiper-slide[class*="bg-[#0F172A]"],.th-mini .swiper-slide.bg-slate-900{background:#ffffff!important}
+.th-mini .swiper-slide[class*="bg-[#0F172A]"] :is([class*="text-white"],[class*="text-slate-1"],[class*="text-slate-2"],[class*="text-slate-3"]),.th-mini .swiper-slide.bg-slate-900 :is([class*="text-white"],[class*="text-slate-1"],[class*="text-slate-2"],[class*="text-slate-3"]){color:#0f172a!important}
+.th-mini .swiper-slide[class*="bg-[#0F172A]"] :is([class*="bg-slate-8"],[class*="bg-slate-9"],[class*="bg-white\/"]),.th-mini .swiper-slide.bg-slate-900 :is([class*="bg-slate-8"],[class*="bg-slate-9"],[class*="bg-white\/"]){background:#f8fafc!important;border-color:#e5e7eb!important}
+.th-soft .swiper-slide{background:linear-gradient(160deg,#f3f6fb,#e6ecfa)!important}
+.th-soft .swiper-slide:not(.bdE) [class*="bg-gradient-to"]:not([class*="absolute"]):not([class*="bg-clip-text"]){background-image:linear-gradient(135deg,#93c5fd,#a78bfa)!important}
+.th-soft .swiper-slide:not(.bdE) [class*="bg-clip-text"][class*="bg-gradient-to"]{background-image:linear-gradient(90deg,#6366f1,#3b82f6)!important}
+.th-soft .swiper-slide[class*="bg-[#0F172A]"],.th-soft .swiper-slide.bg-slate-900{background:linear-gradient(160deg,#334155,#1e293b)!important}
+.th-navy .swiper-slide:not(.bdE) [class*="absolute"][class*="bg-gradient-to"]:is([class*="from-amber-4"],[class*="from-red-5"],[class*="from-red-4"],[class*="from-blue-4"],[class*="from-blue-5"],[class*="from-purple-4"],[class*="from-purple-5"],[class*="from-violet-5"],[class*="from-rose-5"],[class*="from-cyan-4"],[class*="from-sky-4"],[class*="from-indigo-5"],[class*="from-orange-4"],[class*="from-pink-5"],[class*="from-cyan-5"],[class*="from-sky-5"],[class*="from-blue-6"],[class*="from-teal-5"],[class*="from-teal-4"],[class*="from-fuchsia-5"],[class*="from-violet-4"]){background-image:linear-gradient(90deg,#f59e0b,#b45309)!important}
+.th-fire .swiper-slide:not(.bdE) [class*="absolute"][class*="bg-gradient-to"]:is([class*="from-amber-4"],[class*="from-red-5"],[class*="from-red-4"],[class*="from-blue-4"],[class*="from-blue-5"],[class*="from-purple-4"],[class*="from-purple-5"],[class*="from-violet-5"],[class*="from-rose-5"],[class*="from-cyan-4"],[class*="from-sky-4"],[class*="from-indigo-5"],[class*="from-orange-4"],[class*="from-pink-5"],[class*="from-cyan-5"],[class*="from-sky-5"],[class*="from-blue-6"],[class*="from-teal-5"],[class*="from-teal-4"],[class*="from-fuchsia-5"],[class*="from-violet-4"]){background-image:linear-gradient(90deg,#dc2626,#7f1d1d)!important}
+.th-mini .swiper-slide:not(.bdE) [class*="absolute"][class*="bg-gradient-to"]:is([class*="from-amber-4"],[class*="from-red-5"],[class*="from-red-4"],[class*="from-blue-4"],[class*="from-blue-5"],[class*="from-purple-4"],[class*="from-purple-5"],[class*="from-violet-5"],[class*="from-rose-5"],[class*="from-cyan-4"],[class*="from-sky-4"],[class*="from-indigo-5"],[class*="from-orange-4"],[class*="from-pink-5"],[class*="from-cyan-5"],[class*="from-sky-5"],[class*="from-blue-6"],[class*="from-teal-5"],[class*="from-teal-4"],[class*="from-fuchsia-5"],[class*="from-violet-4"]){background-image:none!important;background-color:#1d4ed8!important}
+.th-soft .swiper-slide:not(.bdE) [class*="absolute"][class*="bg-gradient-to"]:is([class*="from-amber-4"],[class*="from-red-5"],[class*="from-red-4"],[class*="from-blue-4"],[class*="from-blue-5"],[class*="from-purple-4"],[class*="from-purple-5"],[class*="from-violet-5"],[class*="from-rose-5"],[class*="from-cyan-4"],[class*="from-sky-4"],[class*="from-indigo-5"],[class*="from-orange-4"],[class*="from-pink-5"],[class*="from-cyan-5"],[class*="from-sky-5"],[class*="from-blue-6"],[class*="from-teal-5"],[class*="from-teal-4"],[class*="from-fuchsia-5"],[class*="from-violet-4"]){background-image:linear-gradient(90deg,#818cf8,#60a5fa)!important}
+/* 進場動畫（新風格都有）：每張投影片的內容依序浮上來 */
+@keyframes thUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+@keyframes thPop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.06)}100%{opacity:1;transform:none}}
+.th-anim .swiper-slide-active:not(.bdE)>:not([class*="absolute"]){animation:thUp .8s cubic-bezier(.2,.8,.2,1) both}
+.th-anim .swiper-slide-active>:not([class*="absolute"]):nth-child(2){animation-delay:.12s}.th-anim .swiper-slide-active>:not([class*="absolute"]):nth-child(3){animation-delay:.24s}.th-anim .swiper-slide-active>:not([class*="absolute"]):nth-child(4){animation-delay:.36s}.th-anim .swiper-slide-active>:not([class*="absolute"]):nth-child(n+5){animation-delay:.48s}
+.th-anim .swiper-slide-active [class*="clip-path-hexagon"],.th-anim .swiper-slide-active .hexagon{animation:thPop .9s .2s cubic-bezier(.2,.8,.2,1) both}
+
 </style>
 </head>
 <body>
@@ -993,6 +1053,10 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
   var STAR_W = STAR.replace(/#1d4ed8/g, '#ffffff').replace('fill="none" stroke="#fff"', 'fill="none" stroke="#1d4ed8"').replace(/fill="#fff"/g, 'fill="#1d4ed8"');
 
   var params = new URLSearchParams(location.search);
+  // 簡報風格：平台的「會議簡報」選的，存在 localStorage（所有簡報視窗共用）；網址 ?theme= 可以臨時覆蓋
+  var THEMES = { orig: 1, navy: 1, mini: 1, fire: 1, soft: 1 };
+  var deckTheme = (function () { var q = new URLSearchParams(location.search).get('theme'); try { q = q || localStorage.getItem('ems_deck_theme'); } catch (e) {} return THEMES[q] ? q : 'orig'; })();
+  if (deckTheme !== 'orig') document.documentElement.classList.add('th-' + deckTheme, 'th-anim');
   var deck = null;
   try { deck = JSON.parse(localStorage.getItem('ems_deck') || 'null'); } catch (e) {}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -1406,8 +1470,13 @@ var cakeSVG = function () {
         } else {
           if (shell) nextTick(function () { fitFrames(); if (stageF.value) stageF.value.addEventListener('load', function () { setTimeout(function () { go(cur.value, true); }, 200); }); if (view.value === 'audience') send({ t: 'hello' }); });
           if (!shell) nextTick(function () {
-            swiper = new Swiper('.pptSwiper', { initialSlide: cur.value, speed: view.value === 'embed' && !ctl ? 0 : 300, allowTouchMove: view.value !== 'embed' || ctl, simulateTouch: true,
-              pagination: { el: '.swiper-pagination', clickable: true }, keyboard: { enabled: view.value !== 'embed', pageUpDown: true } });
+            var FX = { navy: { effect: 'creative', speed: 850, creativeEffect: { prev: { translate: ['-25%', 0, -400], opacity: 0 }, next: { translate: ['100%', 0, 0] } } },
+              mini: { effect: 'fade', speed: 650, fadeEffect: { crossFade: true } },
+              fire: { effect: 'cube', speed: 900, cubeEffect: { shadow: false, slideShadows: true } },
+              soft: { effect: 'creative', speed: 800, creativeEffect: { prev: { scale: 0.85, opacity: 0, translate: [0, 0, -200] }, next: { translate: [0, '100%', 0] } } } }[deckTheme] || {};
+            var still = view.value === 'embed' && !ctl;
+            swiper = new Swiper('.pptSwiper', Object.assign({ initialSlide: cur.value, speed: still ? 0 : (FX.speed || 300), allowTouchMove: view.value !== 'embed' || ctl, simulateTouch: true,
+              pagination: { el: '.swiper-pagination', clickable: true }, keyboard: { enabled: view.value !== 'embed', pageUpDown: true } }, FX.effect ? { effect: FX.effect, creativeEffect: FX.creativeEffect, fadeEffect: FX.fadeEffect, cubeEffect: FX.cubeEffect } : {}, { speed: still ? 0 : (FX.speed || 300) }));
             swiper.on('slideChange', function () { cur.value = swiper.activeIndex; if (!remote) send({ t: 'go', i: cur.value, black: black.value }); });
             if (view.value === 'audience') send({ t: 'hello' });
           });
