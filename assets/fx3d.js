@@ -130,10 +130,10 @@ function decal(flip, pts) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 function hoodDecal() {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 400; const x = c.getContext('2d');
   x.translate(1024, 0); x.scale(-1, 1); // 反字，從後照鏡看是正的
-  x.fillStyle = '#b91c1c'; x.font = '900 220px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillText('救 護', 512, 136);
+  x.fillStyle = '#c81e28'; x.font = 'italic 900 380px Arial, "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('119', 512, 205);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -153,7 +153,7 @@ function ambulance() {
   };
   { const P = (u) => [1.95 - 0.75 * u, 1.38 + 0.86 * u], t = P(0.9), b = P(0.3); onEdge(t[0], t[1], b[0], b[1], 1.66, 1, 0.185, glass); } // 前擋：上緣到警示燈下緣 // 前擋
   // 引擎蓋反字「救護」
-  const hood = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.425), new THREE.MeshBasicMaterial({ map: hoodDecal(), transparent: true, polygonOffset: true, polygonOffsetFactor: -4 }));
+  const hood = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.586), new THREE.MeshBasicMaterial({ map: hoodDecal(), toneMapped: false, transparent: true, polygonOffset: true, polygonOffsetFactor: -4 }));
   { const a = new THREE.Vector2(1.95, 1.38), b = new THREE.Vector2(2.6, 1.12), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize(); const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.17)); hood.position.set(mid.x, mid.y, 0); hood.lookAt(mid.x + n.x, mid.y + n.y, 0); hood.rotateZ(-Math.PI / 2); g.add(hood); }
   // 側面貼紙（格紋、腰線、車窗、119、分隊名）
   for (const f of [0, 1]) {
@@ -180,17 +180,21 @@ function ambulance() {
   const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 1.5), dark); chassis.position.y = 0.4; g.add(chassis);
   for (const z of [1.2, -1.2]) { const m = new THREE.Mesh(ext(rr(0.12, 0.3, 0.05), 0.14, 0.04), dark); m.position.set(1.7, 1.74, z * 1.02); g.add(m); }
   // 車頂前方紅色長條警示燈＋車頂角燈
-  const red = new THREE.MeshPhysicalMaterial({ color: 0xff3b3b, emissive: 0xff1a1a, emissiveIntensity: 0.3, roughness: 0.08, clearcoat: 1 });
-  const red2 = red.clone();
-  const base = new THREE.Mesh(ext(rr(0.2, 0.22, 0.08), 1.6, 0.05, 6), dark); base.position.set(1.27, 2.33, 0); g.add(base);
-  const lr = new THREE.Mesh(ext(rr(0.12, 0.15, 0.06), 0.66, 0.06, 8), red); lr.position.set(1.35, 2.33, 0.37); lr.rotation.z = 0; g.add(lr);
-  const lb = new THREE.Mesh(ext(rr(0.12, 0.15, 0.06), 0.66, 0.06, 8), red2); lb.position.set(1.35, 2.33, -0.37); lb.rotation.z = 0; g.add(lb);
+  // 車頂中央橢圓形紅色警示燈罩（照參考圖）
+  const red = new THREE.MeshPhysicalMaterial({ toneMapped: false, color: 0x8b0f16, emissive: 0xff0000, emissiveIntensity: 0.15, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03 });
+  const red2 = new THREE.MeshPhysicalMaterial({ toneMapped: false, color: 0xb91c1c, emissive: 0xff1a1a, emissiveIntensity: 0.2, roughness: 0.15, clearcoat: 1 });
+  const domeBase = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.06, 48), dark); domeBase.scale.set(0.46, 1, 0.72); domeBase.position.set(0.28, H1 + 0.17, 0); g.add(domeBase);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), red); dome.scale.set(0.42, 0.22, 0.66); dome.position.set(0.28, H1 + 0.19, 0); g.add(dome);
   const amber = new THREE.MeshPhysicalMaterial({ color: 0xffb020, emissive: 0xff9a00, emissiveIntensity: 0.4, roughness: 0.1, clearcoat: 1 });
   const corner = [];
-  for (const [x, z] of [[0.55, 0.86], [0.55, -0.86], [-2.55, 0.86], [-2.55, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.16, z); g.add(c); corner.push(c); }
-  for (const z of [0.55, -0.55]) { const m = new THREE.Mesh(ext(rr(0.14, 0.22, 0.05), 0.3, 0.03), gloss(0xe5e7eb, { emissive: 0xffffff, emissiveIntensity: 0.15 })); m.position.set(0.98, 2.62, z); m.rotation.z = -1.0; g.add(m); }
-  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.7, 2.35, 0.8); g.add(pr);
-  const pb = new THREE.PointLight(0xff2020, 0, 9, 1.6); pb.position.set(1.7, 2.35, -0.8); g.add(pb);
+  for (const [x, z] of [[-2.55, 0.86], [-2.55, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.16, z); g.add(c); corner.push(c); }
+  // 車頂前緣：白色方燈＋外側紅色小燈
+  for (const z of [0.42, -0.42]) { const m = new THREE.Mesh(ext(rr(0.16, 0.2, 0.05), 0.24, 0.03), gloss(0xf1f5f9, { emissive: 0xffffff, emissiveIntensity: 0.2 })); m.position.set(0.98, 2.62, z); m.rotation.z = -1.0; g.add(m); }
+  for (const z of [0.82, -0.82]) { const m = new THREE.Mesh(ext(rr(0.08, 0.16, 0.03), 0.12, 0.02), red2); m.position.set(0.9, 2.66, z); m.rotation.z = -1.0; g.add(m); }
+  // 車身上緣兩側紅色標示燈
+  for (const x of [-0.45, -1.45, -2.35]) for (const z of [1.095, -1.095]) { const m = new THREE.Mesh(ext(rr(0.18, 0.07, 0.03), 0.02, 0.01), red2); m.position.set(x, H1 - 0.08, z); g.add(m); }
+  const pr = new THREE.PointLight(0xff2020, 0, 10, 1.6); pr.position.set(0.6, H1 + 0.6, 0.6); g.add(pr);
+  const pb = new THREE.PointLight(0xff2020, 0, 10, 1.6); pb.position.set(0.6, H1 + 0.6, -0.6); g.add(pb);
   // 輪子
   const tp = []; { const r0 = 0.24, r1 = 0.43, hw = 0.15, c = 0.09; tp.push(new THREE.Vector2(r0, -hw)); for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, -hw + c + Math.sin(a) * c)); } for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, hw - c + Math.sin(a) * c)); } tp.push(new THREE.Vector2(r0, hw)); }
   const tireG = new THREE.LatheGeometry(tp, 48); tireG.rotateX(Math.PI / 2);
@@ -207,10 +211,10 @@ function ambulance() {
   }
   shadowAll(g);
   const flash = (t) => {
-    const p = Math.floor(t * 7) % 2, q = Math.floor(t * 3.5) % 2;
-    red.emissiveIntensity = p ? 4.5 : 0.25; red2.emissiveIntensity = p ? 0.25 : 4.5;
-    pr.intensity = p ? 26 : 0; pb.intensity = p ? 0 : 26;
-    corner.forEach((c, i) => (c.material.emissiveIntensity = (i + q) % 2 ? 3 : 0.3));
+    const ph = (t * 1.6) % 1, on = ph < 0.12 || (ph > 0.22 && ph < 0.34) ? 1 : 0, ph2 = ((t * 1.6) + 0.5) % 1, on2 = ph2 < 0.12 || (ph2 > 0.22 && ph2 < 0.34) ? 1 : 0;
+    red.emissiveIntensity = on || on2 ? 1.0 : 0.08; red2.emissiveIntensity = on ? 1.0 : 0.15;
+    pr.intensity = on ? 28 : on2 ? 10 : 0; pb.intensity = on2 ? 28 : on ? 10 : 0;
+    const q = Math.floor(t * 3.5) % 2; corner.forEach((c, k) => (c.material.emissiveIntensity = (k + q) % 2 ? 3 : 0.3));
   };
   AMB = { group: g, wheels, flash };
   return AMB;
