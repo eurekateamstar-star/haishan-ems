@@ -86,13 +86,16 @@ function decal(flip) {
   x.fillStyle = '#dc2626'; x.beginPath(); x.roundRect(X(-2.48) < X(2.48) ? X(-2.48) : X(2.48), Y(1.22), 4.96 * S, 0.24 * S, 0.12 * S); x.fill();
   x.fillStyle = '#1d4ed8'; x.beginPath(); x.roundRect(Math.min(X(-2.45), X(2.45)), Y(0.95), 4.9 * S, 0.05 * S, 0.025 * S); x.fill();
   // 生命之星
-  const cx = X(-1.85), cy = Y(1.98), r = 0.5 * S, aw = 0.13 * S;
+  const cx = X(-2.08), cy = Y(1.9), r = 0.42 * S, aw = 0.11 * S;
   x.save(); x.translate(cx, cy); x.fillStyle = '#1d4ed8';
   for (const a of [0, 60, 120]) { x.save(); x.rotate((a * Math.PI) / 180); x.fillRect(-aw, -r, aw * 2, r * 2); x.restore(); }
   x.fillStyle = '#fff'; x.fillRect(-0.012 * S, -r * 0.78, 0.024 * S, r * 1.56); x.restore();
-  x.fillStyle = '#0f172a'; x.font = `900 ${0.46 * S}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`; x.textBaseline = 'middle';
-  x.textAlign = 'left'; const tx = flip ? X(-0.05) : X(-1.2);
-  x.fillText('救護車', tx, Y(2.02));
+  const name = '海山救護義消分隊', maxW = 2.0 * S; let fs = 0.4 * S;
+  x.fillStyle = '#0f172a'; x.textBaseline = 'middle'; x.textAlign = 'left';
+  const F = () => `900 ${fs}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`;
+  x.font = F(); while (x.measureText(name).width > maxW && fs > 10) { fs -= 2; x.font = F(); }
+  const tx = flip ? X(0.5) : X(-1.52);
+  x.fillText(name, tx, Y(2.02));
   x.fillStyle = '#dc2626'; x.font = `800 ${0.16 * S}px Arial,sans-serif`; x.fillText('EMERGENCY  MEDICAL', tx + 0.02 * S, Y(1.58));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
@@ -108,11 +111,11 @@ function ambulance() {
   const s = roundPoly(pts);
   const body = new THREE.Mesh(ext(s, 2.16 - 2 * BV, BV, 10), gloss(0xf8fafc, { roughness: 0.26 }));
   g.add(body);
-  const glass = gloss(0x0b1220, { roughness: 0.04, metalness: 0.3, envMapIntensity: 1.6 });
+  const glass = gloss(0x0b1220, { roughness: 0.04, metalness: 0.3, envMapIntensity: 1.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
   // 擋風玻璃
-  const a = new THREE.Vector2(1.42, 2.26), b = new THREE.Vector2(2.08, 1.42), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize().negate();
-  const ws = new THREE.Mesh(new THREE.ShapeGeometry(rr(1.62, d.length() * 0.78, 0.16)), glass);
-  const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.165));
+  const a = new THREE.Vector2(1.42, 2.26), b = new THREE.Vector2(2.08, 1.42), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize();
+  const ws = new THREE.Mesh(new THREE.ShapeGeometry(rr(1.6, d.length() * 0.62, 0.14)), glass);
+  const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.185));
   ws.position.set(mid.x, mid.y, 0); ws.lookAt(mid.x + n.x, mid.y + n.y, 0); g.add(ws);
   // 側窗、車廂小窗
   const sw = roundPoly([[0.8, 1.54, 0.12], [1.9, 1.54, 0.1], [1.44, 2.1, 0.12], [0.8, 2.1, 0.12]]);
