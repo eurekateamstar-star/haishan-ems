@@ -78,14 +78,14 @@ function starOfLife(armColor, snakeColor) {
 }
 
 // ---- 救護車車身貼紙（畫在 canvas 上）----
-const L = 5.3, H0 = 0.42, H1 = 2.98, LIME = '#c8e61e', RED = '#d4202c';
+const L = 5.3, H0 = 0.42, H1 = 2.68, LIME = '#c8e61e', RED = '#d4202c';
 // 車身側面輪廓（前方為 +x）
 const ARCH = 0.66;
 function profile() {
   const pts = [[-2.65, H0, 0.12]];
   const arch = (cx) => { for (let i = 0; i <= 24; i++) { const a = Math.PI - (i / 24) * Math.PI; pts.push([cx + Math.cos(a) * ARCH, H0 + Math.sin(a) * ARCH, 0]); } };
   arch(-1.45); arch(1.8);
-  pts.push([2.66, H0, 0.1], [2.6, 1.12, 0.26], [1.95, 1.38, 0.3], [1.2, 2.24, 0.12], [1.1, 2.52, 0.3], [0.5, H1, 0.55], [-2.65, H1, 0.36]);
+  pts.push([2.66, H0, 0.1], [2.6, 1.12, 0.26], [1.95, 1.38, 0.3], [1.2, 2.24, 0.1], [1.15, 2.4, 0.16], [0.7, H1, 0.4], [-2.65, H1, 0.36]);
   return pts;
 }
 function decal(flip, pts) {
@@ -182,15 +182,15 @@ function ambulance() {
   // 車頂前方紅色長條警示燈＋車頂角燈
   const red = new THREE.MeshPhysicalMaterial({ color: 0xff3b3b, emissive: 0xff1a1a, emissiveIntensity: 0.3, roughness: 0.08, clearcoat: 1 });
   const red2 = red.clone();
-  const base = new THREE.Mesh(ext(rr(0.2, 0.3, 0.1), 1.6, 0.05, 6), dark); base.position.set(1.28, 2.38, 0); g.add(base);
-  const lr = new THREE.Mesh(ext(rr(0.12, 0.2, 0.06), 0.66, 0.06, 8), red); lr.position.set(1.36, 2.38, 0.37); lr.rotation.z = 0; g.add(lr);
-  const lb = new THREE.Mesh(ext(rr(0.12, 0.2, 0.06), 0.66, 0.06, 8), red2); lb.position.set(1.36, 2.38, -0.37); lb.rotation.z = 0; g.add(lb);
+  const base = new THREE.Mesh(ext(rr(0.2, 0.22, 0.08), 1.6, 0.05, 6), dark); base.position.set(1.27, 2.33, 0); g.add(base);
+  const lr = new THREE.Mesh(ext(rr(0.12, 0.15, 0.06), 0.66, 0.06, 8), red); lr.position.set(1.35, 2.33, 0.37); lr.rotation.z = 0; g.add(lr);
+  const lb = new THREE.Mesh(ext(rr(0.12, 0.15, 0.06), 0.66, 0.06, 8), red2); lb.position.set(1.35, 2.33, -0.37); lb.rotation.z = 0; g.add(lb);
   const amber = new THREE.MeshPhysicalMaterial({ color: 0xffb020, emissive: 0xff9a00, emissiveIntensity: 0.4, roughness: 0.1, clearcoat: 1 });
   const corner = [];
-  for (const [x, z] of [[0.45, 0.86], [0.45, -0.86], [-2.55, 0.86], [-2.55, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.16, z); g.add(c); corner.push(c); }
-  for (const z of [0.55, -0.55]) { const m = new THREE.Mesh(ext(rr(0.14, 0.22, 0.05), 0.3, 0.03), gloss(0xe5e7eb, { emissive: 0xffffff, emissiveIntensity: 0.15 })); m.position.set(1.12, 2.74, z); m.rotation.z = -0.75; g.add(m); }
-  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.7, 2.4, 0.8); g.add(pr);
-  const pb = new THREE.PointLight(0xff2020, 0, 9, 1.6); pb.position.set(1.7, 2.4, -0.8); g.add(pb);
+  for (const [x, z] of [[0.55, 0.86], [0.55, -0.86], [-2.55, 0.86], [-2.55, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.16, z); g.add(c); corner.push(c); }
+  for (const z of [0.55, -0.55]) { const m = new THREE.Mesh(ext(rr(0.14, 0.22, 0.05), 0.3, 0.03), gloss(0xe5e7eb, { emissive: 0xffffff, emissiveIntensity: 0.15 })); m.position.set(0.98, 2.62, z); m.rotation.z = -1.0; g.add(m); }
+  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.7, 2.35, 0.8); g.add(pr);
+  const pb = new THREE.PointLight(0xff2020, 0, 9, 1.6); pb.position.set(1.7, 2.35, -0.8); g.add(pb);
   // 輪子
   const tp = []; { const r0 = 0.24, r1 = 0.43, hw = 0.15, c = 0.09; tp.push(new THREE.Vector2(r0, -hw)); for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, -hw + c + Math.sin(a) * c)); } for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, hw - c + Math.sin(a) * c)); } tp.push(new THREE.Vector2(r0, hw)); }
   const tireG = new THREE.LatheGeometry(tp, 48); tireG.rotateX(Math.PI / 2);
