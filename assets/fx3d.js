@@ -78,25 +78,62 @@ function starOfLife(armColor, snakeColor) {
 }
 
 // ---- 救護車車身貼紙（畫在 canvas 上）----
-const L = 5.2, H0 = 0.42, H1 = 2.8;
-function decal(flip) {
-  const W = 2048, H = Math.round(W * (H1 - H0) / L), c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  const X = (wx) => ((flip ? -wx : wx) + L / 2) / L * W, Y = (wy) => (H1 - wy) / (H1 - H0) * H, S = W / L;
-  x.fillStyle = '#dc2626'; x.beginPath(); x.roundRect(X(-2.48) < X(2.48) ? X(-2.48) : X(2.48), Y(1.22), 4.96 * S, 0.24 * S, 0.12 * S); x.fill();
-  x.fillStyle = '#1d4ed8'; x.beginPath(); x.roundRect(Math.min(X(-2.45), X(2.45)), Y(0.95), 4.9 * S, 0.05 * S, 0.025 * S); x.fill();
-  // 生命之星
-  const cx = X(-2.08), cy = Y(1.9), r = 0.42 * S, aw = 0.11 * S;
-  x.save(); x.translate(cx, cy); x.fillStyle = '#1d4ed8';
-  for (const a of [0, 60, 120]) { x.save(); x.rotate((a * Math.PI) / 180); x.fillRect(-aw, -r, aw * 2, r * 2); x.restore(); }
-  x.fillStyle = '#fff'; x.fillRect(-0.012 * S, -r * 0.78, 0.024 * S, r * 1.56); x.restore();
-  const name = '海山救護義消分隊', maxW = 2.0 * S; let fs = 0.4 * S;
-  x.fillStyle = '#0f172a'; x.textBaseline = 'middle'; x.textAlign = 'left';
+const L = 5.2, H0 = 0.42, H1 = 2.98, LIME = '#c8e61e', RED = '#d4202c';
+// 車身側面輪廓（前方為 +x）
+const ARCH = 0.68;
+function profile() {
+  const pts = [[-2.6, H0, 0.15]];
+  const arch = (cx) => { for (let i = 0; i <= 24; i++) { const a = Math.PI - (i / 24) * Math.PI; pts.push([cx + Math.cos(a) * ARCH, H0 + Math.sin(a) * ARCH, 0]); } };
+  arch(-1.6); arch(1.7);
+  pts.push([2.62, H0, 0.12], [2.66, 1.05, 0.3], [2.05, 1.4, 0.42], [1.05, 2.42, 0.22], [0.78, H1, 0.3], [-2.6, H1, 0.4]);
+  return pts;
+}
+function decal(flip, pts) {
+  const W = 2048, H = Math.round(W * (H1 + 0.2 - (H0 - 0.2)) / (L + 0.4)), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), S = W / (L + 0.4);
+  const X = (wx) => ((flip ? -wx : wx) + L / 2 + 0.2) * S, Y = (wy) => (H1 + 0.2 - wy) * S;
+  const rect = (x0, y0, x1, y1, col) => { x.fillStyle = col; const a = X(x0), b = X(x1); x.fillRect(Math.min(a, b), Y(y1), Math.abs(b - a), (y1 - y0) * S); };
+  const poly = (p, col, r) => { x.fillStyle = col; x.beginPath(); p.forEach((q, i) => (i ? x.lineTo(X(q[0]), Y(q[1])) : x.moveTo(X(q[0]), Y(q[1])))); x.closePath(); x.fill(); };
+  // 只畫在車身上（輪拱挖空）
+  x.save(); x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(X(q[0]), Y(q[1])) : x.moveTo(X(q[0]), Y(q[1])))); x.closePath(); x.clip();
+  // 下方紅黃格紋
+  const cw = 0.38, y0 = 0.46, y1 = 0.8, y2 = 1.14;
+  for (let i = 0, xx = -2.7; xx < 1.05; i++, xx += cw) {
+    const e = Math.min(xx + cw, 1.05);
+    rect(xx, y0, e, y1, i % 2 ? LIME : RED); rect(xx, y1, e, y2, i % 2 ? RED : LIME);
+  }
+  rect(1.05, y0, 2.9, y2, LIME);
+  // 螢光黃腰線＋紅線
+  rect(-2.7, 1.14, 2.9, 1.3, LIME); rect(-2.7, 1.3, 2.9, 1.35, RED);
+  x.restore();
+  // 車窗
+  const glass = x.createLinearGradient(0, Y(2.45), 0, Y(1.62)); glass.addColorStop(0, '#2a3a55'); glass.addColorStop(0.45, '#0d1526'); glass.addColorStop(1, '#070b14');
+  const rw = (x0, x1, y0b, y1b) => { const a = X(x0), b = X(x1); x.fillStyle = glass; x.beginPath(); x.roundRect(Math.min(a, b), Y(y1b), Math.abs(b - a), (y1b - y0b) * S, 0.08 * S); x.fill(); };
+  rw(-2.42, -0.32, 1.66, 2.5); rw(-0.2, 0.7, 1.66, 2.5);
+  poly([[0.84, 1.66], [1.66, 1.66], [1.08, 2.28], [0.84, 2.28]], glass);
+  // 119 與生命之星（後車窗）
+  x.fillStyle = '#2563eb'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  x.font = `900 ${0.5 * S}px Arial,"Helvetica Neue",sans-serif`; x.fillText('119', X(-1.55), Y(2.07));
+  const sc = X(-0.72), sy = Y(2.07), sr = 0.3 * S, aw = 0.075 * S;
+  x.save(); x.translate(sc, sy); x.fillStyle = '#2563eb';
+  for (const a of [0, 60, 120]) { x.save(); x.rotate((a * Math.PI) / 180); x.fillRect(-aw, -sr, aw * 2, sr * 2); x.restore(); }
+  x.fillStyle = '#fff'; x.fillRect(-0.01 * S, -sr * 0.75, 0.02 * S, sr * 1.5); x.restore();
+  // 分隊名稱（車窗下）
+  const name = '海山救護義消分隊', maxW = 2.0 * S; let fs = 0.2 * S;
   const F = () => `900 ${fs}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`;
   x.font = F(); while (x.measureText(name).width > maxW && fs > 10) { fs -= 2; x.font = F(); }
-  const tx = flip ? X(0.5) : X(-1.52);
-  x.fillText(name, tx, Y(2.02));
-  x.fillStyle = '#dc2626'; x.font = `800 ${0.16 * S}px Arial,sans-serif`; x.fillText('EMERGENCY  MEDICAL', tx + 0.02 * S, Y(1.58));
+  x.fillStyle = '#0f172a'; x.textAlign = 'center'; x.fillText(name, X(-1.4), Y(1.48));
+  // 紅十字（腰線上）
+  const cx0 = X(0.3), cy0 = Y(1.24), a1 = 0.06 * S, a2 = 0.2 * S;
+  x.fillStyle = '#fff'; x.fillRect(cx0 - a1 - 6, cy0 - a2 - 6, (a1 + 6) * 2, (a2 + 6) * 2); x.fillRect(cx0 - a2 - 6, cy0 - a1 - 6, (a2 + 6) * 2, (a1 + 6) * 2);
+  x.fillStyle = RED; x.fillRect(cx0 - a1, cy0 - a2, a1 * 2, a2 * 2); x.fillRect(cx0 - a2, cy0 - a1, a2 * 2, a1 * 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function hoodDecal() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+  x.translate(1024, 0); x.scale(-1, 1); // 反字，從後照鏡看是正的
+  x.fillStyle = '#b91c1c'; x.font = '900 220px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('救 護', 512, 136);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -104,68 +141,69 @@ let AMB = null;
 function ambulance() {
   if (AMB) return AMB;
   const g = new THREE.Group();
-  const BV = 0.16, pts = [[-2.6, H0, 0.3]];
-  const arch = (cx) => { for (let i = 0; i <= 24; i++) { const a = Math.PI - (i / 24) * Math.PI; pts.push([cx + Math.cos(a) * 0.68, H0 + Math.sin(a) * 0.68, 0]); } };
-  arch(-1.6); arch(1.7);
-  pts.push([2.6, H0, 0.12], [2.6, 1.22, 0.32], [2.08, 1.48, 0.4], [1.42, 2.26, 0.34], [0.66, 2.26, 0.14], [0.66, H1, 0.42], [-2.6, H1, 0.42]);
-  const s = roundPoly(pts);
-  const body = new THREE.Mesh(ext(s, 2.16 - 2 * BV, BV, 10), gloss(0xf8fafc, { roughness: 0.26 }));
+  const BV = 0.16, pts = profile();
+  const body = new THREE.Mesh(ext(roundPoly(pts), 2.16 - 2 * BV, BV, 10), gloss(0xf8fafc, { roughness: 0.24 }));
   g.add(body);
   const glass = gloss(0x0b1220, { roughness: 0.04, metalness: 0.3, envMapIntensity: 1.6, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
-  // 擋風玻璃
-  const a = new THREE.Vector2(1.42, 2.26), b = new THREE.Vector2(2.08, 1.42), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize();
-  const ws = new THREE.Mesh(new THREE.ShapeGeometry(rr(1.6, d.length() * 0.62, 0.14)), glass);
-  const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.185));
-  ws.position.set(mid.x, mid.y, 0); ws.lookAt(mid.x + n.x, mid.y + n.y, 0); g.add(ws);
-  // 側窗、車廂小窗
-  const sw = roundPoly([[0.8, 1.54, 0.12], [1.9, 1.54, 0.1], [1.44, 2.1, 0.12], [0.8, 2.1, 0.12]]);
-  for (const z of [1.086, -1.086]) {
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(sw), glass); m.position.z = z; if (z < 0) m.scale.z = -1; g.add(m);
-  }
-  // 貼紙
+  const onEdge = (ax, ay, bx, by, w, hk, off, mat, flipUV) => {
+    const a = new THREE.Vector2(ax, ay), b = new THREE.Vector2(bx, by), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(rr(w, d.length() * hk, 0.12)), mat);
+    const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(off));
+    m.position.set(mid.x, mid.y, 0); m.lookAt(mid.x + n.x, mid.y + n.y, 0); g.add(m); return m;
+  };
+  onEdge(1.05, 2.42, 2.05, 1.4, 1.62, 0.66, 0.185, glass); // 前擋
+  // 引擎蓋反字「救護」
+  const hood = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.425), new THREE.MeshStandardMaterial({ map: hoodDecal(), transparent: true, roughness: 0.55, envMapIntensity: 0.25, polygonOffset: true, polygonOffsetFactor: -4 }));
+  { const a = new THREE.Vector2(2.05, 1.4), b = new THREE.Vector2(2.66, 1.05), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize(); const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.17)); hood.position.set(mid.x, mid.y, 0); hood.lookAt(mid.x + n.x, mid.y + n.y, 0); hood.rotateZ(-Math.PI / 2); g.add(hood); }
+  // 側面貼紙（格紋、腰線、車窗、119、分隊名）
   for (const f of [0, 1]) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(L, H1 - H0), gloss(0xffffff, { map: decal(!!f), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.3 }));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.4, H1 - H0 + 0.4), gloss(0xffffff, { map: decal(!!f, pts), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.22 }));
     m.position.set(0, (H0 + H1) / 2, f ? -1.09 : 1.09); if (f) m.rotation.y = Math.PI; g.add(m);
   }
-  // 車頭：水箱罩、大燈、保險桿
+  // 車頭：黑色水箱罩、大燈、黃色下擾流
   const dark = gloss(0x1e293b, { roughness: 0.5, clearcoat: 0.3 });
-  const grille = new THREE.Mesh(ext(rr(1.0, 0.36, 0.15), 0.06, 0.03), dark); grille.rotation.y = Math.PI / 2; grille.position.set(2.78, 0.9, 0); g.add(grille);
+  const lime = gloss(0xc8e61e, { roughness: 0.3 });
+  const grille = new THREE.Mesh(ext(rr(1.25, 0.34, 0.14), 0.06, 0.03), dark); grille.rotation.y = Math.PI / 2; grille.position.set(2.82, 0.86, 0); g.add(grille);
+  const chrome = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, 1.1), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 1, roughness: 0.2 })); chrome.position.set(2.86, 0.9, 0); g.add(chrome);
   const lamp = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff7d6, emissiveIntensity: 2.2 });
-  for (const z of [0.72, -0.72]) { const m = new THREE.Mesh(ext(rr(0.34, 0.2, 0.1), 0.06, 0.03), lamp); m.rotation.y = Math.PI / 2; m.position.set(2.76, 1.02, z); g.add(m); }
-  const bump = new THREE.Mesh(ext(rr(0.3, 0.26, 0.13), 1.9, 0.12, 8), dark); bump.position.set(2.7, 0.44, 0); g.add(bump);
-  const bump2 = bump.clone(); bump2.position.x = -2.7; g.add(bump2);
+  for (const z of [0.74, -0.74]) { const m = new THREE.Mesh(ext(rr(0.34, 0.2, 0.09), 0.06, 0.03), lamp); m.rotation.y = Math.PI / 2; m.position.set(2.8, 0.97, z); g.add(m); }
+  const bump = new THREE.Mesh(ext(rr(0.3, 0.3, 0.14), 1.9, 0.12, 8), dark); bump.position.set(2.72, 0.46, 0); g.add(bump);
+  for (const z of [0.86, -0.86]) { const m = new THREE.Mesh(ext(rr(0.2, 0.22, 0.09), 0.3, 0.06, 6), lime); m.position.set(2.82, 0.5, z); g.add(m); }
+  const bump2 = new THREE.Mesh(ext(rr(0.3, 0.3, 0.14), 1.9, 0.12, 8), dark); bump2.position.set(-2.72, 0.46, 0); g.add(bump2);
   const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 1.5), dark); chassis.position.y = 0.4; g.add(chassis);
-  // 後照鏡
-  for (const z of [1.2, -1.2]) { const m = new THREE.Mesh(ext(rr(0.1, 0.3, 0.05), 0.12, 0.04), dark); m.position.set(1.9, 1.62, z * 1.02); g.add(m); }
-  // 警示燈
-  const base = new THREE.Mesh(ext(rr(0.46, 0.1, 0.05), 1.5, 0.06, 6), dark); base.position.set(1.02, 2.5, 0); g.add(base);
-  const red = new THREE.MeshPhysicalMaterial({ color: 0xff3b3b, emissive: 0xff1a1a, emissiveIntensity: 0.3, roughness: 0.1, clearcoat: 1 });
-  const blue = new THREE.MeshPhysicalMaterial({ color: 0x3b82f6, emissive: 0x2563eb, emissiveIntensity: 0.3, roughness: 0.1, clearcoat: 1 });
-  const lr = new THREE.Mesh(ext(rr(0.34, 0.16, 0.08), 0.6, 0.08, 8), red); lr.position.set(1.02, 2.64, 0.4); g.add(lr);
-  const lb = new THREE.Mesh(ext(rr(0.34, 0.16, 0.08), 0.6, 0.08, 8), blue); lb.position.set(1.02, 2.64, -0.4); g.add(lb);
+  for (const z of [1.2, -1.2]) { const m = new THREE.Mesh(ext(rr(0.12, 0.3, 0.05), 0.14, 0.04), dark); m.position.set(1.78, 1.78, z * 1.02); g.add(m); }
+  // 車頂前方紅色長條警示燈＋車頂角燈
+  const red = new THREE.MeshPhysicalMaterial({ color: 0xff3b3b, emissive: 0xff1a1a, emissiveIntensity: 0.3, roughness: 0.08, clearcoat: 1 });
+  const red2 = red.clone();
+  const base = new THREE.Mesh(ext(rr(0.22, 0.26, 0.1), 1.3, 0.05, 6), dark); base.position.set(0.98, 2.66, 0); base.rotation.z = -0.5; g.add(base);
+  const lr = new THREE.Mesh(ext(rr(0.16, 0.2, 0.08), 0.6, 0.07, 8), red); lr.position.set(1.08, 2.7, 0.33); lr.rotation.z = -0.5; g.add(lr);
+  const lb = new THREE.Mesh(ext(rr(0.16, 0.2, 0.08), 0.6, 0.07, 8), red2); lb.position.set(1.08, 2.7, -0.33); lb.rotation.z = -0.5; g.add(lb);
+  const amber = new THREE.MeshPhysicalMaterial({ color: 0xffb020, emissive: 0xff9a00, emissiveIntensity: 0.4, roughness: 0.1, clearcoat: 1 });
   const corner = [];
-  for (const [x, z, m] of [[0.6, 1.02, red], [0.6, -1.02, blue], [-2.55, 1.02, blue], [-2.55, -1.02, red]]) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 12), m); c.scale.y = 0.7; c.position.set(x, 2.98, z * 0.9); g.add(c); corner.push(c); }
-  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.0, 2.9, 0.9); g.add(pr);
-  const pb = new THREE.PointLight(0x2b6bff, 0, 9, 1.6); pb.position.set(1.0, 2.9, -0.9); g.add(pb);
+  for (const [x, z] of [[0.62, 0.86], [0.62, -0.86], [-2.5, 0.86], [-2.5, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.18, z); g.add(c); corner.push(c); }
+  for (const z of [0.4, -0.4]) { const m = new THREE.Mesh(ext(rr(0.18, 0.12, 0.05), 0.3, 0.03), gloss(0xe5e7eb)); m.position.set(0.56, H1 + 0.2, z); g.add(m); }
+  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.4, 2.9, 0.8); g.add(pr);
+  const pb = new THREE.PointLight(0xff2020, 0, 9, 1.6); pb.position.set(1.4, 2.9, -0.8); g.add(pb);
   // 輪子
   const tp = []; { const r0 = 0.24, r1 = 0.43, hw = 0.15, c = 0.09; tp.push(new THREE.Vector2(r0, -hw)); for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, -hw + c + Math.sin(a) * c)); } for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, hw - c + Math.sin(a) * c)); } tp.push(new THREE.Vector2(r0, hw)); }
   const tireG = new THREE.LatheGeometry(tp, 48); tireG.rotateX(Math.PI / 2);
-  const rimG = new THREE.SphereGeometry(0.25, 32, 16); rimG.scale(1, 1, 0.55); rimG.rotateX(Math.PI / 2);
+  const rimG = new THREE.CylinderGeometry(0.25, 0.25, 0.27, 36); rimG.rotateX(Math.PI / 2);
+  const hubG = new THREE.CylinderGeometry(0.09, 0.1, 0.31, 24); hubG.rotateX(Math.PI / 2);
   const tire = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.85 });
-  const rim = new THREE.MeshStandardMaterial({ color: 0xd8dde6, metalness: 1, roughness: 0.25 });
-  const nutG = new THREE.SphereGeometry(0.035, 12, 8); nutG.translate(0, 0, 0.15);
+  const rim = new THREE.MeshStandardMaterial({ color: 0xd8dde6, metalness: 1, roughness: 0.28 });
+  const holeG = new THREE.CylinderGeometry(0.045, 0.045, 0.29, 16); holeG.rotateX(Math.PI / 2);
   const wheels = [];
   for (const x of [1.7, -1.6]) for (const z of [0.93, -0.93]) {
-    const w = new THREE.Group(); w.add(new THREE.Mesh(tireG, tire)); w.add(new THREE.Mesh(rimG, rim));
-    for (let i = 0; i < 5; i++) { const nut = new THREE.Mesh(nutG, dark); const an = (i / 5) * Math.PI * 2; nut.position.set(Math.cos(an) * 0.14, Math.sin(an) * 0.14, 0); w.add(nut); }
+    const w = new THREE.Group(); w.add(new THREE.Mesh(tireG, tire)); w.add(new THREE.Mesh(rimG, rim)); w.add(new THREE.Mesh(hubG, dark));
+    for (let i = 0; i < 8; i++) { const hl = new THREE.Mesh(holeG, dark); const an = (i / 8) * Math.PI * 2; hl.position.set(Math.cos(an) * 0.17, Math.sin(an) * 0.17, 0); w.add(hl); }
     w.position.set(x, 0.42, z); g.add(w); wheels.push(w);
   }
   shadowAll(g);
   const flash = (t) => {
-    const p = Math.floor(t * 7) % 2, q = Math.floor(t * 7 + 0.5) % 2;
-    red.emissiveIntensity = p ? 4 : 0.2; blue.emissiveIntensity = p ? 0.2 : 4;
+    const p = Math.floor(t * 7) % 2, q = Math.floor(t * 3.5) % 2;
+    red.emissiveIntensity = p ? 4.5 : 0.25; red2.emissiveIntensity = p ? 0.25 : 4.5;
     pr.intensity = p ? 26 : 0; pb.intensity = p ? 0 : 26;
-    corner.forEach((c, i) => (c.visible = (i + q) % 2 === 0));
+    corner.forEach((c, i) => (c.material.emissiveIntensity = (i + q) % 2 ? 3 : 0.3));
   };
   AMB = { group: g, wheels, flash };
   return AMB;
