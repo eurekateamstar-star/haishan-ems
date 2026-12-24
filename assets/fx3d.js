@@ -151,7 +151,7 @@ function ambulance() {
     const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(off));
     m.position.set(mid.x, mid.y, 0); m.lookAt(mid.x + n.x, mid.y + n.y, 0); g.add(m); return m;
   };
-  onEdge(1.2, 2.24, 1.95, 1.38, 1.66, 0.72, 0.185, glass); // 前擋
+  { const P = (u) => [1.95 - 0.75 * u, 1.38 + 0.86 * u], t = P(0.9), b = P(0.3); onEdge(t[0], t[1], b[0], b[1], 1.66, 1, 0.185, glass); } // 前擋：上緣到警示燈下緣 // 前擋
   // 引擎蓋反字「救護」
   const hood = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.425), new THREE.MeshBasicMaterial({ map: hoodDecal(), transparent: true, polygonOffset: true, polygonOffsetFactor: -4 }));
   { const a = new THREE.Vector2(1.95, 1.38), b = new THREE.Vector2(2.6, 1.12), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize(); const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.17)); hood.position.set(mid.x, mid.y, 0); hood.lookAt(mid.x + n.x, mid.y + n.y, 0); hood.rotateZ(-Math.PI / 2); g.add(hood); }

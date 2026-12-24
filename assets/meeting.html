@@ -1467,7 +1467,7 @@ var cakeSVG = function () {
       var kfxOn = (function () { try { return localStorage.getItem('ems_deck_fx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
       var SEC = { div1: ['01', '主席報告', 'CHAIRMAN', 'c1'], div2: ['02', '隊務報告', 'TEAM REPORT', 'c2'], div3: ['03', '政令宣達', 'ANNOUNCEMENT', 'c3'], div4: ['04', '臨時動議', 'PROPOSALS', 'c4'] };
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
-      var fx3dP = kfxOn ? import('./fx3d.js?v=202612241055').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var fx3dP = kfxOn ? import('./fx3d.js?v=202612241105').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {
@@ -1483,7 +1483,7 @@ var cakeSVG = function () {
           var sec = box.querySelector('.kx-sec'); run3d('sec', sec, { color: s[3], before: sec.querySelector('.kx-num') });
           dur = 2900;
         } else if (k === 'cover' && fx3d) {
-          box.innerHTML = '<div class="kx-cov"><div class="kx-covt"><div class="kx-ctag">EMERGENCY MEDICAL SERVICE</div><div class="kx-cw">' + '救護義消'.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (1.5 + i * 0.09) + 's">' + c + '</span>'; }).join('') + '</div><div class="kx-cw2">' + '守護生命・使命必達'.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (2.0 + i * 0.05) + 's">' + c + '</span>'; }).join('') + '</div></div></div>';
+          box.innerHTML = '<div class="kx-cov"><div class="kx-covt"><div class="kx-ctag">EMERGENCY MEDICAL SERVICE</div><div class="kx-cw">' + (function () { var cs = document.querySelector('.swiper-slide[data-k="cover"]'); var t = cs ? Array.prototype.map.call(cs.querySelectorAll('span.leading-none'), function (e) { return e.textContent.trim(); }).join('') : ''; return t || '救護義消'; })().split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (1.5 + i * 0.09) + 's">' + c + '</span>'; }).join('') + '</div><div class="kx-cw2">' + '守護生命・使命必達'.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (2.0 + i * 0.05) + 's">' + c + '</span>'; }).join('') + '</div></div></div>';
           var cov = box.querySelector('.kx-cov'); run3d('cover', cov, { before: cov.firstChild });
           dur = 4900;
         } else if (k === 'cover') {
