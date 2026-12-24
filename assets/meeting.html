@@ -1467,7 +1467,7 @@ var cakeSVG = function () {
       var kfxOn = (function () { try { return localStorage.getItem('ems_deck_fx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
       var SEC = { div1: ['01', '主席報告', 'CHAIRMAN', 'c1'], div2: ['02', '隊務報告', 'TEAM REPORT', 'c2'], div3: ['03', '政令宣達', 'ANNOUNCEMENT', 'c3'], div4: ['04', '臨時動議', 'PROPOSALS', 'c4'] };
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
-      var fx3dP = kfxOn ? import('./fx3d.js?v=202612241000').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var fx3dP = kfxOn ? import('./fx3d.js?v=202612241010').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {

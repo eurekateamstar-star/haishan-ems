@@ -78,14 +78,14 @@ function starOfLife(armColor, snakeColor) {
 }
 
 // ---- 救護車車身貼紙（畫在 canvas 上）----
-const L = 5.2, H0 = 0.42, H1 = 2.98, LIME = '#c8e61e', RED = '#d4202c';
+const L = 5.3, H0 = 0.42, H1 = 2.98, LIME = '#c8e61e', RED = '#d4202c';
 // 車身側面輪廓（前方為 +x）
-const ARCH = 0.68;
+const ARCH = 0.66;
 function profile() {
-  const pts = [[-2.6, H0, 0.15]];
+  const pts = [[-2.65, H0, 0.12]];
   const arch = (cx) => { for (let i = 0; i <= 24; i++) { const a = Math.PI - (i / 24) * Math.PI; pts.push([cx + Math.cos(a) * ARCH, H0 + Math.sin(a) * ARCH, 0]); } };
-  arch(-1.6); arch(1.7);
-  pts.push([2.62, H0, 0.12], [2.66, 1.05, 0.3], [2.05, 1.4, 0.42], [1.05, 2.42, 0.22], [0.78, H1, 0.3], [-2.6, H1, 0.4]);
+  arch(-1.45); arch(1.8);
+  pts.push([2.66, H0, 0.1], [2.6, 1.12, 0.26], [1.95, 1.38, 0.3], [1.2, 2.24, 0.12], [1.1, 2.52, 0.3], [0.5, H1, 0.55], [-2.65, H1, 0.36]);
   return pts;
 }
 function decal(flip, pts) {
@@ -98,33 +98,33 @@ function decal(flip, pts) {
   x.save(); x.beginPath(); pts.forEach((q, i) => (i ? x.lineTo(X(q[0]), Y(q[1])) : x.moveTo(X(q[0]), Y(q[1])))); x.closePath(); x.clip();
   // 下方紅黃格紋
   const cw = 0.38, y0 = 0.46, y1 = 0.8, y2 = 1.14;
-  for (let i = 0, xx = -2.7; xx < 1.05; i++, xx += cw) {
-    const e = Math.min(xx + cw, 1.05);
+  for (let i = 0, xx = -2.75; xx < 0.86; i++, xx += cw) {
+    const e = Math.min(xx + cw, 0.86);
     rect(xx, y0, e, y1, i % 2 ? LIME : RED); rect(xx, y1, e, y2, i % 2 ? RED : LIME);
   }
-  rect(1.05, y0, 2.9, y2, LIME);
+  rect(0.86, y0, 2.9, y2, LIME);
   // 螢光黃腰線＋紅線
-  rect(-2.7, 1.14, 2.9, 1.3, LIME); rect(-2.7, 1.3, 2.9, 1.35, RED);
+  rect(-2.75, 1.14, 2.9, 1.32, LIME); rect(-2.75, 1.32, 2.9, 1.37, RED);
   x.restore();
   // 車窗
   const glass = x.createLinearGradient(0, Y(2.45), 0, Y(1.62)); glass.addColorStop(0, '#2a3a55'); glass.addColorStop(0.45, '#0d1526'); glass.addColorStop(1, '#070b14');
   const rw = (x0, x1, y0b, y1b) => { const a = X(x0), b = X(x1); x.fillStyle = glass; x.beginPath(); x.roundRect(Math.min(a, b), Y(y1b), Math.abs(b - a), (y1b - y0b) * S, 0.08 * S); x.fill(); };
-  rw(-2.42, -0.32, 1.66, 2.5); rw(-0.2, 0.7, 1.66, 2.5);
-  poly([[0.84, 1.66], [1.66, 1.66], [1.08, 2.28], [0.84, 2.28]], glass);
+  rw(-2.48, -0.4, 1.64, 2.28); rw(-0.28, 0.72, 1.64, 2.28);
+  poly([[0.86, 1.64], [1.72, 1.64], [1.2, 2.2], [0.86, 2.2]], glass);
   // 119 與生命之星（後車窗）
   x.fillStyle = '#2563eb'; x.textBaseline = 'middle'; x.textAlign = 'center';
-  x.font = `900 ${0.5 * S}px Arial,"Helvetica Neue",sans-serif`; x.fillText('119', X(-1.55), Y(2.07));
-  const sc = X(-0.72), sy = Y(2.07), sr = 0.3 * S, aw = 0.075 * S;
+  x.font = `900 ${0.5 * S}px Arial,"Helvetica Neue",sans-serif`; x.fillText('119', X(-1.62), Y(1.96));
+  const sc = X(-0.82), sy = Y(1.96), sr = 0.3 * S, aw = 0.075 * S;
   x.save(); x.translate(sc, sy); x.fillStyle = '#2563eb';
   for (const a of [0, 60, 120]) { x.save(); x.rotate((a * Math.PI) / 180); x.fillRect(-aw, -sr, aw * 2, sr * 2); x.restore(); }
   x.fillStyle = '#fff'; x.fillRect(-0.01 * S, -sr * 0.75, 0.02 * S, sr * 1.5); x.restore();
   // 分隊名稱（車窗下）
-  const name = '海山救護義消分隊', maxW = 2.0 * S; let fs = 0.2 * S;
+  const name = '新北市消防局救護車', maxW = 2.0 * S; let fs = 0.17 * S;
   const F = () => `900 ${fs}px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif`;
   x.font = F(); while (x.measureText(name).width > maxW && fs > 10) { fs -= 2; x.font = F(); }
-  x.fillStyle = '#0f172a'; x.textAlign = 'center'; x.fillText(name, X(-1.4), Y(1.48));
+  x.fillStyle = '#0f172a'; x.textAlign = 'center'; x.fillText(name, X(-1.45), Y(1.5));
   // 紅十字（腰線上）
-  const cx0 = X(0.3), cy0 = Y(1.24), a1 = 0.06 * S, a2 = 0.2 * S;
+  const cx0 = X(0.55), cy0 = Y(1.23), a1 = 0.06 * S, a2 = 0.2 * S;
   x.fillStyle = '#fff'; x.fillRect(cx0 - a1 - 6, cy0 - a2 - 6, (a1 + 6) * 2, (a2 + 6) * 2); x.fillRect(cx0 - a2 - 6, cy0 - a1 - 6, (a2 + 6) * 2, (a1 + 6) * 2);
   x.fillStyle = RED; x.fillRect(cx0 - a1, cy0 - a2, a1 * 2, a2 * 2); x.fillRect(cx0 - a2, cy0 - a1, a2 * 2, a1 * 2);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
@@ -151,10 +151,10 @@ function ambulance() {
     const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(off));
     m.position.set(mid.x, mid.y, 0); m.lookAt(mid.x + n.x, mid.y + n.y, 0); g.add(m); return m;
   };
-  onEdge(1.05, 2.42, 2.05, 1.4, 1.62, 0.66, 0.185, glass); // 前擋
+  onEdge(1.2, 2.24, 1.95, 1.38, 1.66, 0.72, 0.185, glass); // 前擋
   // 引擎蓋反字「救護」
-  const hood = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.425), new THREE.MeshStandardMaterial({ map: hoodDecal(), transparent: true, roughness: 0.55, envMapIntensity: 0.25, polygonOffset: true, polygonOffsetFactor: -4 }));
-  { const a = new THREE.Vector2(2.05, 1.4), b = new THREE.Vector2(2.66, 1.05), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize(); const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.17)); hood.position.set(mid.x, mid.y, 0); hood.lookAt(mid.x + n.x, mid.y + n.y, 0); hood.rotateZ(-Math.PI / 2); g.add(hood); }
+  const hood = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.425), new THREE.MeshBasicMaterial({ map: hoodDecal(), transparent: true, polygonOffset: true, polygonOffsetFactor: -4 }));
+  { const a = new THREE.Vector2(1.95, 1.38), b = new THREE.Vector2(2.6, 1.12), d = b.clone().sub(a), n = new THREE.Vector2(-d.y, d.x).normalize(); const mid = a.clone().add(b).multiplyScalar(0.5).add(n.clone().multiplyScalar(0.17)); hood.position.set(mid.x, mid.y, 0); hood.lookAt(mid.x + n.x, mid.y + n.y, 0); hood.rotateZ(-Math.PI / 2); g.add(hood); }
   // 側面貼紙（格紋、腰線、車窗、119、分隊名）
   for (const f of [0, 1]) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(L + 0.4, H1 - H0 + 0.4), gloss(0xffffff, { map: decal(!!f, pts), transparent: true, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.22 }));
@@ -163,27 +163,34 @@ function ambulance() {
   // 車頭：黑色水箱罩、大燈、黃色下擾流
   const dark = gloss(0x1e293b, { roughness: 0.5, clearcoat: 0.3 });
   const lime = gloss(0xc8e61e, { roughness: 0.3 });
-  const grille = new THREE.Mesh(ext(rr(1.25, 0.34, 0.14), 0.06, 0.03), dark); grille.rotation.y = Math.PI / 2; grille.position.set(2.82, 0.86, 0); g.add(grille);
-  const chrome = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, 1.1), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 1, roughness: 0.2 })); chrome.position.set(2.86, 0.9, 0); g.add(chrome);
+  const chromeM = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, metalness: 1, roughness: 0.2 });
+  const grille = new THREE.Mesh(ext(rr(0.9, 0.24, 0.08), 0.05, 0.03), dark); grille.rotation.y = Math.PI / 2; grille.position.set(2.77, 0.92, 0); g.add(grille);
+  for (const y of [0.88, 0.97]) { const c = new THREE.Mesh(ext(rr(1.7, 0.025, 0.012), 0.02, 0.008), chromeM); c.rotation.y = Math.PI / 2; c.position.set(2.81, y, 0); g.add(c); }
+  const lowg = new THREE.Mesh(ext(rr(1.0, 0.14, 0.06), 0.05, 0.02), dark); lowg.rotation.y = Math.PI / 2; lowg.position.set(2.86, 0.56, 0); g.add(lowg);
   const lamp = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff7d6, emissiveIntensity: 2.2 });
-  for (const z of [0.74, -0.74]) { const m = new THREE.Mesh(ext(rr(0.34, 0.2, 0.09), 0.06, 0.03), lamp); m.rotation.y = Math.PI / 2; m.position.set(2.8, 0.97, z); g.add(m); }
-  const bump = new THREE.Mesh(ext(rr(0.3, 0.3, 0.14), 1.9, 0.12, 8), dark); bump.position.set(2.72, 0.46, 0); g.add(bump);
-  for (const z of [0.86, -0.86]) { const m = new THREE.Mesh(ext(rr(0.2, 0.22, 0.09), 0.3, 0.06, 6), lime); m.position.set(2.82, 0.5, z); g.add(m); }
+  const lampHousing = gloss(0x111827, { roughness: 0.15 });
+  for (const z of [0.66, -0.66]) {
+    const h = new THREE.Mesh(ext(rr(0.5, 0.17, 0.07), 0.05, 0.03), lampHousing); h.rotation.y = Math.PI / 2; h.position.set(2.77, 0.97, z); g.add(h);
+    const m = new THREE.Mesh(ext(rr(0.2, 0.08, 0.04), 0.04, 0.02), lamp); m.rotation.y = Math.PI / 2; m.position.set(2.81, 0.98, z + (z > 0 ? 0.1 : -0.1)); g.add(m);
+    const drl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.025, 0.36), lamp); drl.position.set(2.82, 0.92, z); g.add(drl);
+  }
+  const bump = new THREE.Mesh(ext(rr(0.3, 0.3, 0.14), 1.9, 0.12, 8), dark); bump.position.set(2.74, 0.5, 0); g.add(bump);
+  for (const z of [0.86, -0.86]) { const m = new THREE.Mesh(ext(rr(0.2, 0.22, 0.09), 0.3, 0.06, 6), lime); m.position.set(2.84, 0.52, z); g.add(m); }
   const bump2 = new THREE.Mesh(ext(rr(0.3, 0.3, 0.14), 1.9, 0.12, 8), dark); bump2.position.set(-2.72, 0.46, 0); g.add(bump2);
   const chassis = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.22, 1.5), dark); chassis.position.y = 0.4; g.add(chassis);
-  for (const z of [1.2, -1.2]) { const m = new THREE.Mesh(ext(rr(0.12, 0.3, 0.05), 0.14, 0.04), dark); m.position.set(1.78, 1.78, z * 1.02); g.add(m); }
+  for (const z of [1.2, -1.2]) { const m = new THREE.Mesh(ext(rr(0.12, 0.3, 0.05), 0.14, 0.04), dark); m.position.set(1.7, 1.74, z * 1.02); g.add(m); }
   // 車頂前方紅色長條警示燈＋車頂角燈
   const red = new THREE.MeshPhysicalMaterial({ color: 0xff3b3b, emissive: 0xff1a1a, emissiveIntensity: 0.3, roughness: 0.08, clearcoat: 1 });
   const red2 = red.clone();
-  const base = new THREE.Mesh(ext(rr(0.22, 0.26, 0.1), 1.3, 0.05, 6), dark); base.position.set(0.98, 2.66, 0); base.rotation.z = -0.5; g.add(base);
-  const lr = new THREE.Mesh(ext(rr(0.16, 0.2, 0.08), 0.6, 0.07, 8), red); lr.position.set(1.08, 2.7, 0.33); lr.rotation.z = -0.5; g.add(lr);
-  const lb = new THREE.Mesh(ext(rr(0.16, 0.2, 0.08), 0.6, 0.07, 8), red2); lb.position.set(1.08, 2.7, -0.33); lb.rotation.z = -0.5; g.add(lb);
+  const base = new THREE.Mesh(ext(rr(0.2, 0.3, 0.1), 1.6, 0.05, 6), dark); base.position.set(1.28, 2.38, 0); g.add(base);
+  const lr = new THREE.Mesh(ext(rr(0.12, 0.2, 0.06), 0.66, 0.06, 8), red); lr.position.set(1.36, 2.38, 0.37); lr.rotation.z = 0; g.add(lr);
+  const lb = new THREE.Mesh(ext(rr(0.12, 0.2, 0.06), 0.66, 0.06, 8), red2); lb.position.set(1.36, 2.38, -0.37); lb.rotation.z = 0; g.add(lb);
   const amber = new THREE.MeshPhysicalMaterial({ color: 0xffb020, emissive: 0xff9a00, emissiveIntensity: 0.4, roughness: 0.1, clearcoat: 1 });
   const corner = [];
-  for (const [x, z] of [[0.62, 0.86], [0.62, -0.86], [-2.5, 0.86], [-2.5, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.18, z); g.add(c); corner.push(c); }
-  for (const z of [0.4, -0.4]) { const m = new THREE.Mesh(ext(rr(0.18, 0.12, 0.05), 0.3, 0.03), gloss(0xe5e7eb)); m.position.set(0.56, H1 + 0.2, z); g.add(m); }
-  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.4, 2.9, 0.8); g.add(pr);
-  const pb = new THREE.PointLight(0xff2020, 0, 9, 1.6); pb.position.set(1.4, 2.9, -0.8); g.add(pb);
+  for (const [x, z] of [[0.45, 0.86], [0.45, -0.86], [-2.55, 0.86], [-2.55, -0.86]]) { const c = new THREE.Mesh(ext(rr(0.16, 0.1, 0.04), 0.14, 0.03), amber.clone()); c.position.set(x, H1 + 0.16, z); g.add(c); corner.push(c); }
+  for (const z of [0.55, -0.55]) { const m = new THREE.Mesh(ext(rr(0.14, 0.22, 0.05), 0.3, 0.03), gloss(0xe5e7eb, { emissive: 0xffffff, emissiveIntensity: 0.15 })); m.position.set(1.12, 2.74, z); m.rotation.z = -0.75; g.add(m); }
+  const pr = new THREE.PointLight(0xff2020, 0, 9, 1.6); pr.position.set(1.7, 2.4, 0.8); g.add(pr);
+  const pb = new THREE.PointLight(0xff2020, 0, 9, 1.6); pb.position.set(1.7, 2.4, -0.8); g.add(pb);
   // 輪子
   const tp = []; { const r0 = 0.24, r1 = 0.43, hw = 0.15, c = 0.09; tp.push(new THREE.Vector2(r0, -hw)); for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, -hw + c + Math.sin(a) * c)); } for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; tp.push(new THREE.Vector2(r1 - c + Math.cos(a) * c, hw - c + Math.sin(a) * c)); } tp.push(new THREE.Vector2(r0, hw)); }
   const tireG = new THREE.LatheGeometry(tp, 48); tireG.rotateX(Math.PI / 2);
@@ -193,7 +200,7 @@ function ambulance() {
   const rim = new THREE.MeshStandardMaterial({ color: 0xd8dde6, metalness: 1, roughness: 0.28 });
   const holeG = new THREE.CylinderGeometry(0.045, 0.045, 0.29, 16); holeG.rotateX(Math.PI / 2);
   const wheels = [];
-  for (const x of [1.7, -1.6]) for (const z of [0.93, -0.93]) {
+  for (const x of [1.8, -1.45]) for (const z of [0.93, -0.93]) {
     const w = new THREE.Group(); w.add(new THREE.Mesh(tireG, tire)); w.add(new THREE.Mesh(rimG, rim)); w.add(new THREE.Mesh(hubG, dark));
     for (let i = 0; i < 8; i++) { const hl = new THREE.Mesh(holeG, dark); const an = (i / 8) * Math.PI * 2; hl.position.set(Math.cos(an) * 0.17, Math.sin(an) * 0.17, 0); w.add(hl); }
     w.position.set(x, 0.42, z); g.add(w); wheels.push(w);
