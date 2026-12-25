@@ -434,7 +434,9 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .awE-stage.shut .awE-cur{animation:none}.awE-stage.shut .awE-in{z-index:4;animation:none}.awE-stage.shut .awD-hint{font-size:2.6vw;color:#fde68a;text-shadow:0 .3vw 1vw rgba(0,0,0,.6)}
 /* D1＋D2 */
 .awstI .awS-tip,.awstE .awS-tip,.awstF .awS-tip,.awstH .awS-tip{right:auto;left:3vw}
-.awI .awI-stage{left:6vw;right:6vw;top:10.5vw;bottom:8.5vw}
+.awI .awI-stage{left:6vw;right:6vw;top:13.2vw;bottom:6.5vw;overflow:visible}
+.awI .awI-stage::before{content:'';position:absolute;left:-1vw;right:-1vw;top:-1.4vw;height:2.6vw;z-index:5;border-radius:.6vw;background:radial-gradient(circle at 50% 0,#b91c1c 60%,transparent 62%) 0 100%/4vw 2.4vw repeat-x,linear-gradient(180deg,#7f1d1d,#991b1b);box-shadow:0 .5vw 1.2vw rgba(0,0,0,.45);border-bottom:.25vw solid #fbbf24}
+.awI .awI-in,.awI .awE-cur{border-radius:0 0 1vw 1vw}
 .awI-in{position:absolute;inset:0}
 .awI .awF-tint{border-radius:1vw}
 .awI .awF-l{left:1vw;top:0;bottom:0;width:30vw;height:auto;animation-delay:.75s}
