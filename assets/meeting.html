@@ -1535,7 +1535,7 @@ var cakeSVG = function () {
           // 封面：原本版型的 3D 版（六角形＋標題卡＋日期），停在畫面上
           var cs = document.querySelector('.swiper-slide[data-k="cover"]'), q = function (sel) { var e = cs && cs.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
           var hexes = coverHexagons.map(function (h) { var m = String(h.gradient || '').match(/from-([a-z]+-\d+) to-([a-z]+-\d+)/) || []; return { text: String(h.text), c1: TWC[m[1]] || '#60a5fa', c2: TWC[m[2]] || '#2563eb' }; });
-          var cvs = (function () { var v = new URLSearchParams(location.search).get('cv'); try { v = v || localStorage.getItem('ems_deck_cover'); } catch (e) {} return /^[A-H]$/.test(v || '') ? v : 'A'; })();
+          var cvs = (function () { var v = new URLSearchParams(location.search).get('cv'); try { v = v || localStorage.getItem('ems_deck_cover'); } catch (e) {} return /^[A-H]$/.test(v || '') ? v : 'E'; // 預設 D1 光環軌道 })();
           box.innerHTML = '<div class="kx-c3 s' + cvs + '"></div>';
           run3d('cover3d', box.querySelector('.kx-c3'), { style: cvs, hexes: hexes, squad: q('h2'), chief: q('.cv-chief'), date: q('.cv-date').replace(/^[•\s]+|[•\s]+$/g, '') });
           dur = 0;
