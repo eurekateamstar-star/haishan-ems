@@ -256,7 +256,7 @@ function lights(scene, shadow) {
   const rim = new THREE.DirectionalLight(0x7fb0ff, 2.2); rim.position.set(-6, 5, -8); scene.add(rim);
 }
 
-const SECCOL = { c1: 0xb45309, c2: 0xb91c1c, c3: 0x0b2a6e, c4: 0x6d28d9 };
+const SECCOL = { c0: 0x1d4ed8, c1: 0xb45309, c2: 0xb91c1c, c3: 0x0b2a6e, c4: 0x6d28d9 };
 const SCENES = {
   cover(aspect) {
     const scene = new THREE.Scene(); lights(scene, true);

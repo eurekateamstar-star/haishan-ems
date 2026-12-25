@@ -366,6 +366,8 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 /* ===== 動態特效（章節開場、封面救護車、結尾心跳）===== */
 #kfx{position:fixed;inset:0;z-index:10010;pointer-events:none;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 .kx-sec.stay{animation:none}.kx-sec.stay .kx-bar{display:none}.kx-sec.stay .kx-row{animation-duration:16s;animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out}
+.kx-sec.c0{background:linear-gradient(135deg,#0b2a6e 0%,#1e40af 60%,#1d4ed8 100%)}
+.kx-sub{color:#fff;font-size:2.4vw;font-weight:800;letter-spacing:.2vw;margin-top:.6vw;opacity:0;animation:kxTag .6s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 .2vw .8vw rgba(0,0,0,.3)}.kx-sub.big{font-size:3.2vw;margin-top:1.2vw}
 .kx-sec{position:absolute;inset:0;background:#0b2a6e;clip-path:inset(0 0 0 0);animation:kxOut .7s 2.05s cubic-bezier(.7,0,.3,1) forwards}
 .kx-sec.c1{background:#b45309}.kx-sec.c2{background:#b91c1c}.kx-sec.c3{background:#0b2a6e}.kx-sec.c4{background:#6d28d9}
 @keyframes kxOut{to{clip-path:inset(0 0 0 100%)}}
@@ -1506,13 +1508,13 @@ var cakeSVG = function () {
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
       var s3dOn = (function () { try { return localStorage.getItem('ems_deck_3d') !== '0' && new URLSearchParams(location.search).get('d3') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
       var kfxSecOn = (function () { try { return localStorage.getItem('ems_deck_secfx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
-      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260020b').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260025c').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {
         var box = document.getElementById('kfx'); if (!box) return;
         clearTimeout(kfxT); if (kfxStop) { kfxStop(); kfxStop = null; } box.innerHTML = ''; var tok = ++kfxTok;
-        if (!(kfxOn || (kfxSecOn && SEC[k]))) return; // 預設只播章節開場
+        if (!(kfxOn || (kfxSecOn && (SEC[k] || k === 'cover')))) return; // 預設：封面與章節頁用 3D 版
         var ecg = '<svg class="kx-ecg" viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="M0 44 H380 l14 -8 l12 8 h24 l12 -40 l16 72 l14 -54 l10 22 h40 l16 -10 l16 10 H1000" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linejoin="round"/></svg>';
         var dur = 0;
         if (SEC[k]) {
@@ -1522,6 +1524,18 @@ var cakeSVG = function () {
           box.innerHTML = '<div class="kx-sec ' + s[3] + '">' + rows + '<div class="kx-num">' + s[0] + '</div><div class="kx-ttl"><div class="kx-tag">' + s[2] + '</div><div>' + ch + '</div></div>' + ecg + '<div class="kx-bar"></div></div>';
           var sec = box.querySelector('.kx-sec'); run3d('sec', sec, { color: s[3], before: sec.querySelector('.kx-num') });
           sec.classList.add('stay'); dur = 0; // 章節頁就停在 3D 畫面，不再回到原本 2D 版
+        } else if (k === 'cover' && !kfxOn) {
+          // 封面：跟章節頁同一種 3D 版型，停在畫面上
+          var cs = document.querySelector('.swiper-slide[data-k="cover"]'), q = function (sel) { var e = cs && cs.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+          var ttl = cs ? Array.prototype.map.call(cs.querySelectorAll('.cv-hch'), function (e) { return e.textContent.trim(); }).join('') : '';
+          ttl = ttl || '常訓'; var mn = (ttl.match(/^\d+/) || [''])[0], num = mn ? ('0' + mn).slice(-2) : '';
+          var sq = q('h2'), chief = q('.cv-chief'), date = q('.cv-date').replace(/^[•\s]+|[•\s]+$/g, '');
+          var crow = ''; for (var r2 = 0; r2 < 7; r2++) crow += '<div class="kx-row" style="top:' + (r2 * 14 - 2) + '%">' + new Array(9).join(ttl + '　MONTHLY TRAINING　') + '</div>';
+          var cch = ttl.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (0.35 + i * 0.08) + 's">' + c + '</span>'; }).join('');
+          var subs = [sq, chief, date].filter(Boolean).map(function (t2, i) { return '<div class="kx-sub' + (i === 0 ? ' big' : '') + '" style="animation-delay:' + (0.9 + i * 0.18) + 's">' + t2.replace(/[<>&]/g, '') + '</div>'; }).join('');
+          box.innerHTML = '<div class="kx-sec c0 stay">' + crow + (num ? '<div class="kx-num">' + num + '</div>' : '') + '<div class="kx-ttl"><div class="kx-tag">MONTHLY TRAINING</div><div>' + cch + '</div>' + subs + '</div>' + ecg + '</div>';
+          var csec = box.querySelector('.kx-sec'); run3d('sec', csec, { color: 'c0', before: csec.querySelector('.kx-num') || csec.querySelector('.kx-ttl') });
+          dur = 0;
         } else if (k === 'cover' && fx3d) {
           box.innerHTML = '<div class="kx-cov"><div class="kx-covt"><div class="kx-ctag">EMERGENCY MEDICAL SERVICE</div><div class="kx-cw">' + (function () { var cs = document.querySelector('.swiper-slide[data-k="cover"]'); var t = cs ? Array.prototype.map.call(cs.querySelectorAll('span.leading-none'), function (e) { return e.textContent.trim(); }).join('') : ''; return t || '救護義消'; })().split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (1.5 + i * 0.09) + 's">' + c + '</span>'; }).join('') + '</div><div class="kx-cw2">' + '守護生命・使命必達'.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (2.0 + i * 0.05) + 's">' + c + '</span>'; }).join('') + '</div></div></div>';
           var cov = box.querySelector('.kx-cov'); run3d('cover', cov, { before: cov.firstChild });
@@ -1549,7 +1563,7 @@ var cakeSVG = function () {
         if (!s3dOn || !fx3d || !fx3d.slide) return; s3dCur = cur.value;
         var el = document.querySelectorAll('.pptSwiper .swiper-slide')[cur.value]; if (!el) return;
         var k = el.getAttribute('data-k'), host, kind, opt, mark;
-        if (k === 'cover') {
+        if (k === 'cover' && (function () { try { return localStorage.getItem('ems_deck_cover3d') === '1'; } catch (e) { return false; } })()) {
           var row = el.querySelector('.cv-row'); if (!row) return; host = row.querySelector('.k3d-hexhost'); kind = 'coverHex'; mark = [row];
           opt = { hexes: coverHexagons.map(function (h) { var m = String(h.gradient || '').match(/from-([a-z]+-\d+) to-([a-z]+-\d+)/) || []; return { text: String(h.text), c1: TWC[m[1]] || '#60a5fa', c2: TWC[m[2]] || '#2563eb' }; }) };
         } else if (SECC[k] && (function () { try { return localStorage.getItem('ems_deck_sec3d') === '1'; } catch (e) { return false; } })()) {
