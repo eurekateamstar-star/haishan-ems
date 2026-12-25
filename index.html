@@ -2882,7 +2882,7 @@
                         <div v-else><span v-for="p in deckBdByM[deckEdit.m]" :key="p.n + p.md" class="dk-bdp">{{ p.n }}<small>{{ p.md }}</small></span></div>
                         <div v-if="deckBdAll" class="dk-bdn">{{ deckEdit.m % 2 === 0 ? '這次簡報的壽星頁會放 ' + (deckEdit.m - 1) + '–' + deckEdit.m + ' 月壽星，共 ' + ((deckBdByM[deckEdit.m - 1] || []).length + (deckBdByM[deckEdit.m] || []).length) + ' 位' : '這個月的壽星會在 ' + (deckEdit.m + 1) + ' 月常訓簡報一起慶生' }}</div>
                     </div>
-                    <label v-if="deckEdit.date && deckEdit.m <= 2" class="dk-aw"><input type="checkbox" :checked="deckAwardsOn" @change="setDeckAwards($event.target.checked)"><span>🏆 加入 {{ deckPlanYear - 1 }} 年度頒獎<small>時數冠軍、案件至尊、路倒聖手、車禍救星、內科霸主、心靈大師、OHCA 王，各頒前三名</small></span></label>
+                    <label v-if="deckEdit.date && deckEdit.m <= 2" class="dk-aw"><input type="checkbox" :checked="deckAwardsOn" @change="setDeckAwards($event.target.checked)"><span>🏆 加入 {{ deckPlanYear - 1 }} 年度頒獎<small>放在年度時數統計後面：七個獎項各頒前三名（點一下揭曉一位），再頒協勤滿 200 小時的隊員</small></span></label>
                     <div class="dk-cal" style="margin-left:0">
                         <div class="dk-cal-h"><span v-for="w in '日一二三四五六'" :key="w">{{ w }}</span></div>
                         <div class="dk-cal-g"><i v-for="k in deckCalPad(deckEdit.m)" :key="'p' + k"></i><button v-for="d in deckCalDays(deckEdit.m)" :key="d" :class="{ on: deckEdit.date === deckCalDate(deckEdit.m, d) }" @click="deckEdit.date = deckCalDate(deckEdit.m, d); saveDeckMonth()">{{ d }}</button></div>
@@ -9563,7 +9563,8 @@ const goToConfirmStep = (onlyShift = false) => {
                     else rows = L.map((m) => ({ m, k: typeCnt(m, a.k) })).filter((x) => x.m.h >= RANKING_MIN_HOURS && x.m.c >= minC && x.k > 0).map((x) => ({ ...x, p: x.k / x.m.c * 100 })).sort((x, y) => y.p - x.p || y.k - x.k).map((x) => ({ n: x.m.n, v: x.p.toFixed(1), s: a.k + ' ' + x.k + ' 件／共 ' + x.m.c + ' 件' }));
                     return { ...a, rows: rows.slice(0, 3) };
                 });
-                return { year: Number(Y), minHours: RANKING_MIN_HOURS, minCases: minC, list };
+                const honor = { min: 200, rows: L.filter((m) => m.h >= 200).sort((x, y) => y.h - x.h).map((m) => ({ n: m.n, v: String(r1(m.h)) })) };
+                return { year: Number(Y), minHours: RANKING_MIN_HOURS, minCases: minC, list, honor };
             };
             const deckAwardsOn = computed(() => { const f = deckEdit.value; if (!f) return false; const e = planMonths(deckPlanYear.value)[f.m] || {}; return e.awards != null ? !!e.awards : f.m === 1; });
             const setDeckAwards = async (on) => { const f = deckEdit.value; if (!f || !f.date) return; await savePlanMonth(deckPlanYear.value, f.m, { awards: !!on }); prepDeck(); };
