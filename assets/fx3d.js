@@ -339,3 +339,149 @@ export function play(kind, host, opt = {}) {
   return () => { alive = false; cancelAnimationFrame(raf); if (cv.parentNode === host) host.removeChild(cv); };
 }
 export function warm() { env(); ambulance(); heart(); }
+
+// =====================================================================
+// 投影片本身的 3D 版：封面六角形、章節頁（停留在畫面上持續動）
+// =====================================================================
+const FONT_URL = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/fonts/helvetiker_bold.typeface.json';
+let FONT = null;
+const fontP = fetch(FONT_URL).then((r) => r.json()).then((j) => (FONT = j)).catch(() => null);
+function textShapes(text, size) {
+  const f = FONT, sc = size / f.resolution, shapes = []; let off = 0;
+  for (const ch of text) {
+    const g = f.glyphs[ch] || f.glyphs['?']; if (!g) continue;
+    const p = new THREE.ShapePath(), o = (g.o || '').split(' ');
+    for (let i = 0; i < o.length;) {
+      const a = o[i++], N = () => +o[i++];
+      if (a === 'm') p.moveTo(N() * sc + off, N() * sc);
+      else if (a === 'l') p.lineTo(N() * sc + off, N() * sc);
+      else if (a === 'q') { const x = N() * sc + off, y = N() * sc, x1 = N() * sc + off, y1 = N() * sc; p.quadraticCurveTo(x1, y1, x, y); }
+      else if (a === 'b') { const x = N() * sc + off, y = N() * sc, x1 = N() * sc + off, y1 = N() * sc, x2 = N() * sc + off, y2 = N() * sc; p.bezierCurveTo(x1, y1, x2, y2, x, y); }
+    }
+    shapes.push(...p.toShapes()); off += g.ha * sc;
+  }
+  return shapes;
+}
+function hexShape(r) { const s = new THREE.Shape(); for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + (i * Math.PI) / 3; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); return s; }
+const FONT_TC = '"Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif';
+// 六角形正面貼圖：漸層＋光澤＋圓形玻璃框＋字
+function hexFace(c1, c2, ch) {
+  const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  const gl = x.createLinearGradient(0, 0, 0, S * 0.6); gl.addColorStop(0, 'rgba(255,255,255,.18)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.fillRect(0, 0, S, S);
+  x.fillStyle = 'rgba(255,255,255,.07)'; for (let yy = 0; yy < S; yy += 28) for (let xx = (yy / 28) % 2 ? 14 : 0; xx < S; xx += 28) { x.beginPath(); x.arc(xx, yy, 3, 0, 7); x.fill(); }
+  x.beginPath(); x.arc(S / 2, S / 2, S * 0.26, 0, 7); x.fillStyle = 'rgba(255,255,255,.16)'; x.fill(); x.lineWidth = 10; x.strokeStyle = 'rgba(255,255,255,.6)'; x.stroke();
+  if (ch) { x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 22; x.shadowOffsetY = 10; x.font = `900 ${ch.length > 1 ? 270 : 330}px ${FONT_TC}`; x.fillText(ch, S / 2, S / 2 + 12); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function hexPrism(r, c1, c2, ch) {
+  const geo = new THREE.ExtrudeGeometry(hexShape(r), { depth: r * 0.28, bevelEnabled: true, bevelThickness: r * 0.07, bevelSize: r * 0.07, bevelSegments: 6, curveSegments: 1 });
+  geo.translate(0, 0, -r * 0.14);
+  const tex = hexFace(c1, c2, ch); tex.repeat.set(1 / (2 * r), 1 / (2 * r)); tex.offset.set(0.5, 0.5);
+  const face = new THREE.MeshPhysicalMaterial({ toneMapped: false, map: tex, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.18, envMapIntensity: 0.15 });
+  const side = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const m = new THREE.Mesh(geo, [face, side]); m.castShadow = true; return m;
+}
+function bannerTex(c1, c2, title, w, h, pad) {
+  const W2 = 2048, H2 = Math.round((W2 * h) / w), cv = document.createElement('canvas'); cv.width = W2; cv.height = H2; const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W2, 0); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillRect(0, 0, W2, H2);
+  const gl = x.createLinearGradient(0, 0, 0, H2); gl.addColorStop(0, 'rgba(255,255,255,.3)'); gl.addColorStop(0.5, 'rgba(255,255,255,0)'); x.fillStyle = gl; x.fillRect(0, 0, W2, H2);
+  x.fillStyle = 'rgba(255,255,255,.08)'; for (let yy = 0; yy < H2; yy += 30) for (let xx = (yy / 30) % 2 ? 15 : 0; xx < W2; xx += 30) { x.beginPath(); x.arc(xx, yy, 3.2, 0, 7); x.fill(); }
+  x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 20; x.shadowOffsetY = 10;
+  let fs = H2 * 0.5; x.font = `900 ${fs}px ${FONT_TC}`; x.letterSpacing = fs * 0.12 + 'px';
+  const avail = W2 * (1 - pad) - 80; while (x.measureText(title).width > avail && fs > 40) { fs -= 8; x.font = `900 ${fs}px ${FONT_TC}`; x.letterSpacing = fs * 0.12 + 'px'; }
+  x.fillText(title, W2 * pad + (W2 * (1 - pad)) / 2, H2 / 2 + fs * 0.04);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
+const SLIDES = {
+  // 封面：四個 3D 六角形（翻轉落下後持續浮動，輪流翻面）
+  coverHex(aspect, opt) {
+    const scene = new THREE.Scene(); scene.environment = env();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.5));
+    const k = new THREE.DirectionalLight(0xffffff, 1.8); k.position.set(3, 6, 8); scene.add(k);
+    const f = new THREE.DirectionalLight(0xffffff, 0.8); f.position.set(-4, -2, 6); scene.add(f);
+    const cam = new THREE.PerspectiveCamera(20, aspect, 0.1, 100); cam.position.set(0, 0, 10.2); cam.lookAt(0, 0, 0);
+    const items = opt.hexes || [];
+    const sp = 1.838, x0 = (-(items.length - 1) * sp) / 2;
+    const hx = items.map((h, i) => { const m = hexPrism(1, h.c1, h.c2, h.text); scene.add(m); return { m, x: x0 + i * sp }; });
+    return {
+      scene, camera: cam,
+      update(t) {
+        hx.forEach((o, i) => {
+          const s = t - 0.1 - i * 0.15, k1 = clamp(s / 1.0);
+          const land = eBack(k1), drop = 1 - eOut(k1);
+          const flipCycle = 5.0, fc = (t - 2.2 - i * 1.1) % (flipCycle * items.length / 2), flip = t > 2.2 && fc >= 0 && fc < 0.9 ? eIO(fc / 0.9) * Math.PI * 2 : 0;
+          o.m.position.set(o.x, drop * 3.2 + (t > 1.2 ? Math.sin((t - 1.2) * 2 + i * 0.8) * 0.06 : 0), 0);
+          o.m.rotation.set((t > 1.2 ? Math.sin(t * 1.3 + i) * 0.06 : 0), (1 - eOut(k1)) * -Math.PI * 2 + Math.sin(t * 0.9 + i * 0.7) * 0.18 + flip, (1 - eOut(k1)) * 0.4);
+          o.m.scale.setScalar(Math.max(0.001, k1 > 0 ? lerp(0.4, 1, land) : 0));
+        });
+      },
+    };
+  },
+  // 章節頁：3D 六角形＋立體數字＋展開的標題橫幅
+  section(aspect, opt) {
+    const scene = new THREE.Scene(); scene.environment = env();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.7));
+    const k = new THREE.DirectionalLight(0xffffff, 2.4); k.position.set(-4, 7, 10); k.castShadow = true; k.shadow.mapSize.set(1024, 1024); Object.assign(k.shadow.camera, { left: -10, right: 10, top: 7, bottom: -7, near: 1, far: 40 }); k.shadow.radius = 6; k.shadow.bias = -0.0005; scene.add(k);
+    const f = new THREE.DirectionalLight(0xffffff, 0.7); f.position.set(5, -3, 6); scene.add(f);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ opacity: 0.12 })); wall.position.z = -1.6; wall.receiveShadow = true; scene.add(wall);
+    const cam = new THREE.PerspectiveCamera(30, aspect, 0.1, 100); cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
+    const [hc1, hc2, bc1, bc2] = opt.colors;
+    const root = new THREE.Group(); scene.add(root);
+    // 六角形
+    const R0 = 1.9, hex = hexPrism(R0, hc1, hc2, FONT ? '' : opt.num); hex.position.set(-3.1, 0, 0.3); root.add(hex);
+    // 立體數字
+    let num = null;
+    if (FONT) {
+      const g = new THREE.ExtrudeGeometry(textShapes(opt.num, 1.25), { depth: 0.32, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.035, bevelSegments: 5, curveSegments: 10 });
+      g.computeBoundingBox(); const bb = g.boundingBox; g.translate(-(bb.max.x + bb.min.x) / 2, -(bb.max.y + bb.min.y) / 2, 0);
+      num = new THREE.Mesh(g, gloss(0xffffff, { roughness: 0.15 })); num.castShadow = true; num.position.set(0, 0, R0 * 0.21); hex.add(num);
+    }
+    // 標題橫幅（從左邊展開）
+    const bw = 8.2, bh = 2.6;
+    const bgeo = ext(rr(bw, bh, 0.55), 0.3, 0.07, 6);
+    const btex = bannerTex(bc1, bc2, opt.title, bw, bh, 0.27); btex.repeat.set(1 / bw, 1 / bh); btex.offset.set(0.5, 0.5);
+    const banner = new THREE.Mesh(bgeo, [new THREE.MeshPhysicalMaterial({ toneMapped: false, map: btex, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.18, envMapIntensity: 0.15 }), new THREE.MeshPhysicalMaterial({ color: new THREE.Color(bc2), roughness: 0.3, clearcoat: 1 })]);
+    banner.castShadow = true; banner.position.x = bw / 2;
+    const pivot = new THREE.Group(); pivot.position.set(-3.1 - 0.4, 0, -0.1); pivot.add(banner); root.add(pivot);
+    // 背景漂浮的小六角形與十字
+    const deco = [];
+    for (let i = 0; i < 14; i++) {
+      const r = (q) => { const v = Math.sin(i * 91.7 + q * 37.3) * 43758.5; return v - Math.floor(v); };
+      const m = i % 3 ? new THREE.Mesh(new THREE.ExtrudeGeometry(hexShape(0.35), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 }), gloss(new THREE.Color(i % 2 ? hc1 : bc2), { transparent: true, opacity: 0.85 }))
+        : new THREE.Mesh(plusG, gloss(0xffffff));
+      m.userData = { x: -8 + r(1) * 16, y: -4.2 + r(2) * 8.4, z: -1.2 + r(3) * 0.8, s: 0.5 + r(4) * 0.7, sp: 0.2 + r(5) * 0.4, ph: r(6) * 6.28 };
+      if (Math.abs(m.userData.y) < 1.7 && m.userData.x > -5.6 && m.userData.x < 5.4) m.userData.y += m.userData.y > 0 ? 2 : -2;
+      m.castShadow = true; scene.add(m); deco.push(m);
+    }
+    return {
+      scene, camera: cam,
+      update(t) {
+        const kh = clamp(t / 1.1);
+        hex.position.set(lerp(-11, -3.1, eOut(kh)), lerp(-3, 0, eOut(kh)), 0.3);
+        hex.rotation.set(0, (1 - eOut(kh)) * -Math.PI * 3 + Math.sin(t * 0.8) * 0.12, (1 - eOut(kh)) * -0.6);
+        hex.scale.setScalar(Math.max(0.001, eBack(kh)));
+        if (num) { const kn = clamp((t - 0.8) / 0.6); num.scale.set(1, 1, Math.max(0.001, eBack(kn))); num.position.z = R0 * 0.21 + (1 - eOut(kn)) * 0.8; num.rotation.y = Math.sin(t * 1.4) * 0.12; }
+        const kb = clamp((t - 0.9) / 0.9);
+        pivot.scale.set(Math.max(0.001, eOut(kb)), 1, 1); banner.rotation.x = (1 - eOut(kb)) * 0.8;
+        root.rotation.set(Math.sin(t * 0.6) * 0.04, Math.sin(t * 0.45) * 0.1, 0); root.position.y = Math.sin(t * 0.9) * 0.08;
+        deco.forEach((m) => { const u = m.userData, a = eOut(clamp((t - 0.4) / 1.2)); m.position.set(u.x + Math.sin(t * u.sp + u.ph) * 0.3, u.y + Math.cos(t * u.sp * 0.8 + u.ph) * 0.25, u.z); m.rotation.set(t * u.sp + u.ph, t * u.sp * 0.7, u.ph); m.scale.setScalar(u.s * Math.max(0.001, a)); });
+      },
+    };
+  },
+};
+// 持續播放（停留在該頁時一直動），回傳停止函式
+export async function slide(kind, host, opt = {}) {
+  if (kind === 'section') await Promise.race([fontP, new Promise((r) => setTimeout(r, 2500))]);
+  const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight;
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5, 2400 / w)); R.setSize(w, h, false);
+  const cv = R.domElement; cv.className = 'kx3d';
+  host.appendChild(cv);
+  const S = SLIDES[kind](w / h, opt);
+  let raf = 0, alive = true; const t0 = performance.now();
+  const frame = () => { if (!alive) return; const t = window.__kfxT != null ? window.__kfxT : (performance.now() - t0) / 1000; S.update(t); R.render(S.scene, S.camera); if (window.__kfxT == null) raf = requestAnimationFrame(frame); };
+  window.__kfxFrame = () => { S.update(window.__kfxT); R.render(S.scene, S.camera); };
+  frame();
+  return () => { alive = false; cancelAnimationFrame(raf); if (cv.parentNode === host) host.removeChild(cv); };
+}

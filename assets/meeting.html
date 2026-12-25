@@ -328,6 +328,13 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .th-photo .swiper-slide[data-k^="div"]{padding-left:14%!important}
 .th-photo .swiper-slide.bdE{background:linear-gradient(100deg,rgba(255,255,255,.9) 0 60%,rgba(255,255,255,.6)),url(deck-bg1.jpg) center/cover no-repeat!important}
 
+/* ===== 3D 投影片（封面六角形、章節頁）===== */
+.cv-row{position:relative}
+.k3d-hexhost{position:absolute;left:-20%;right:-20%;top:-40%;bottom:-40%;pointer-events:none;z-index:30}
+.cv-row.k3d-on .cv-hex{visibility:hidden}
+.k3d-hexhost .kx3d,.k3d-sec .kx3d{position:absolute;inset:0;width:100%!important;height:100%!important;z-index:5;pointer-events:none}
+.k3d-sec.k3d-on>:nth-child(n+3):not(:last-child):not(.kx3d){visibility:hidden}
+.k3d-sec>:last-child{z-index:6}
 /* ===== 封面標題動畫（每次回到封面都會重播）===== */
 .cv-hex{opacity:0;perspective:1200px}
 .swiper-slide-active .cv-hex{animation:cvHexIn 1s calc(.15s * var(--i) + .1s) cubic-bezier(.2,.9,.25,1.25) forwards,cvFloat 3.2s calc(1.3s + .25s * var(--i)) ease-in-out infinite}
@@ -435,7 +442,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                         <div class="absolute inset-0 bg-grid-slate opacity-30"></div>
                         <div class="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-90"></div>
                         <div class="relative z-10 flex flex-col items-center justify-center h-full w-full pb-10">
-                            <div class="flex items-center justify-center -space-x-1 md:space-x-4 mb-10 md:mb-16 scale-75 md:scale-100 transform transition-transform">
+                            <div class="cv-row flex items-center justify-center -space-x-1 md:space-x-4 mb-10 md:mb-16 scale-75 md:scale-100 transform transition-transform"><div class="k3d-hexhost"></div>
                                 <div v-for="(hex, i) in coverHexagons" :key="i" class="cv-hex relative z-10" :style="{'--i': i}">
                                     <div class="hexagon-clip w-[85px] h-[98px] lg:w-[260px] lg:h-[300px] bg-white flex items-center justify-center shadow-2xl" :class="hex.shadow">
                                         <div class="hexagon-clip w-[75px] h-[86px] lg:w-[240px] lg:h-[276px] bg-gradient-to-br flex items-center justify-center relative overflow-hidden" :class="hex.gradient">
@@ -1496,7 +1503,8 @@ var cakeSVG = function () {
       var kfxOn = (function () { try { return localStorage.getItem('ems_deck_fx') === '1' || new URLSearchParams(location.search).get('fx') === '1'; } catch (e) { return false; } })() && (view.value !== 'embed' || ctl);
       var SEC = { div1: ['01', '主席報告', 'CHAIRMAN', 'c1'], div2: ['02', '隊務報告', 'TEAM REPORT', 'c2'], div3: ['03', '政令宣達', 'ANNOUNCEMENT', 'c3'], div4: ['04', '臨時動議', 'PROPOSALS', 'c4'] };
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
-      var fx3dP = kfxOn ? import('./fx3d.js?v=202612241945').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var s3dOn = (function () { try { return localStorage.getItem('ems_deck_3d') !== '0' && new URLSearchParams(location.search).get('d3') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
+      var fx3dP = (kfxOn || s3dOn) ? import('./fx3d.js?v=202612260105').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {
@@ -1525,6 +1533,27 @@ var cakeSVG = function () {
           dur = 5200;
         }
         if (dur) kfxT = setTimeout(function () { if (tok !== kfxTok) return; if (kfxStop) { kfxStop(); kfxStop = null; } box.innerHTML = ''; }, dur);
+      };
+      var TWC = { 'amber-300': '#fcd34d', 'orange-500': '#f97316', 'cyan-300': '#67e8f9', 'blue-600': '#2563eb', 'rose-300': '#fda4af', 'red-600': '#dc2626', 'violet-300': '#c4b5fd', 'purple-700': '#7e22ce' };
+      var SECC = { div1: ['01', '主席報告', ['#fcd34d', '#f97316', '#fbbf24', '#ea580c']], div2: ['02', '隊務報告', ['#fb7185', '#dc2626', '#f43f5e', '#b91c1c']], div3: ['03', '政令宣達', ['#22d3ee', '#2563eb', '#06b6d4', '#1d4ed8']], div4: ['04', '臨時動議', ['#a78bfa', '#9333ea', '#8b5cf6', '#7e22ce']] };
+      var s3dStop = null, s3dTok = 0, s3dCur = -1;
+      var s3dClear = function () { document.querySelectorAll('.k3d-on').forEach(function (e) { e.classList.remove('k3d-on'); }); };
+      var s3dSlide = function (force) {
+        if (!force && s3dCur === cur.value) return;
+        var tok = ++s3dTok;
+        if (s3dStop) { try { s3dStop(); } catch (e) {} s3dStop = null; }
+        s3dClear();
+        if (!s3dOn || !fx3d || !fx3d.slide) return; s3dCur = cur.value;
+        var el = document.querySelectorAll('.pptSwiper .swiper-slide')[cur.value]; if (!el) return;
+        var k = el.getAttribute('data-k'), host, kind, opt, mark;
+        if (k === 'cover') {
+          var row = el.querySelector('.cv-row'); if (!row) return; host = row.querySelector('.k3d-hexhost'); kind = 'coverHex'; mark = [row];
+          opt = { hexes: coverHexagons.map(function (h) { var m = String(h.gradient || '').match(/from-([a-z]+-\d+) to-([a-z]+-\d+)/) || []; return { text: String(h.text), c1: TWC[m[1]] || '#60a5fa', c2: TWC[m[2]] || '#2563eb' }; }) };
+        } else if (SECC[k]) {
+          host = el; kind = 'section'; mark = [el]; el.classList.add('k3d-sec');
+          var sp = el.querySelector('span.whitespace-nowrap'); opt = { num: SECC[k][0], title: (sp && sp.textContent.trim()) || SECC[k][1], colors: SECC[k][2] };
+        } else return;
+        fx3d.slide(kind, host, opt).then(function (stop) { if (tok !== s3dTok) { stop(); return; } s3dStop = stop; mark.forEach(function (e) { e.classList.add('k3d-on'); }); }).catch(function () { s3dClear(); });
       };
       var kfxSlide = function () { var el = document.querySelectorAll('.pptSwiper .swiper-slide')[cur.value]; kfx(el && el.getAttribute('data-k')); };
       var started = ref(false);
@@ -1586,8 +1615,8 @@ var cakeSVG = function () {
             swiper = new Swiper('.pptSwiper', Object.assign({ initialSlide: cur.value, speed: still ? 0 : (FX.speed || 300), allowTouchMove: view.value !== 'embed' || ctl, simulateTouch: true,
               pagination: { el: '.swiper-pagination', clickable: true }, keyboard: { enabled: view.value !== 'embed', pageUpDown: true } }, FX.effect ? { effect: FX.effect, creativeEffect: FX.creativeEffect, fadeEffect: FX.fadeEffect, cubeEffect: FX.cubeEffect } : {}, { speed: still ? 0 : (FX.speed || 300) }));
             swiper.on('slideChange', function () { cur.value = swiper.activeIndex; if (!remote) send({ t: 'go', i: cur.value, black: black.value }); });
-            swiper.on('slideChangeTransitionStart', function () { nextTick(kfxSlide); });
-            if (view.value === 'audience' || view.value === 'solo' || ctl) { var kfx0 = false, kfxGo = function () { if (!kfx0) { kfx0 = true; kfxSlide(); } }; fx3dP.then(function () { setTimeout(kfxGo, 150); }, kfxGo); setTimeout(kfxGo, 1800); }
+            swiper.on('slideChangeTransitionStart', function () { nextTick(function () { kfxSlide(); s3dSlide(true); }); });
+            if (view.value === 'audience' || view.value === 'solo' || ctl) { var kfx0 = false, kfxGo = function () { if (!kfx0) { kfx0 = true; kfxSlide(); } s3dSlide(false); }; fx3dP.then(function () { setTimeout(kfxGo, 150); }, kfxGo); setTimeout(kfxGo, 1800); }
             if (view.value === 'audience') send({ t: 'hello' });
           });
           if (view.value === 'solo') {
