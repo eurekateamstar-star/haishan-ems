@@ -367,6 +367,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 #kfx{position:fixed;inset:0;z-index:10010;pointer-events:none;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 .kx-sec.stay{animation:none}.kx-sec.stay .kx-bar{display:none}.kx-sec.stay .kx-row{animation-duration:16s;animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out}
 .kx-c3{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,#ffffff 0%,#f1f5f9 60%,#e2e8f0 100%)}.kx-c3::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.12) 1px,transparent 1px);background-size:4vw 4vw}
+.kx-c3.sB{background:radial-gradient(ellipse 55% 60% at 50% 38%,#2b4ea8 0%,#12245a 45%,#060c22 80%,#020617 100%)}.kx-c3.sB::before{display:none}.kx-c3.sC{background:linear-gradient(180deg,#f8fafc,#e2e8f0)}.kx-c3.sC::before{display:none}.kx-c3.sD{background:radial-gradient(ellipse at 50% 40%,#eff6ff 0%,#dbeafe 55%,#bfdbfe 100%)}
 .kx-sec.c0{background:linear-gradient(135deg,#0b2a6e 0%,#1e40af 60%,#1d4ed8 100%)}
 .kx-sub{color:#fff;font-size:2.4vw;font-weight:800;letter-spacing:.2vw;margin-top:.6vw;opacity:0;animation:kxTag .6s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 .2vw .8vw rgba(0,0,0,.3)}.kx-sub.big{font-size:3.2vw;margin-top:1.2vw}
 .kx-sec{position:absolute;inset:0;background:#0b2a6e;clip-path:inset(0 0 0 0);animation:kxOut .7s 2.05s cubic-bezier(.7,0,.3,1) forwards}
@@ -1509,7 +1510,7 @@ var cakeSVG = function () {
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
       var s3dOn = (function () { try { return localStorage.getItem('ems_deck_3d') !== '0' && new URLSearchParams(location.search).get('d3') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
       var kfxSecOn = (function () { try { return localStorage.getItem('ems_deck_secfx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
-      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260030d').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260055f').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {
@@ -1529,8 +1530,9 @@ var cakeSVG = function () {
           // 封面：原本版型的 3D 版（六角形＋標題卡＋日期），停在畫面上
           var cs = document.querySelector('.swiper-slide[data-k="cover"]'), q = function (sel) { var e = cs && cs.querySelector(sel); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
           var hexes = coverHexagons.map(function (h) { var m = String(h.gradient || '').match(/from-([a-z]+-\d+) to-([a-z]+-\d+)/) || []; return { text: String(h.text), c1: TWC[m[1]] || '#60a5fa', c2: TWC[m[2]] || '#2563eb' }; });
-          box.innerHTML = '<div class="kx-c3"></div>';
-          run3d('cover3d', box.querySelector('.kx-c3'), { hexes: hexes, squad: q('h2'), chief: q('.cv-chief'), date: q('.cv-date').replace(/^[•\s]+|[•\s]+$/g, '') });
+          var cvs = (function () { var v = new URLSearchParams(location.search).get('cv'); try { v = v || localStorage.getItem('ems_deck_cover'); } catch (e) {} return /^[ABCD]$/.test(v || '') ? v : 'A'; })();
+          box.innerHTML = '<div class="kx-c3 s' + cvs + '"></div>';
+          run3d('cover3d', box.querySelector('.kx-c3'), { style: cvs, hexes: hexes, squad: q('h2'), chief: q('.cv-chief'), date: q('.cv-date').replace(/^[•\s]+|[•\s]+$/g, '') });
           dur = 0;
         } else if (k === 'cover' && fx3d) {
           box.innerHTML = '<div class="kx-cov"><div class="kx-covt"><div class="kx-ctag">EMERGENCY MEDICAL SERVICE</div><div class="kx-cw">' + (function () { var cs = document.querySelector('.swiper-slide[data-k="cover"]'); var t = cs ? Array.prototype.map.call(cs.querySelectorAll('span.leading-none'), function (e) { return e.textContent.trim(); }).join('') : ''; return t || '救護義消'; })().split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (1.5 + i * 0.09) + 's">' + c + '</span>'; }).join('') + '</div><div class="kx-cw2">' + '守護生命・使命必達'.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (2.0 + i * 0.05) + 's">' + c + '</span>'; }).join('') + '</div></div></div>';
