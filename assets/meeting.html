@@ -509,6 +509,21 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .awHs{position:absolute;left:3vw;right:3vw;bottom:5.4vw;display:flex;flex-wrap:wrap;justify-content:center;gap:.8vw;z-index:2}
 .awHs-p{display:flex;align-items:center;gap:.5vw;white-space:nowrap;padding:.4vw 1.1vw;border-radius:99vw;background:rgba(255,255,255,.1);border:.1vw solid rgba(253,230,138,.4);font-size:1.5vw;font-weight:900;animation:awUp .5s ease-out both}
 .awHs-p i{color:#fbbf24;font-size:1.2vw}.awHs-p small{font-size:1.1vw;color:#fde68a;margin-left:.2vw}
+.awGold{background:radial-gradient(ellipse at 50% 45%,#2a1d05 0%,#0b0803 45%,#000 100%)!important;color:#fff}
+.awGold-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,rgba(245,158,11,.22),transparent 55%);animation:awGlowP 3s ease-in-out infinite}
+@keyframes awGlowP{50%{opacity:.55}}
+.awGold-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;animation:awBig .9s cubic-bezier(.2,.9,.3,1.3) both;padding-bottom:3vw}
+.awGold-crown{font-size:8.4vw;line-height:1;filter:drop-shadow(0 0 1.6vw rgba(234,179,8,.85));animation:awBounce 1.6s ease-in-out infinite}.awGold-crown.dim{opacity:.4;animation:none;filter:grayscale(.6)}
+@keyframes awBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2vw)}}
+.awGold-t{font-size:3.4vw;font-weight:900;letter-spacing:.6vw;margin-top:1.6vw;background:linear-gradient(90deg,#fef08a,#facc15,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.awGold-nw{position:relative;display:inline-block;margin-top:1.2vw}
+.awGold-n{font-size:7.6vw;font-weight:900;line-height:1.25;letter-spacing:.3vw;white-space:nowrap;text-shadow:0 .3vw .8vw #000}
+.awGold-line{height:.9vw;border-radius:1vw;background:linear-gradient(90deg,transparent,#eab308,transparent);box-shadow:0 0 1vw rgba(234,179,8,1)}
+.awGold-lb{margin-top:2.2vw;font-size:1.3vw;font-weight:800;letter-spacing:.8vw;text-transform:uppercase;color:#94a3b8}
+.awGold-v{font-size:9vw;font-weight:900;line-height:1.1;font-family:ui-monospace,monospace;background:linear-gradient(180deg,#fff,#fef08a 45%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .6vw 1.2vw rgba(0,0,0,.6))}
+.awGold-sub{margin-top:1.4vw;font-size:2vw;font-weight:800;color:#d6b56a;letter-spacing:.3vw}
+.awGold-no{position:absolute;right:3vw;top:2.4vw;z-index:3;font-size:1.5vw;font-weight:900;letter-spacing:.3vw;color:#fde68a;opacity:.85}
+.awGold .awHs{bottom:2.2vw;left:16vw;right:3vw;justify-content:flex-end}
 /* 200 小時 */
 .awH-grid{position:absolute;left:5vw;right:5vw;top:14vw;bottom:3vw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;align-content:center;z-index:2}
 .awH-grid.many{grid-template-columns:repeat(5,1fr);gap:1vw}
@@ -769,23 +784,27 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                         </template>
                         <div v-if="s.pod.length && !(cur === si && awStep >= s.steps)" class="awS-tip"><i class="fa-solid fa-hand-pointer"></i> 點一下揭曉{{ rankName(((s.byStep[cur === si ? awStep : 0]) || s.byStep[0]).p) }}</div>
                     </div>
-                    <div v-if="s.key === 'honor'" data-k="honor" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awH">
-                        <div class="aw-rays"></div><i v-for="(c, k) in awConf" :key="k" class="awC late" :style="c"></i>
-                        <div class="awS-hd"><div class="awS-ic"><i class="fa-solid fa-award"></i></div><div><h2>{{ s.hn.min }} 小時服務榮譽</h2><p>{{ s.ay }} 年度・協勤滿 {{ s.hn.min }} 小時{{ s.hn.rows.length ? '，共 ' + s.hn.rows.length + ' 位' : '' }}</p></div></div>
-                        <div v-if="!s.hn.rows.length" class="awS-none">去年沒有協勤滿 {{ s.hn.min }} 小時的隊員</div>
-                        <template v-else>
-                            <div class="awHc" :key="'hc' + (cur === si ? awStep : 0)">
-                                <template v-if="cur === si && awStep > 0 && s.hseq[awStep - 1]">
-                                    <div class="awHc-no">第 {{ awStep }} 位／共 {{ s.steps }} 位</div>
-                                    <div class="awHc-ic"><i class="fa-solid fa-award"></i></div>
-                                    <div class="awHc-n">{{ s.hseq[awStep - 1].n }}</div>
-                                    <div class="awHc-v">{{ s.hseq[awStep - 1].v }}<small>小時</small></div>
-                                </template>
-                                <template v-else><div class="awHc-ic dim"><i class="fa-solid fa-award"></i></div><div class="awHc-q">本年度共 {{ s.steps }} 位</div></template>
-                            </div>
-                            <div class="awHs"><template v-for="(r, k) in s.hseq" :key="r.n"><div v-if="cur === si && k < awStep - 1" class="awHs-p"><i class="fa-solid fa-star"></i>{{ r.n }}<small>{{ r.v }}</small></div></template></div>
-                            <div v-if="!(cur === si && awStep >= s.steps)" class="awS-tip" style="left:3vw;right:auto"><i class="fa-solid fa-hand-pointer"></i> {{ cur === si && awStep > 0 ? '點一下頒發下一位' : '點一下開始頒獎' }}</div>
-                        </template>
+                    <div v-if="s.key === 'honor'" data-k="honor" class="swiper-slide p-0 relative w-full h-full overflow-hidden awGold">
+                        <div class="awGold-glow"></div>
+                        <template v-if="cur === si && s.steps && awStep >= 1"><i v-for="(c, k) in awConf" :key="k" class="awC go" :style="c"></i></template>
+                        <div class="awGold-in" :key="'hg' + (cur === si ? awStep : 0)">
+                            <template v-if="cur === si && awStep > 0 && s.hseq[awStep - 1]">
+                                <div class="awGold-crown">👑</div>
+                                <h2 class="awGold-t">年度救護金像獎</h2>
+                                <div class="awGold-nw"><h1 class="awGold-n">{{ s.hseq[awStep - 1].n }}</h1><div class="awGold-line"></div></div>
+                                <p class="awGold-lb">Total Service Hours</p>
+                                <div class="awGold-v">{{ s.hseq[awStep - 1].v }}</div>
+                            </template>
+                            <template v-else>
+                                <div class="awGold-crown dim">👑</div>
+                                <h2 class="awGold-t">年度救護金像獎</h2>
+                                <p class="awGold-sub">{{ s.ay }} 年度・協勤滿 {{ s.hn.min }} 小時{{ s.steps ? '・共 ' + s.steps + ' 位' : '' }}</p>
+                                <p v-if="!s.steps" class="awGold-sub">去年沒有協勤滿 {{ s.hn.min }} 小時的隊員</p>
+                            </template>
+                        </div>
+                        <div v-if="s.steps && cur === si && awStep > 0" class="awGold-no">第 {{ awStep }} 位／共 {{ s.steps }} 位</div>
+                        <div class="awHs"><template v-for="(r, k) in s.hseq" :key="r.n"><div v-if="cur === si && k < awStep - 1" class="awHs-p"><i class="fa-solid fa-crown"></i>{{ r.n }}<small>{{ r.v }}</small></div></template></div>
+                        <div v-if="s.steps && !(cur === si && awStep >= s.steps)" class="awS-tip" style="left:3vw;right:auto"><i class="fa-solid fa-hand-pointer"></i> {{ cur === si && awStep > 0 ? '點一下頒發下一位' : '點一下開始頒獎' }}</div>
                     </div>
                     <div v-if="s.key === 'birthday'" data-k="birthday" class="swiper-slide p-0 relative w-full h-full bdE" :class="{ out: isCandleBlown, go: cur === si }">
                         <h2>🎉 Happy Birthday 🎉</h2>
