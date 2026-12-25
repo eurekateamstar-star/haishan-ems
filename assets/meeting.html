@@ -432,6 +432,17 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .awE-chip{display:flex;align-items:center;gap:1vw;padding:.6vw 1.4vw;border-radius:.8vw;background:rgba(0,0,0,.35);border-left:.4vw solid #fb923c;font-size:1.8vw;font-weight:900;animation:awUp .5s ease-out both}.awE-chip.p2{border-color:#e2e8f0}
 .awE-chip span{font-size:1.2vw;opacity:.7}.awE-chip em{font-style:normal;color:#fde68a;font-size:1.5vw}
 .awE-stage.shut .awE-cur{animation:none}.awE-stage.shut .awE-in{z-index:4;animation:none}.awE-stage.shut .awD-hint{font-size:2.6vw;color:#fde68a;text-shadow:0 .3vw 1vw rgba(0,0,0,.6)}
+/* D1＋D2 */
+.awstI .awS-tip,.awstE .awS-tip,.awstF .awS-tip,.awstH .awS-tip{right:auto;left:3vw}
+.awI .awI-stage{left:6vw;right:6vw;top:10.5vw;bottom:8.5vw}
+.awI-in{position:absolute;inset:0}
+.awI .awF-tint{border-radius:1vw}
+.awI .awF-l{left:1vw;top:0;bottom:0;width:30vw;height:auto;animation-delay:.75s}
+.awI .awF-num{font-size:30vw}.awI .awF-tro{font-size:13vw}
+.awI .awF-r{left:33vw;right:2vw;top:5.5vw;animation-delay:.95s}
+.awI .awF-n{font-size:8vw}.awI .awF-v{font-size:5vw}.awI .awF-bar{animation-delay:1.5s}
+.awI .awF-rk i{color:#fbbf24}
+.awI .awF-side{bottom:1.6vw}
 /* D2 獎盃特寫 */
 .awF{position:absolute;inset:0;z-index:2}
 .awF-tint{position:absolute;inset:0;transition:background 1s}
@@ -690,6 +701,20 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                                     <template v-else><div class="awD-q">?</div><div class="awD-hint">即將揭曉{{ rankName(s.byStep[0].p) }}</div></template>
                                 </div>
                                 <div class="awD-side"><template v-for="(x, k) in s.byStep" :key="x.p"><div v-if="cur === si && awStep > k + 1" class="awD-chip" :class="'p' + x.p"><span>{{ rankName(x.p) }}</span>{{ x.r.n }}<b>{{ x.r.v }}{{ s.aw.unit }}</b></div></template></div>
+                            </div>
+                            <!-- D1＋D2：紅毯布幕拉開後是獎盃特寫 -->
+                            <div v-else-if="awStyle === 'I'" class="awE awI">
+                                <div class="awE-light"></div><div class="awE-floor"></div>
+                                <div class="awE-stage awI-stage" :class="{ shut: !awCur(s, si) }" :key="'i' + (cur === si ? awStep : 0)">
+                                    <div class="awE-cur l"></div><div class="awE-cur r"></div>
+                                    <div v-if="awCur(s, si)" class="awF awI-in" :class="'p' + awCur(s, si).p">
+                                        <div class="awF-tint"></div>
+                                        <div class="awF-l"><div class="awF-num">{{ awCur(s, si).p }}</div><i class="fa-solid fa-trophy awF-tro"></i></div>
+                                        <div class="awF-r"><div class="awF-rk"><i v-if="awCur(s, si).p === 1" class="fa-solid fa-crown"></i> {{ rankName(awCur(s, si).p) }}</div><div class="awF-n">{{ awCur(s, si).r.n }}</div><div class="awF-bar"></div><div class="awF-v">{{ awCur(s, si).r.v }}<small>{{ s.aw.unit }}</small></div></div>
+                                    </div>
+                                    <div v-else class="awE-in"><div class="awD-hint">即將揭曉{{ rankName(s.byStep[0].p) }}</div></div>
+                                </div>
+                                <div class="awF-side"><div v-for="x in awDone(s, si)" :key="x.p" class="awF-row" :class="'p' + x.p"><b>{{ x.p }}</b><span>{{ x.r.n }}</span><em>{{ x.r.v }}{{ s.aw.unit }}</em></div></div>
                             </div>
                             <!-- D1 紅毯舞台 -->
                             <div v-else-if="awStyle === 'E'" class="awE">
@@ -1721,7 +1746,7 @@ var cakeSVG = function () {
       var swiper = null, remote = false;
       var toast = function (t, ms) { toastMsg.value = t; clearTimeout(toast.t); toast.t = setTimeout(function () { toastMsg.value = ''; }, ms || 4000); };
       var awStep = ref(0);
-      var awStyle = (function () { var v = params.get('aw'); try { v = v || localStorage.getItem('ems_deck_awstyle'); } catch (e) {} return /^[A-H]$/.test(v || '') ? v : 'A'; })();
+      var awStyle = (function () { var v = params.get('aw'); try { v = v || localStorage.getItem('ems_deck_awstyle'); } catch (e) {} return /^[A-I]$/.test(v || '') ? v : 'I'; })();
       var awCur = function (s, si) { return cur.value === si && awStep.value > 0 ? s.byStep[awStep.value - 1] : null; };
       var awDone = function (s, si) { return s.byStep.filter(function (x, k) { return cur.value === si && awStep.value > k + 1; }); };
       var awFw = (function () { var cs = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#fb7185', '#c4b5fd']; var o = []; for (var k = 0; k < 7; k++) { var r = function (q) { var v = Math.sin(k * 41.3 + q * 17.9) * 43758.5; return v - Math.floor(v); }; o.push({ left: (8 + r(1) * 84).toFixed(1) + '%', top: (12 + r(2) * 40).toFixed(1) + '%', '--c': cs[k % cs.length], '--d': (k * 0.45).toFixed(2) + 's' }); } return o; })();
