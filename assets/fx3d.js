@@ -485,3 +485,73 @@ export async function slide(kind, host, opt = {}) {
   frame();
   return () => { alive = false; cancelAnimationFrame(raf); if (cv.parentNode === host) host.removeChild(cv); };
 }
+
+// ---- 封面 3D（原本版型：四個六角形＋標題卡＋日期）----
+function coverCardTex(squad, chief, w, h) {
+  const W2 = 2048, H2 = Math.round((W2 * h) / w), cv = document.createElement('canvas'); cv.width = W2; cv.height = H2; const x = cv.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W2, H2);
+  const gl = x.createLinearGradient(0, 0, 0, H2); gl.addColorStop(0, 'rgba(241,245,249,0)'); gl.addColorStop(1, 'rgba(226,232,240,.55)'); x.fillStyle = gl; x.fillRect(0, 0, W2, H2);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const fit = (t, size, maxW, wt) => { let f = size; x.font = `${wt} ${f}px ${FONT_TC}`; while (x.measureText(t).width > maxW && f > 30) { f -= 6; x.font = `${wt} ${f}px ${FONT_TC}`; } return f; };
+  x.fillStyle = '#1e293b'; fit(squad, H2 * 0.22, W2 * 0.82, 900); x.letterSpacing = '6px'; x.fillText(squad, W2 / 2, H2 * 0.27);
+  const bw = W2 * 0.78, bg = x.createLinearGradient((W2 - bw) / 2, 0, (W2 + bw) / 2, 0); bg.addColorStop(0, '#3b82f6'); bg.addColorStop(0.5, '#a855f7'); bg.addColorStop(1, '#ef4444');
+  x.fillStyle = bg; x.beginPath(); x.roundRect((W2 - bw) / 2, H2 * 0.47, bw, H2 * 0.045, H2 * 0.03); x.fill();
+  x.letterSpacing = '0px'; fit(chief, H2 * 0.27, W2 * 0.85, 900);
+  const tw = x.measureText(chief).width, cg = x.createLinearGradient(W2 / 2 - tw / 2, 0, W2 / 2 + tw / 2, 0); cg.addColorStop(0, '#1d4ed8'); cg.addColorStop(1, '#0891b2');
+  x.fillStyle = cg; x.fillText(chief, W2 / 2, H2 * 0.73);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function pillTex(text, w, h) {
+  const W2 = 1536, H2 = Math.round((W2 * h) / w), cv = document.createElement('canvas'); cv.width = W2; cv.height = H2; const x = cv.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W2, H2);
+  x.fillStyle = '#475569'; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = H2 * 0.5; x.font = `800 ${f}px ${FONT_TC}`; x.letterSpacing = '8px';
+  while (x.measureText(text).width > W2 * 0.88 && f > 20) { f -= 4; x.font = `800 ${f}px ${FONT_TC}`; }
+  x.fillText(text, W2 / 2, H2 / 2 + 4);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+SCENES.cover3d = (aspect, opt) => {
+  const scene = new THREE.Scene(); scene.environment = env();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(-3, 6, 10); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 7, bottom: -7, near: 1, far: 40 }); key.shadow.radius = 8; key.shadow.bias = -0.0005; scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.7); fill.position.set(5, -2, 7); scene.add(fill);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.ShadowMaterial({ opacity: 0.1 })); wall.position.z = -1.4; wall.receiveShadow = true; scene.add(wall);
+  const cam = new THREE.PerspectiveCamera(30, aspect, 0.1, 100); cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
+  // 六角形
+  const items = opt.hexes || [], R1 = 1.12, sp = R1 * 1.732 + 0.22, x0 = (-(items.length - 1) * sp) / 2;
+  const hx = items.map((h, i) => { const m = hexPrism(R1, h.c1, h.c2, h.text); scene.add(m); return { m, x: x0 + i * sp }; });
+  // 標題卡
+  const cw = 7.4, ch = 2.5;
+  const ctex = coverCardTex(opt.squad || '', opt.chief || '', cw, ch); ctex.repeat.set(1 / cw, 1 / ch); ctex.offset.set(0.5, 0.5);
+  const card = new THREE.Mesh(ext(rr(cw, ch, 0.42), 0.22, 0.06, 6), [new THREE.MeshPhysicalMaterial({ map: ctex, toneMapped: false, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.1 }), gloss(0xffffff)]);
+  card.castShadow = true; scene.add(card);
+  // 日期膠囊
+  let pill = null;
+  if (opt.date) { const pw = 5.2, ph = 0.62, pt = pillTex(opt.date, pw, ph); pt.repeat.set(1 / pw, 1 / ph); pt.offset.set(0.5, 0.5); pill = new THREE.Mesh(ext(rr(pw, ph, 0.31), 0.12, 0.04, 5), [new THREE.MeshPhysicalMaterial({ map: pt, toneMapped: false, roughness: 0.4, envMapIntensity: 0.1 }), gloss(0xffffff)]); pill.castShadow = true; scene.add(pill); }
+  // 漂浮裝飾
+  const cols = items.map((h) => h.c2).concat(['#ffffff']);
+  const deco = [];
+  for (let i = 0; i < 16; i++) {
+    const r = (q) => { const v = Math.sin(i * 57.3 + q * 23.1) * 43758.5; return v - Math.floor(v); };
+    const col = cols[i % cols.length];
+    const m = i % 4 === 3 ? new THREE.Mesh(plusG, gloss(0xffffff)) : new THREE.Mesh(new THREE.ExtrudeGeometry(hexShape(0.3), { depth: 0.1, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 }), gloss(new THREE.Color(col), { transparent: true, opacity: 0.9 }));
+    let x = -7.6 + r(1) * 15.2, y = -4.1 + r(2) * 8.2; if (Math.abs(x) < 4.6 && y > -3.6 && y < 3.2) x = x < 0 ? x - 4 : x + 4;
+    m.userData = { x, y, z: -1 + r(3) * 0.6, s: 0.5 + r(4) * 0.8, sp: 0.2 + r(5) * 0.35, ph: r(6) * 6.28 }; m.castShadow = true; scene.add(m); deco.push(m);
+  }
+  return {
+    scene, camera: cam,
+    update(t) {
+      hx.forEach((o, i) => {
+        const k1 = clamp((t - 0.1 - i * 0.15) / 1.0), cyc = items.length * 2.4, fc = (t - 2.6 - i * 2.4) % cyc;
+        const flip = t > 2.6 && fc >= 0 && fc < 0.9 ? eIO(fc / 0.9) * Math.PI * 2 : 0;
+        o.m.position.set(o.x, 2.05 + (1 - eOut(k1)) * 5 + (t > 1.2 ? Math.sin((t - 1.2) * 1.8 + i * 0.9) * 0.07 : 0), 0.2);
+        o.m.rotation.set(t > 1.2 ? Math.sin(t * 1.2 + i) * 0.05 : 0, (1 - eOut(k1)) * -Math.PI * 2 + Math.sin(t * 0.8 + i * 0.7) * 0.16 + flip, (1 - eOut(k1)) * 0.5);
+        o.m.scale.setScalar(Math.max(0.001, k1 > 0 ? lerp(0.4, 1, eBack(k1)) : 0));
+      });
+      const kc = clamp((t - 0.9) / 0.9);
+      card.position.set(0, -1.25 - (1 - eOut(kc)) * 4, 0.1); card.rotation.set((1 - eOut(kc)) * -1.2 + Math.sin(t * 0.7) * 0.03, Math.sin(t * 0.5) * 0.06, 0); card.scale.setScalar(Math.max(0.001, eBack(kc)));
+      if (pill) { const kp = clamp((t - 1.4) / 0.7); pill.position.set(0, -3.15 - (1 - eOut(kp)) * 1.5, 0.1); pill.rotation.set((1 - eOut(kp)) * -1, Math.sin(t * 0.5 + 1) * 0.05, 0); pill.scale.setScalar(Math.max(0.001, eOut(kp))); }
+      key.position.set(-3 + Math.sin(t * 0.35) * 3, 6, 10);
+      deco.forEach((m) => { const u = m.userData, a = eOut(clamp((t - 0.5) / 1.2)); m.position.set(u.x + Math.sin(t * u.sp + u.ph) * 0.3, u.y + Math.cos(t * u.sp * 0.8 + u.ph) * 0.25, u.z); m.rotation.set(t * u.sp + u.ph, t * u.sp * 0.7, u.ph); m.scale.setScalar(u.s * Math.max(0.001, a)); });
+    },
+  };
+};
