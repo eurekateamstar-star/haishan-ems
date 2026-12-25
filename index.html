@@ -971,9 +971,10 @@
         .stc-y em.te1{background:#dbeafe;color:#1d4ed8}.stc-y em.te2{background:#dcfce7;color:#15803d}.stc-y em.te3{background:#ffedd5;color:#c2410c}.stc-y em.te0{background:#f1f5f9;color:#475569}.stc-y .c.cur{border:2.5px solid #2563eb;background:#eff6ff}.stc-y .c small.zd{color:#e11d48;font-weight:900}.stc-y .pl{position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;border:1.5px solid #bfdbfe;color:#2563eb;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;background:#fff;line-height:1}.stc-y .gb{margin-top:10px;border:1.5px solid #dbe3ee;background:#fff;border-radius:12px;padding:9px;font-size:13px;font-weight:900;color:#1e293b}.stc-y .c.nx{border:2px solid #ef4444}.stc-y .c.none b{color:#cbd5e1}.stc-y .bd{position:absolute;top:-7px;right:-3px;font-size:9px;font-weight:900;color:#fff;background:#2563eb;border-radius:8px;padding:0 5px}.stc-y .bd.r{background:#ef4444}
         .stc-d{border-radius:18px;background:#fff;border:1px solid #e2e8f0;padding:14px}.stc-d small{font-size:11px;font-weight:800;color:#16a34a}.stc-d .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stc-d .g>div{border-radius:14px;padding:10px;text-align:center}.stc-d .c1{background:#2563eb;color:#fff}.stc-d .c2{background:#f1f5f9;color:#334155}
         .stc-d span{display:block;font-size:11px;font-weight:900;opacity:.85}.stc-d .g b{display:block;font-size:26px;font-weight:900}.stc-d em{font-style:normal;font-size:11px;font-weight:800}.stc-d p{font-size:13px;font-weight:700;color:#334155;margin:0;line-height:1.7}
+        .dk-bd{position:absolute;right:3px;top:3px;font-style:normal;font-size:9px;font-weight:900;color:#db2777;background:#fdf2f8;border-radius:8px;padding:0 4px;line-height:15px}.dk-bdbox{margin-top:8px;padding:10px 12px;border-radius:14px;background:#fdf2f8;border:1.5px solid #fbcfe8}.dk-bdbox>b{display:block;font-size:13px;font-weight:900;color:#be185d;margin-bottom:6px}.dk-bdp{display:inline-flex;align-items:baseline;gap:4px;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #fbcfe8;font-size:13px;font-weight:900;color:#334155}.dk-bdp small{font-size:11px;font-weight:800;color:#db2777}.dk-bdn{font-size:11px;font-weight:700;color:#9d174d;opacity:.8}
         .dk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dk-c{all:unset;box-sizing:border-box;position:relative;cursor:pointer;text-align:center;padding:8px 2px 7px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0}
         .dk-c b{display:block;font-size:16px;font-weight:900;color:#1d4ed8}.dk-c small{display:block;font-size:11.5px;font-weight:800;color:#334155;margin-top:1px}.dk-c.none b{color:#94a3b8}.dk-c.none small{color:#cbd5e1}.dk-c.past{opacity:.55}.dk-c.on{border-color:#2563eb;background:#eff6ff;opacity:1}
-        .dk-c em{position:absolute;top:4px;right:5px;font-size:11px;color:#16a34a}.dk-tag{position:absolute;top:3px;left:4px;font-style:normal;font-size:9px;font-weight:900;color:#c2410c;background:#ffedd5;border-radius:6px;padding:0 4px}.dk-tag.o{color:#7c3aed;background:#ede9fe}
+        .dk-c em{position:absolute;bottom:4px;right:5px;font-size:11px;color:#16a34a}.dk-tag{position:absolute;top:3px;left:4px;font-style:normal;font-size:9px;font-weight:900;color:#c2410c;background:#ffedd5;border-radius:6px;padding:0 4px}.dk-tag.o{color:#7c3aed;background:#ede9fe}
         
 .dk-it.past{opacity:.7}.dk-more{all:unset;cursor:pointer;text-align:center;font-size:12px;font-weight:800;color:#64748b;padding:6px}
         .dk-new,.bottom-sheet .modal-scroll-area{overflow-x:hidden}.dk-new input[type=date],.dk-new input[type=time]{-webkit-appearance:none;appearance:none;display:block;text-align:left;min-height:42px}
@@ -2860,6 +2861,7 @@
                 <div class="text-[12px] font-bold text-slate-400 -mt-1 mb-2">先排好每個月的常訓日期（投影片「常訓日期總覽」會用），再點月份做那個月的簡報。不會建立會議。</div>
                 <div class="dk-grid">
                     <button v-for="c in deckPlanCells" :key="c.m" class="dk-c" :class="{ on: deckMeetingId === c.key, none: !c.date, past: c.past }" @click="pickDeckMonth(c)">
+                        <i v-if="deckBdByM[c.m]" class="dk-bd">🎂{{ deckBdByM[c.m].length }}</i>
                         <b>{{ c.m }}月</b><small>{{ c.date ? Number(c.date.slice(5, 7)) + '/' + Number(c.date.slice(8, 10)) + ' ' + getWeekday(c.date).replace('週', '') : '＋排日期' }}</small>
                         <i v-if="c.kind === 'zd'" class="dk-tag">中隊</i><i v-else-if="c.kind === 'other'" class="dk-tag o">{{ (c.title || '其他').slice(0, 4) }}</i>
                         <em v-if="c.agenda" class="fa-solid fa-circle-check"></em>
@@ -2872,6 +2874,13 @@
                     <div v-if="deckEdit.date" class="flex gap-2 items-center mt-1"><input type="time" v-model="deckEdit.st" class="ag-in dk-t" @change="saveDeckMonth"><span class="text-slate-400 font-bold">–</span><input type="time" v-model="deckEdit.et" class="ag-in dk-t" @change="saveDeckMonth"></div>
                     <input v-if="deckEdit.date" v-model="deckEdit.loc" class="ag-in" placeholder="地點" @change="saveDeckMonth">
                     <div class="text-[12px] font-bold text-slate-500 mt-1">{{ deckEdit.date ? '日期：' + Number(deckEdit.date.slice(5, 7)) + '/' + Number(deckEdit.date.slice(8, 10)) + ' ' + getWeekday(deckEdit.date) + '（點下面改）' : '點一天當作這個月的常訓日期' }}</div>
+                    <div class="dk-bdbox">
+                        <b>🎂 {{ deckEdit.m }} 月壽星<span v-if="deckBdAll && deckBdByM[deckEdit.m]">（{{ deckBdByM[deckEdit.m].length }} 位）</span></b>
+                        <div v-if="!deckBdAll" class="dk-bdn"><i class="fa-solid fa-spinner fa-spin mr-1"></i>讀取壽星名單中…</div>
+                        <div v-else-if="!deckBdByM[deckEdit.m]" class="dk-bdn">這個月沒有壽星</div>
+                        <div v-else><span v-for="p in deckBdByM[deckEdit.m]" :key="p.n + p.md" class="dk-bdp">{{ p.n }}<small>{{ p.md }}</small></span></div>
+                        <div v-if="deckBdAll" class="dk-bdn">{{ deckEdit.m % 2 === 0 ? '這次簡報的壽星頁會放 ' + (deckEdit.m - 1) + '–' + deckEdit.m + ' 月壽星，共 ' + ((deckBdByM[deckEdit.m - 1] || []).length + (deckBdByM[deckEdit.m] || []).length) + ' 位' : '這個月的壽星會在 ' + (deckEdit.m + 1) + ' 月常訓簡報一起慶生' }}</div>
+                    </div>
                     <div class="dk-cal" style="margin-left:0">
                         <div class="dk-cal-h"><span v-for="w in '日一二三四五六'" :key="w">{{ w }}</span></div>
                         <div class="dk-cal-g"><i v-for="k in deckCalPad(deckEdit.m)" :key="'p' + k"></i><button v-for="d in deckCalDays(deckEdit.m)" :key="d" :class="{ on: deckEdit.date === deckCalDate(deckEdit.m, d) }" @click="deckEdit.date = deckCalDate(deckEdit.m, d); saveDeckMonth()">{{ d }}</button></div>
@@ -9385,6 +9394,12 @@ const goToConfirmStep = (onlyShift = false) => {
                 return (bdCache[ck] = out.sort((a, b) => a.k - b.k).map(({ n, md }) => ({ n, md })));
             };
 
+            // 會議簡報：每個月的壽星名單（打開會議簡報時讀一次）
+            const deckBdAll = ref(null);
+            const deckBdByM = computed(() => { const o = {}; (deckBdAll.value || []).forEach((b) => { const m = Number(String(b.md).split('/')[0]); (o[m] = o[m] || []).push(b); }); return o; });
+            let deckBdBusy = false;
+            watch([deckOpen, () => members.value.length], ([v, n]) => { if (!v || !n || deckBdAll.value || deckBdBusy) return; deckBdBusy = true; deckBirthdays([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]).then((r) => { deckBdAll.value = r; }).catch(() => { deckBdAll.value = []; }).finally(() => { deckBdBusy = false; }); }, { immediate: true });
+
             const buildDeck = async (ym) => {
                 const [Y, M] = ym.split('-').map(Number);
                 const pm = new Date(Y, M - 2, 1), pym = pm.getFullYear() + '-' + String(pm.getMonth() + 1).padStart(2, '0');
@@ -9783,7 +9798,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckMonths, deckMonth, startDeck, DECK_THEMES, deckTheme, setDeckTheme, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agTab, agFocus, agTabs, setAgTab, agSec, agPreview, agFocusLabel, agChief, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckBdAll, deckBdByM, deckMonths, deckMonth, startDeck, DECK_THEMES, deckTheme, setDeckTheme, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agTab, agFocus, agTabs, setAgTab, agSec, agPreview, agFocusLabel, agChief, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,
