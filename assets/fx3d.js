@@ -510,7 +510,7 @@ function pillTex(text, w, h) {
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 SCENES.cover3d = (aspect, opt) => {
-  const ST = opt.style || 'A';
+  const ST = opt.style || 'A', ORB = 'DEFGH'.includes(ST);
   const scene = new THREE.Scene(); scene.environment = env();
   scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.6));
   const key = new THREE.DirectionalLight(0xffffff, 2.0); key.position.set(-3, 6, 10); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 7, bottom: -7, near: 1, far: 40 }); key.shadow.radius = 8; key.shadow.bias = -0.0005; scene.add(key);
@@ -519,12 +519,12 @@ SCENES.cover3d = (aspect, opt) => {
   const cam = new THREE.PerspectiveCamera(30, aspect, 0.1, 100); cam.position.set(0, 0, 16); cam.lookAt(0, 0, 0);
   // B：夜間舞台（反光地板＋聚光＋光點）
   let glow = null;
-  if (ST === 'B') {
-    scene.children.filter((o) => o.isHemisphereLight).forEach((o) => (o.intensity = 0.25));
+  if ('BEFG'.includes(ST)) {
+    if (ST !== 'E') scene.children.filter((o) => o.isHemisphereLight).forEach((o) => (o.intensity = 0.3));
     const spot = new THREE.SpotLight(0xbfd7ff, 260, 40, 0.5, 0.6, 1.5); spot.position.set(0, 12, 6); spot.target.position.set(0, -1, 0); spot.castShadow = true; scene.add(spot, spot.target);
     
     const pg = new THREE.SphereGeometry(0.05, 8, 6); glow = [];
-    for (let i = 0; i < 70; i++) { const r = (q) => { const v = Math.sin(i * 12.9 + q * 7.7) * 43758.5; return v - Math.floor(v); }; const m = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: [0x60a5fa, 0xfbbf24, 0xf472b6, 0xffffff][i % 4], transparent: true, opacity: 0.9 })); m.userData = { x: -9 + r(1) * 18, y: -3.8 + r(2) * 9, z: -4 + r(3) * 5, sp: 0.1 + r(4) * 0.3, ph: r(5) * 6.28, s: 0.6 + r(6) * 1.4 }; scene.add(m); glow.push(m); }
+    for (let i = 0; i < 70; i++) { const r = (q) => { const v = Math.sin(i * 12.9 + q * 7.7) * 43758.5; return v - Math.floor(v); }; const m = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: ST === 'G' ? [0xfde68a, 0xfbbf24, 0xffffff][i % 3] : ST === 'E' ? [0x38bdf8, 0xffffff, 0x93c5fd][i % 3] : [0x60a5fa, 0xfbbf24, 0xf472b6, 0xffffff][i % 4], transparent: true, opacity: 0.9, toneMapped: false })); m.userData = { x: -9 + r(1) * 18, y: -3.8 + r(2) * 9, z: -4 + r(3) * 5, sp: 0.1 + r(4) * 0.3, ph: r(5) * 6.28, s: 0.6 + r(6) * 1.4 }; scene.add(m); glow.push(m); }
   }
   // C：蜂巢牆（後方白色六角形波浪起伏）
   let comb = null;
@@ -536,8 +536,22 @@ SCENES.cover3d = (aspect, opt) => {
     wall.position.z = -2.2;
   }
   // D：中央立體生命之星，六角形繞著它轉一圈再排好
-  let star = null;
-  if (ST === 'D') { star = starOfLife(0x2563eb, 0xffffff); star.position.set(0, 0.7, -2.2); scene.add(star); }
+  let star = null, rings = null, confetti = null;
+  if (ORB) {
+    star = ST === 'G' ? starOfLife(0x1e40af, 0xf5c542) : starOfLife(0x2563eb, 0xffffff); star.position.set(0, 0.7, -2.2); scene.add(star);
+    if (ST === 'G') star.traverse((o) => { if (o.isMesh && o.material.color && o.material.color.getHex() !== 0xf5c542) { o.material = o.material.clone(); o.material.metalness = 0.55; o.material.roughness = 0.18; } else if (o.isMesh) { o.material = o.material.clone(); o.material.metalness = 1; o.material.roughness = 0.22; } });
+  }
+  if ('EFG'.includes(ST)) {
+    rings = new THREE.Group(); const rc = ST === 'G' ? [0xfbbf24, 0xfde68a, 0xf59e0b] : ST === 'F' ? [0xf472b6, 0x60a5fa, 0xfbbf24] : [0x38bdf8, 0x93c5fd, 0xffffff];
+    [1.9, 2.25, 2.6].forEach((r, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 12, 160), new THREE.MeshBasicMaterial({ color: rc[i], toneMapped: false, transparent: true, opacity: 0.9 })); m.rotation.set(Math.PI / 2 + (i - 1) * 0.5, i * 0.6, 0); m.userData.sp = [0.6, -0.45, 0.35][i]; rings.add(m); });
+    scene.add(rings);
+  }
+  if (ST === 'H') {
+    const N = 160; confetti = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.16, 0.08), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false }), N);
+    const cc = [0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xa855f7, 0xec4899, 0xfacc15]; const col = new THREE.Color();
+    confetti.userData.p = []; for (let i = 0; i < N; i++) { const r = (q) => { const v = Math.sin(i * 31.7 + q * 11.3) * 43758.5; return v - Math.floor(v); }; confetti.userData.p.push({ x: -9 + r(1) * 18, z: -2 + r(2) * 4, sp: 0.6 + r(3) * 0.9, ph: r(4) * 12, rs: 2 + r(5) * 4, sw: r(6) * 6 }); confetti.setColorAt(i, col.setHex(cc[i % cc.length])); }
+    scene.add(confetti);
+  }
   // 六角形
   const items = opt.hexes || [], R1 = 1.12, sp = R1 * 1.732 + 0.22, x0 = (-(items.length - 1) * sp) / 2;
   const hx = items.map((h, i) => { const m = hexPrism(R1, h.c1, h.c2, h.text); scene.add(m); return { m, x: x0 + i * sp }; });
@@ -546,6 +560,7 @@ SCENES.cover3d = (aspect, opt) => {
   const ctex = coverCardTex(opt.squad || '', opt.chief || '', cw, ch); ctex.repeat.set(1 / cw, 1 / ch); ctex.offset.set(0.5, 0.5);
   const card = new THREE.Mesh(ext(rr(cw, ch, 0.42), 0.22, 0.06, 6), [new THREE.MeshPhysicalMaterial({ map: ctex, toneMapped: false, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.1 }), gloss(0xffffff)]);
   card.castShadow = true; scene.add(card);
+  if (ST === 'G') { const gold = new THREE.MeshPhysicalMaterial({ color: 0xf5c542, metalness: 1, roughness: 0.22, clearcoat: 1 }); hx.forEach((o) => (o.m.material = [o.m.material[0], gold])); card.material = [card.material[0], gold]; }
   // 日期膠囊
   let pill = null;
   if (opt.date) { const pw = 5.2, ph = 0.62, pt = pillTex(opt.date, pw, ph); pt.repeat.set(1 / pw, 1 / ph); pt.offset.set(0.5, 0.5); pill = new THREE.Mesh(ext(rr(pw, ph, 0.31), 0.12, 0.04, 5), [new THREE.MeshPhysicalMaterial({ map: pt, toneMapped: false, roughness: 0.4, envMapIntensity: 0.1 }), gloss(0xffffff)]); pill.castShadow = true; scene.add(pill); }
@@ -566,7 +581,7 @@ SCENES.cover3d = (aspect, opt) => {
         const k1 = clamp((t - 0.1 - i * 0.15) / 1.0), cyc = items.length * 2.4, fc = (t - 2.6 - i * 2.4) % cyc;
         const flip = t > 2.6 && fc >= 0 && fc < 0.9 ? eIO(fc / 0.9) * Math.PI * 2 : 0;
         o.m.position.set(o.x, 2.05 + (1 - eOut(k1)) * 5 + (t > 1.2 ? Math.sin((t - 1.2) * 1.8 + i * 0.9) * 0.07 : 0), 0.2);
-        if (ST === 'D') { const ko = eIO(clamp((t - 0.2) / 2.4)), an = t * 2.2 + (i / items.length) * Math.PI * 2, orb = [Math.cos(an) * 4.2, 0.7 + Math.sin(an) * 1.2, Math.sin(an) * 2]; o.m.position.set(lerp(orb[0], o.x, ko), lerp(orb[1], 2.05, ko) + (t > 2.6 ? Math.sin((t - 2.6) * 1.8 + i * 0.9) * 0.07 : 0), lerp(orb[2], 0.6, ko)); }
+        if (ORB) { const ko = eIO(clamp((t - 0.2) / 2.4)), an = t * 2.2 + (i / items.length) * Math.PI * 2, orb = [Math.cos(an) * 4.2, 0.7 + Math.sin(an) * 1.2, Math.sin(an) * 2]; o.m.position.set(lerp(orb[0], o.x, ko), lerp(orb[1], 2.05, ko) + (t > 2.6 ? Math.sin((t - 2.6) * 1.8 + i * 0.9) * 0.07 : 0), lerp(orb[2], 0.6, ko)); }
         o.m.rotation.set(t > 1.2 ? Math.sin(t * 1.2 + i) * 0.05 : 0, (1 - eOut(k1)) * -Math.PI * 2 + Math.sin(t * 0.8 + i * 0.7) * 0.16 + flip, (1 - eOut(k1)) * 0.5);
         o.m.scale.setScalar(Math.max(0.001, k1 > 0 ? lerp(0.4, 1, eBack(k1)) : 0));
       });
@@ -576,7 +591,14 @@ SCENES.cover3d = (aspect, opt) => {
       key.position.set(-3 + Math.sin(t * 0.35) * 3, 6, 10);
       if (glow) glow.forEach((m) => { const u = m.userData; m.position.set(u.x + Math.sin(t * u.sp + u.ph) * 0.4, u.y + ((t * u.sp * 0.6 + u.ph) % 2) * 0.6, u.z); m.scale.setScalar(u.s * (0.6 + 0.4 * Math.sin(t * 3 + u.ph))); });
       if (comb) { const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1); comb.userData.pos.forEach(([x, y], i) => { const d = Math.hypot(x, y), a = eOut(clamp((t - d * 0.06) / 0.8)); const z = -2 + Math.sin(d * 1.1 - t * 2.2) * 0.18 * a - (1 - a) * 3; q4.setFromEuler(new THREE.Euler(0, 0, 0)); m4.compose(new THREE.Vector3(x, y, z), q4, one.clone().multiplyScalar(Math.max(0.001, a))); comb.setMatrixAt(i, m4); }); comb.instanceMatrix.needsUpdate = true; }
-      if (star) { const ks = eBack(clamp((t - 0.1) / 1.2)), kg = eIO(clamp((t - 2.2) / 1.2)); star.scale.setScalar(lerp(2.4, 1.15, kg) * Math.max(0.001, ks)); star.rotation.y = t * 0.6; star.position.set(lerp(0, 5.7, kg), lerp(0.7, -1.3, kg) + Math.sin(t * 0.8) * 0.1, lerp(-2.2, -0.4, kg)); }
+      if (star) {
+        const ks = eBack(clamp((t - 0.1) / 1.2)), kg = eIO(clamp((t - 2.2) / 1.2));
+        const fin = ST === 'E' ? [5.6, 0.1, -0.8, 1.6] : ST === 'F' ? [-5.8, -1.3, -0.4, 1.15] : [5.7, -1.3, -0.4, 1.15];
+        star.scale.setScalar(lerp(2.4, fin[3], kg) * Math.max(0.001, ks)); star.rotation.y = t * (ST === 'E' ? 0.3 : 0.6);
+        star.position.set(lerp(0, fin[0], kg), lerp(0.7, fin[1], kg) + Math.sin(t * 0.8) * 0.1, lerp(-2.2, fin[2], kg));
+        if (rings) { rings.position.copy(star.position); rings.scale.setScalar(star.scale.x / 2.4 * (1 + 0.04 * Math.sin(t * 2))); rings.children.forEach((r) => (r.rotation.z += 0 , r.rotation.y = t * r.userData.sp)); }
+      }
+      if (confetti) { const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1); confetti.userData.p.forEach((c, i) => { const yy = 5.5 - (((t + c.ph) * c.sp) % 11); e.set(t * c.rs + c.sw, t * c.rs * 0.7, c.sw); q.setFromEuler(e); v.set(c.x + Math.sin(t * 1.5 + c.sw) * 0.4, yy, c.z); m4.compose(v, q, sc); confetti.setMatrixAt(i, m4); }); confetti.instanceMatrix.needsUpdate = true; }
       deco.forEach((m) => { const u = m.userData, a = eOut(clamp((t - 0.5) / 1.2)); m.position.set(u.x + Math.sin(t * u.sp + u.ph) * 0.3, u.y + Math.cos(t * u.sp * 0.8 + u.ph) * 0.25, u.z); m.rotation.set(t * u.sp + u.ph, t * u.sp * 0.7, u.ph); m.scale.setScalar(u.s * Math.max(0.001, a)); });
     },
   };
