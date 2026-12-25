@@ -499,6 +499,16 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .awH4-r{position:relative;display:flex;align-items:center;gap:1vw;padding:.8vw 2.6vw;font-size:1.9vw;font-weight:900;color:#1f1300;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);animation:awUp .5s ease-out both}
 .awH4-r.p2{background:linear-gradient(90deg,#cbd5e1,#f8fafc,#cbd5e1)}.awH4-r.p3{background:linear-gradient(90deg,#fb923c,#fed7aa,#fb923c)}
 .awH4-r span{font-size:1.3vw;opacity:.7}.awH4-r b{font-size:1.5vw}
+.awHc{position:absolute;left:0;right:0;top:12.5vw;text-align:center;z-index:2;animation:awBig .9s cubic-bezier(.2,.9,.3,1.3) both}
+.awHc-no{font-size:1.8vw;font-weight:900;letter-spacing:.4vw;color:#fde68a;opacity:.85}
+.awHc-ic{width:9vw;height:9vw;margin:1.2vw auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:4.6vw;color:#78350f;background:linear-gradient(145deg,#fff7c2,#fbbf24 50%,#d97706);box-shadow:0 0 0 .5vw rgba(253,230,138,.3),0 0 4vw rgba(251,191,36,.55)}
+.awHc-ic.dim{opacity:.35;box-shadow:none}
+.awHc-n{font-size:8.4vw;font-weight:900;letter-spacing:.8vw;line-height:1.2;white-space:nowrap;text-shadow:0 .5vw 2vw rgba(0,0,0,.5)}
+.awHc-v{font-size:4.4vw;font-weight:900;color:#fde68a}.awHc-v small{font-size:2vw;margin-left:.4vw}
+.awHc-q{font-size:3.4vw;font-weight:900;color:rgba(255,255,255,.6);letter-spacing:.4vw}
+.awHs{position:absolute;left:3vw;right:3vw;bottom:5.4vw;display:flex;flex-wrap:wrap;justify-content:center;gap:.8vw;z-index:2}
+.awHs-p{display:flex;align-items:center;gap:.5vw;white-space:nowrap;padding:.4vw 1.1vw;border-radius:99vw;background:rgba(255,255,255,.1);border:.1vw solid rgba(253,230,138,.4);font-size:1.5vw;font-weight:900;animation:awUp .5s ease-out both}
+.awHs-p i{color:#fbbf24;font-size:1.2vw}.awHs-p small{font-size:1.1vw;color:#fde68a;margin-left:.2vw}
 /* 200 小時 */
 .awH-grid{position:absolute;left:5vw;right:5vw;top:14vw;bottom:3vw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vw;align-content:center;z-index:2}
 .awH-grid.many{grid-template-columns:repeat(5,1fr);gap:1vw}
@@ -763,7 +773,19 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                         <div class="aw-rays"></div><i v-for="(c, k) in awConf" :key="k" class="awC late" :style="c"></i>
                         <div class="awS-hd"><div class="awS-ic"><i class="fa-solid fa-award"></i></div><div><h2>{{ s.hn.min }} 小時服務榮譽</h2><p>{{ s.ay }} 年度・協勤滿 {{ s.hn.min }} 小時{{ s.hn.rows.length ? '，共 ' + s.hn.rows.length + ' 位' : '' }}</p></div></div>
                         <div v-if="!s.hn.rows.length" class="awS-none">去年沒有協勤滿 {{ s.hn.min }} 小時的隊員</div>
-                        <div v-else class="awH-grid" :class="{ many: s.hn.rows.length > 12 }"><div v-for="(r, k) in s.hn.rows" :key="r.n" class="awH-p" :style="{ animationDelay: (0.5 + k * 0.1) + 's' }"><i class="fa-solid fa-star"></i><b>{{ r.n }}</b><small>{{ r.v }} 小時</small></div></div>
+                        <template v-else>
+                            <div class="awHc" :key="'hc' + (cur === si ? awStep : 0)">
+                                <template v-if="cur === si && awStep > 0 && s.hseq[awStep - 1]">
+                                    <div class="awHc-no">第 {{ awStep }} 位／共 {{ s.steps }} 位</div>
+                                    <div class="awHc-ic"><i class="fa-solid fa-award"></i></div>
+                                    <div class="awHc-n">{{ s.hseq[awStep - 1].n }}</div>
+                                    <div class="awHc-v">{{ s.hseq[awStep - 1].v }}<small>小時</small></div>
+                                </template>
+                                <template v-else><div class="awHc-ic dim"><i class="fa-solid fa-award"></i></div><div class="awHc-q">本年度共 {{ s.steps }} 位</div></template>
+                            </div>
+                            <div class="awHs"><template v-for="(r, k) in s.hseq" :key="r.n"><div v-if="cur === si && k < awStep - 1" class="awHs-p"><i class="fa-solid fa-star"></i>{{ r.n }}<small>{{ r.v }}</small></div></template></div>
+                            <div v-if="!(cur === si && awStep >= s.steps)" class="awS-tip" style="left:3vw;right:auto"><i class="fa-solid fa-hand-pointer"></i> {{ cur === si && awStep > 0 ? '點一下頒發下一位' : '點一下開始頒獎' }}</div>
+                        </template>
                     </div>
                     <div v-if="s.key === 'birthday'" data-k="birthday" class="swiper-slide p-0 relative w-full h-full bdE" :class="{ out: isCandleBlown, go: cur === si }">
                         <h2>🎉 Happy Birthday 🎉</h2>
@@ -1713,7 +1735,7 @@ var cakeSVG = function () {
         if (pptAwards && pptAwards.list && pptAwards.list.length) {
           add('awards', pptAwards.year + ' 年度頒獎', '頒發 ' + pptAwards.year + ' 年度協勤獎項，每個獎項頒給前三名，點一下揭曉一位。', { aw: pptAwards });
           var hn = pptAwards.honor;
-          if (hn) add('honor', hn.min + ' 小時服務榮譽', hn.rows.length ? '恭喜 ' + hn.rows.map(function (r) { return r.n; }).join('、') + ' 去年協勤滿 ' + hn.min + ' 小時！' : '去年沒有協勤滿 ' + hn.min + ' 小時的隊員。', { hn: hn, ay: pptAwards.year });
+          if (hn) add('honor', hn.min + ' 小時服務榮譽', hn.rows.length ? '點一下頒發一位（時數少的先上台）：' + hn.rows.slice().reverse().map(function (r) { return r.n + ' ' + r.v + ' 小時'; }).join('、') : '去年沒有協勤滿 ' + hn.min + ' 小時的隊員。', { hn: hn, ay: pptAwards.year, steps: hn.rows.length, hseq: hn.rows.slice().reverse() });
           pptAwards.list.forEach(function (a) {
             var n = a.rows.length, mx = Math.max.apply(null, a.rows.map(function (r) { return parseFloat(r.v) || 0; }).concat([1]));
             var all = a.rows.map(function (r, k) { return { r: r, p: k + 1, step: n - k, w: Math.max(14, Math.round((parseFloat(r.v) || 0) / mx * 100)) }; });
