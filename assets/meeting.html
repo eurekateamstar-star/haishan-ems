@@ -1710,8 +1710,8 @@ var cakeSVG = function () {
         var rankName = function (p) { return p === 1 ? '冠軍' : p === 2 ? '亞軍' : '季軍'; };
         if (pptAwards && pptAwards.list && pptAwards.list.length) {
           add('awards', pptAwards.year + ' 年度頒獎', '頒發 ' + pptAwards.year + ' 年度協勤獎項，每個獎項頒給前三名，點一下揭曉一位。', { aw: pptAwards });
-          var hn = pptAwards.honor || { min: 200, rows: [] };
-          add('honor', hn.min + ' 小時服務榮譽', hn.rows.length ? '恭喜 ' + hn.rows.map(function (r) { return r.n; }).join('、') + ' 去年協勤滿 ' + hn.min + ' 小時！' : '去年沒有協勤滿 ' + hn.min + ' 小時的隊員。', { hn: hn, ay: pptAwards.year });
+          var hn = pptAwards.honor;
+          if (hn) add('honor', hn.min + ' 小時服務榮譽', hn.rows.length ? '恭喜 ' + hn.rows.map(function (r) { return r.n; }).join('、') + ' 去年協勤滿 ' + hn.min + ' 小時！' : '去年沒有協勤滿 ' + hn.min + ' 小時的隊員。', { hn: hn, ay: pptAwards.year });
           pptAwards.list.forEach(function (a) {
             var n = a.rows.length, mx = Math.max.apply(null, a.rows.map(function (r) { return parseFloat(r.v) || 0; }).concat([1]));
             var all = a.rows.map(function (r, k) { return { r: r, p: k + 1, step: n - k, w: Math.max(14, Math.round((parseFloat(r.v) || 0) / mx * 100)) }; });
