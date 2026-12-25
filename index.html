@@ -972,6 +972,7 @@
         .stc-d{border-radius:18px;background:#fff;border:1px solid #e2e8f0;padding:14px}.stc-d small{font-size:11px;font-weight:800;color:#16a34a}.stc-d .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stc-d .g>div{border-radius:14px;padding:10px;text-align:center}.stc-d .c1{background:#2563eb;color:#fff}.stc-d .c2{background:#f1f5f9;color:#334155}
         .stc-d span{display:block;font-size:11px;font-weight:900;opacity:.85}.stc-d .g b{display:block;font-size:26px;font-weight:900}.stc-d em{font-style:normal;font-size:11px;font-weight:800}.stc-d p{font-size:13px;font-weight:700;color:#334155;margin:0;line-height:1.7}
         .dk-bd{position:absolute;right:3px;top:3px;font-style:normal;font-size:9px;font-weight:900;color:#db2777;background:#fdf2f8;border-radius:8px;padding:0 4px;line-height:15px}.dk-bdbox{margin-top:8px;padding:10px 12px;border-radius:14px;background:#fdf2f8;border:1.5px solid #fbcfe8}.dk-bdbox>b{display:block;font-size:13px;font-weight:900;color:#be185d;margin-bottom:6px}.dk-bdp{display:inline-flex;align-items:baseline;gap:4px;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #fbcfe8;font-size:13px;font-weight:900;color:#334155}.dk-bdp small{font-size:11px;font-weight:800;color:#db2777}.dk-bdn{font-size:11px;font-weight:700;color:#9d174d;opacity:.8}
+        .dk-aw{display:flex;gap:10px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:14px;background:#fffbeb;border:1.5px solid #fde68a;cursor:pointer}.dk-aw input{width:20px;height:20px;margin-top:2px;accent-color:#d97706}.dk-aw span{font-size:14px;font-weight:900;color:#92400e}.dk-aw small{display:block;font-size:11px;font-weight:700;color:#b45309;margin-top:2px}
         .dk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dk-c{all:unset;box-sizing:border-box;position:relative;cursor:pointer;text-align:center;padding:8px 2px 7px;border-radius:14px;background:#f8fafc;border:1.5px solid #e2e8f0}
         .dk-c b{display:block;font-size:16px;font-weight:900;color:#1d4ed8}.dk-c small{display:block;font-size:11.5px;font-weight:800;color:#334155;margin-top:1px}.dk-c.none b{color:#94a3b8}.dk-c.none small{color:#cbd5e1}.dk-c.past{opacity:.55}.dk-c.on{border-color:#2563eb;background:#eff6ff;opacity:1}
         .dk-c em{position:absolute;bottom:4px;right:5px;font-size:11px;color:#16a34a}.dk-tag{position:absolute;top:3px;left:4px;font-style:normal;font-size:9px;font-weight:900;color:#c2410c;background:#ffedd5;border-radius:6px;padding:0 4px}.dk-tag.o{color:#7c3aed;background:#ede9fe}
@@ -2881,6 +2882,7 @@
                         <div v-else><span v-for="p in deckBdByM[deckEdit.m]" :key="p.n + p.md" class="dk-bdp">{{ p.n }}<small>{{ p.md }}</small></span></div>
                         <div v-if="deckBdAll" class="dk-bdn">{{ deckEdit.m % 2 === 0 ? '這次簡報的壽星頁會放 ' + (deckEdit.m - 1) + '–' + deckEdit.m + ' 月壽星，共 ' + ((deckBdByM[deckEdit.m - 1] || []).length + (deckBdByM[deckEdit.m] || []).length) + ' 位' : '這個月的壽星會在 ' + (deckEdit.m + 1) + ' 月常訓簡報一起慶生' }}</div>
                     </div>
+                    <label v-if="deckEdit.date && deckEdit.m <= 2" class="dk-aw"><input type="checkbox" :checked="deckAwardsOn" @change="setDeckAwards($event.target.checked)"><span>🏆 加入 {{ deckPlanYear - 1 }} 年度頒獎<small>時數冠軍、案件至尊、路倒聖手、車禍救星、內科霸主、心靈大師、OHCA 王，各頒前三名</small></span></label>
                     <div class="dk-cal" style="margin-left:0">
                         <div class="dk-cal-h"><span v-for="w in '日一二三四五六'" :key="w">{{ w }}</span></div>
                         <div class="dk-cal-g"><i v-for="k in deckCalPad(deckEdit.m)" :key="'p' + k"></i><button v-for="d in deckCalDays(deckEdit.m)" :key="d" :class="{ on: deckEdit.date === deckCalDate(deckEdit.m, d) }" @click="deckEdit.date = deckCalDate(deckEdit.m, d); saveDeckMonth()">{{ d }}</button></div>
@@ -9516,6 +9518,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 const orgChart = { coordinator: ag.coordinator || (isHS ? '林健煌' : '從缺'), advisor: ag.advisor || (isHS ? '徐震宇' : ''), chief: chiefName, deputy1: byT('副分隊長')[0] || '從缺', deputy2: byT('副分隊長')[1] || '從缺', officer1: byT('幹事')[0] || '從缺', officer2: byT('助理幹事')[0] || '從缺',
                     squads: ['第一小隊', '第二小隊', '第三小隊', '第四小隊', '第五小隊'].map((g) => ({ name: g, leader: active.filter((m) => m.duty_group === g && m.duty_title === '小隊長').map((m) => m.姓名)[0] || '從缺', subLeaders: subL(g), members: active.filter((m) => m.duty_group === g && (!m.duty_title || m.duty_title === '隊員')).map((m) => m.姓名) })).filter((x) => x.leader !== '從缺' || x.subLeaders.length || x.members.length) };
                 const STAT = ['kpi', 'rank', 'groups', 'cases', 'upcoming', 'shifts', 'certs', 'thanks'];
+                const pe = planMonths(PY)[mM] || {}, awOn = mt && (pe.awards != null ? !!pe.awards : mM === 1);
                 const regular = {
                     month: mM, dateStr: meetDate ? mM + '月' + Number(meetDate.slice(8, 10)) + '日' : mM + '月', dayStr: meetDate ? cwd(meetDate) : '',
                     squadFull: (sq || '') + '義消救護分隊', chiefName, chiefTerms, chiefHonors, meeting: meetingObj,
@@ -9524,9 +9527,47 @@ const goToConfirmStep = (onlyShift = false) => {
                     missions, rosterGroups, dutyYear: DY, dutyStats, trainingList, trainingYear: PY, nextTrainingId: nextT ? nextT.id : null, currentTrainingId: curT ? curT.id : null,
                     team: ag.team || [], policy: ag.policy || [], adhoc: ag.adhoc || [], training: ag.training || {}, org: orgChart,
                     stats: slides.filter((x) => STAT.includes(x.type)),
+                    awards: awOn ? awardStats(PY - 1) : null,
                 };
                 return { v: 3, regular, squad: currentSquadName.value || '', meeting: mt ? (mt.title || mM + ' 月分隊會議') : meetM + ' 月分隊會議', when: wdl, mLabel: M + ' 月', ym, range: Y + '/' + p2(M) + '/01 – ' + p2(M) + '/' + last, made: new Date().toLocaleString('zh-TW', { hour12: false }).slice(0, -3), slides };
             };
+            // 年度頒獎：七個獎項各取前三名（規則與「時數排名」頁相同）
+            const AWARD_DEFS = [
+                { k: 'hours', title: '時數冠軍', icon: 'fa-clock', basis: '協勤時數', unit: '小時' },
+                { k: 'cases', title: '案件至尊', icon: 'fa-truck-medical', basis: '總出勤件數', unit: '件' },
+                { k: '路倒', title: '路倒聖手', icon: 'fa-person-falling', basis: '路倒案件佔比', unit: '%' },
+                { k: '車禍', title: '車禍救星', icon: 'fa-car-burst', basis: '車禍案件佔比', unit: '%' },
+                { k: '急病', title: '內科霸主', icon: 'fa-briefcase-medical', basis: '急病案件佔比', unit: '%' },
+                { k: '精神異常', title: '心靈大師', icon: 'fa-head-side-virus', basis: '精神異常案件佔比', unit: '%' },
+                { k: 'OHCA', title: 'OHCA 王', icon: 'fa-heart-pulse', basis: 'OHCA 案件佔比', unit: '%' },
+            ];
+            const awardStats = (year) => {
+                const Y = String(year), map = {};
+                const ch = (a, b) => { if (!a || !b || !String(a).includes(':') || !String(b).includes(':')) return 0; const [h1, m1] = String(a).split(':').map(Number), [h2, m2] = String(b).split(':').map(Number); return ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60; };
+                members.value.forEach((m) => { map[m.姓名] = { n: m.姓名, h: 0, c: 0, t: {} }; });
+                (allAssistanceRecords.value || []).forEach((r) => {
+                    if (!r.date || !r.userName || String(r.date).slice(0, 4) !== Y) return; const d = map[r.userName]; if (!d) return;
+                    d.h += ch(r.shiftStart, r.shiftEnd);
+                    if (r.cases && r.cases.length) { d.c += r.cases.length; r.cases.forEach((c) => { if (c.caseType) d.t[c.caseType] = (d.t[c.caseType] || 0) + 1; }); }
+                    else if (r.caseType) { d.c += 1; d.t[r.caseType] = (d.t[r.caseType] || 0) + 1; }
+                });
+                const L = Object.values(map), r1 = (n) => Math.round(n * 10) / 10;
+                const cnts = L.filter((m) => m.h >= RANKING_MIN_HOURS && m.c > 0).map((m) => m.c).sort((a, b) => b - a);
+                const minC = cnts.length ? cnts[Math.max(1, Math.ceil(cnts.length * RANKING_TOP_CASE_RATIO)) - 1] : 0;
+                const norm = (k) => String(k).replace(/\s/g, '').replace('：', ':').toUpperCase();
+                const typeCnt = (m, ty) => { const pua = norm('PUA:' + ty); return Object.entries(m.t).reduce((n, [k, v]) => n + (k === ty || norm(k) === pua ? v : 0), 0); };
+                const list = AWARD_DEFS.map((a) => {
+                    let rows;
+                    if (a.k === 'hours') rows = L.filter((m) => m.h > 0).sort((x, y) => y.h - x.h).map((m) => ({ n: m.n, v: String(r1(m.h)), s: '出勤 ' + m.c + ' 件' }));
+                    else if (a.k === 'cases') rows = L.filter((m) => m.c > 0).sort((x, y) => y.c - x.c || y.h - x.h).map((m) => ({ n: m.n, v: String(m.c), s: '協勤 ' + r1(m.h) + ' 小時' }));
+                    else rows = L.map((m) => ({ m, k: typeCnt(m, a.k) })).filter((x) => x.m.h >= RANKING_MIN_HOURS && x.m.c >= minC && x.k > 0).map((x) => ({ ...x, p: x.k / x.m.c * 100 })).sort((x, y) => y.p - x.p || y.k - x.k).map((x) => ({ n: x.m.n, v: x.p.toFixed(1), s: a.k + ' ' + x.k + ' 件／共 ' + x.m.c + ' 件' }));
+                    return { ...a, rows: rows.slice(0, 3) };
+                });
+                return { year: Number(Y), minHours: RANKING_MIN_HOURS, minCases: minC, list };
+            };
+            const deckAwardsOn = computed(() => { const f = deckEdit.value; if (!f) return false; const e = planMonths(deckPlanYear.value)[f.m] || {}; return e.awards != null ? !!e.awards : f.m === 1; });
+            const setDeckAwards = async (on) => { const f = deckEdit.value; if (!f || !f.date) return; await savePlanMonth(deckPlanYear.value, f.m, { awards: !!on }); prepDeck(); };
+
             // 先在背景把投影片資料準備好；按「開始簡報」時直接開視窗（避免彈出式視窗被擋）
             const deckReady = ref(null), deckBuilding = ref(false); let deckSeq = 0, bdCache = {};
             const prepDeck = async () => {
@@ -9798,7 +9839,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 nextTick(() => openSchedTab(visibleScheduleTabs.value.findIndex((t) => t.id === 'register')));
             };
             return {
-                deckOpen, deckBdAll, deckBdByM, deckMonths, deckMonth, startDeck, DECK_THEMES, deckTheme, setDeckTheme, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agTab, agFocus, agTabs, setAgTab, agSec, agPreview, agFocusLabel, agChief, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
+                deckOpen, deckBdAll, deckBdByM, deckAwardsOn, setDeckAwards, deckMonths, deckMonth, startDeck, DECK_THEMES, deckTheme, setDeckTheme, TRAIN_STYLES, trainStyle, trainInfo, openShareTrain, rotTeam, deckYears, deckPlanYear, deckPlanCells, deckEdit, deckSaving, pickDeckMonth, saveDeckMonth, setDeckKind, clearDeckMonth, deckCalDate, deckCalPad, deckCalDays, deckStatLabel, AG_LISTS, AG_TPLS, agTab, agFocus, agTabs, setAgTab, agSec, agPreview, agFocusLabel, agChief, agQuick, agChips, addAg, openAgHistory, agHistBusy, agHistCount, applyAgendaTpl, agendaText, agendaLines, agendaSummary, deckReady, deckBuilding, deckMeetingId,  deckMeeting, agendaOpen, agendaForm, agendaBusy, agendaMsg, openAgenda, importAgenda, saveAgenda, shareShiftOpen, shareWeek, shareShiftBusy, shareKind, shareTask, dutyCardInfo, openShareDuty, shareShiftDays, shareShiftRange, shareShiftSummary, openShareShift, shareShiftCard, copyShareShiftLink,
                 ganttBar, ganttLabel, schedDayGaps, schedDayCover, DUTY_START, DUTY_SPAN,
                 schedView, assistView, rescueView, tabTint, openSchedTab, openAssistTab, openRescueTab, myWeekShiftCount, nextMyShift, nextMyShiftDate, nextMyShiftTime, upcomingDutyCount, upcomingMeetingCount, dutyShortage, recentMyRecords, hours_between_ui, emtDaysLeft,
                 schedSel, schedSelDay,

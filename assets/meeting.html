@@ -328,6 +328,58 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .th-photo .swiper-slide[data-k^="div"]{padding-left:14%!important}
 .th-photo .swiper-slide.bdE{background:linear-gradient(100deg,rgba(255,255,255,.9) 0 60%,rgba(255,255,255,.6)),url(deck-bg1.jpg) center/cover no-repeat!important}
 
+
+/* ===== 年度頒獎 ===== */
+.awBg{background:radial-gradient(ellipse at 50% 28%,#4c3a9a 0%,#241a5c 42%,#0c0a24 100%)!important;color:#fff}
+.aw-rays{position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(251,191,36,.09) 0 5deg,transparent 5deg 15deg);animation:awSpin 70s linear infinite;pointer-events:none}
+@keyframes awSpin{to{transform:rotate(360deg)}}
+.awC{position:absolute;top:-4vw;border-radius:2px;opacity:0;pointer-events:none}
+.swiper-slide-active .awC{animation-name:awFall;animation-timing-function:linear;animation-iteration-count:infinite}
+.swiper-slide-active .awC.late{animation-delay:3s!important}
+@keyframes awFall{0%{opacity:0;transform:translateY(0) rotate(0)}8%{opacity:1}100%{opacity:.9;transform:translateY(62vw) rotate(720deg)}}
+.awT-in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.awT-tro{font-size:10vw;line-height:1;background:linear-gradient(180deg,#fff7c2,#fbbf24 45%,#b45309);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .6vw 1.6vw rgba(251,191,36,.45));opacity:0}
+.swiper-slide-active .awT-tro{animation:awDrop .9s .1s cubic-bezier(.2,.9,.3,1.3) forwards,awGlow 2.4s 1s ease-in-out infinite}
+@keyframes awDrop{0%{opacity:0;transform:translateY(-40%) scale(.4) rotate(-15deg)}100%{opacity:1;transform:none}}
+@keyframes awGlow{50%{filter:drop-shadow(0 .6vw 3vw rgba(251,191,36,.85))}}
+.awT-y{font-size:2.4vw;font-weight:900;letter-spacing:.8vw;color:#fde68a;margin-top:1.2vw;opacity:0}
+.awT-h{font-size:7vw;font-weight:900;letter-spacing:.6vw;line-height:1.15;background:linear-gradient(180deg,#fffbeb,#fcd34d 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0}
+.swiper-slide-active .awT-y{animation:awUp .7s .6s ease-out forwards}.swiper-slide-active .awT-h{animation:awUp .8s .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes awUp{0%{opacity:0;transform:translateY(2vw)}100%{opacity:1;transform:none}}
+.awT-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:1vw;max-width:80vw;margin-top:2.4vw}
+.awT-chips span{display:inline-flex;align-items:center;gap:.6vw;padding:.7vw 1.6vw;border-radius:99vw;background:rgba(255,255,255,.1);border:.12vw solid rgba(253,230,138,.5);font-size:1.7vw;font-weight:900;color:#fff;opacity:0}
+.awT-chips i{color:#fbbf24}
+.swiper-slide-active .awT-chips span{animation:awUp .5s ease-out forwards}
+.awT-note{margin-top:2vw;font-size:1.2vw;font-weight:700;color:rgba(255,255,255,.55);opacity:0}
+.swiper-slide-active .awT-note{animation:awUp .6s 2.4s ease-out forwards}
+.awS-hd{position:absolute;left:4vw;top:3.2vw;display:flex;align-items:center;gap:1.6vw;z-index:2;opacity:0}
+.swiper-slide-active .awS-hd{animation:awUp .7s .1s ease-out forwards}
+.awS-ic{width:6.4vw;height:6.4vw;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3vw;color:#78350f;background:linear-gradient(145deg,#fff7c2,#fbbf24 50%,#d97706);box-shadow:0 0 0 .35vw rgba(253,230,138,.35),0 .8vw 2vw rgba(0,0,0,.35)}
+.awS-hd h2{font-size:5vw;font-weight:900;line-height:1.05;letter-spacing:.3vw;background:linear-gradient(180deg,#fffbeb,#fcd34d 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.awS-hd p{font-size:1.5vw;font-weight:800;color:rgba(255,255,255,.7);margin-top:.3vw;letter-spacing:.15vw}
+.awS-none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:3vw;font-weight:900;color:rgba(255,255,255,.6)}
+.awS-pod{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:flex-end;gap:1.6vw;z-index:2}
+.awP{width:23vw;display:flex;flex-direction:column;align-items:center}
+.awP-who{text-align:center;padding-bottom:1vw;opacity:0}
+.awP-medal{position:relative;width:5.4vw;height:5.4vw;margin:0 auto .8vw;font-size:5.4vw;line-height:1}
+.awP-medal b{position:absolute;left:0;right:0;top:50%;font-size:1.8vw;color:#3b2304;font-weight:900}
+.awP-n{font-size:4vw;font-weight:900;letter-spacing:.3vw;text-shadow:0 .3vw 1vw rgba(0,0,0,.4);white-space:nowrap}
+.awP-v{font-size:3.4vw;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.awP-v small{font-size:1.6vw;margin-left:.3vw;font-weight:800;opacity:.85}
+.awP-s{font-size:1.3vw;font-weight:700;color:rgba(255,255,255,.7);margin-top:.3vw}
+.awP-blk{width:100%;border-radius:1.2vw 1.2vw 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:1.4vw;transform-origin:bottom;transform:scaleY(0);box-shadow:inset 0 .3vw 0 rgba(255,255,255,.45),0 -1vw 3vw rgba(0,0,0,.25)}
+.awP-blk span{font-size:2.6vw;font-weight:900;letter-spacing:.5vw;color:rgba(0,0,0,.55)}
+.awP.p1 .awP-blk{height:15vw;background:linear-gradient(180deg,#fde68a,#f59e0b 60%,#b45309)}.awP.p1 .awP-medal,.awP.p1 .awP-v{color:#fbbf24}.awP.p1 .awP-n{font-size:4.8vw;color:#fff7d6}
+.awP.p2 .awP-blk{height:10.5vw;background:linear-gradient(180deg,#f8fafc,#cbd5e1 55%,#94a3b8)}.awP.p2 .awP-medal,.awP.p2 .awP-v{color:#e2e8f0}
+.awP.p3 .awP-blk{height:7.5vw;background:linear-gradient(180deg,#fed7aa,#fb923c 55%,#c2410c)}.awP.p3 .awP-medal,.awP.p3 .awP-v{color:#fdba74}
+.awP.p1::before{content:"";position:absolute;bottom:0;left:50%;width:34vw;height:46vw;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 30%,rgba(255,236,170,.35),transparent 65%);opacity:0;pointer-events:none}
+.awP{position:relative}
+.swiper-slide-active .awP.p3 .awP-blk{animation:awRise .7s .5s cubic-bezier(.2,.9,.3,1.15) forwards}.swiper-slide-active .awP.p3 .awP-who{animation:awUp .6s 1s ease-out forwards}
+.swiper-slide-active .awP.p2 .awP-blk{animation:awRise .7s 1.4s cubic-bezier(.2,.9,.3,1.15) forwards}.swiper-slide-active .awP.p2 .awP-who{animation:awUp .6s 1.9s ease-out forwards}
+.swiper-slide-active .awP.p1 .awP-blk{animation:awRise .8s 2.4s cubic-bezier(.2,.9,.3,1.15) forwards}.swiper-slide-active .awP.p1 .awP-who{animation:awWin .9s 3s cubic-bezier(.2,.9,.3,1.3) forwards}
+.swiper-slide-active .awP.p1::before{animation:awUp 1s 3s ease-out forwards}
+@keyframes awRise{to{transform:scaleY(1)}}
+@keyframes awWin{0%{opacity:0;transform:translateY(2vw) scale(.6)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.awBg *{animation:none!important;opacity:1!important;transform:none!important}}
 /* ===== 3D 投影片（封面六角形、章節頁）===== */
 .cv-row{position:relative}
 .k3d-hexhost{position:absolute;left:-20%;right:-20%;top:-40%;bottom:-40%;pointer-events:none;z-index:30}
@@ -444,7 +496,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
       <div v-for="d in danmakus" :key="d.id" class="danmaku-item" :style="d.style">{{ d.text }}</div>
       <div class="swiper pptSwiper">
         <div class="swiper-wrapper">
-          <template v-for="(s, si) in slides" :key="s.key">
+          <template v-for="(s, si) in slides" :key="s.key + '-' + si">
                     <div v-if="s.key === 'cover'" data-k="cover" class="swiper-slide p-0 relative w-full h-full overflow-hidden bg-slate-900">
                         <div class="absolute inset-0 z-0">
                             <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=2664&auto=format&fit=crop" class="w-full h-full object-cover opacity-60">
@@ -474,6 +526,32 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                                 <p class="cv-date text-slate-500 mt-6 md:mt-16 text-xl md:text-5xl font-bold tracking-widest uppercase">{{ selectedTraining?.dayStr }} • {{ selectedTraining?.dateStr }}</p>
                             </div>
                             <div class="absolute bottom-10 text-slate-500 animate-bounce font-medium bg-white/80 px-4 py-1 md:px-10 md:py-4 rounded-full shadow-sm text-sm md:text-2xl">向左滑動開始 &rarr;</div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'awards'" data-k="awards" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awT">
+                        <div class="aw-rays"></div><i v-for="(c, k) in awConf" :key="k" class="awC" :style="c"></i>
+                        <div class="awT-in">
+                            <div class="awT-tro"><i class="fa-solid fa-trophy"></i></div>
+                            <div class="awT-y">{{ s.aw.year }} 年度</div>
+                            <h2 class="awT-h">協勤頒獎典禮</h2>
+                            <div class="awT-chips"><span v-for="(a, k) in s.aw.list" :key="k" :style="{ animationDelay: (1.3 + k * 0.12) + 's' }"><i :class="'fa-solid ' + a.icon"></i>{{ a.title }}</span></div>
+                            <div class="awT-note">個別案件獎項資格：協勤滿 {{ s.aw.minHours }} 小時，且總出勤達 {{ s.aw.minCases }} 件以上</div>
+                        </div>
+                    </div>
+                    <div v-if="s.key === 'award'" data-k="award" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awS">
+                        <div class="aw-rays"></div><i v-for="(c, k) in awConf" :key="k" class="awC late" :style="c"></i>
+                        <div class="awS-hd"><div class="awS-ic"><i :class="'fa-solid ' + s.aw.icon"></i></div><div><h2>{{ s.aw.title }}</h2><p>{{ s.ay }} 年度・依{{ s.aw.basis }}</p></div></div>
+                        <div v-if="!s.pod.length" class="awS-none">今年沒有符合資格的隊員</div>
+                        <div v-else class="awS-pod">
+                            <div v-for="x in s.pod" :key="x.p" class="awP" :class="'p' + x.p">
+                                <div class="awP-who">
+                                    <div class="awP-medal"><i class="fa-solid fa-medal"></i><b>{{ x.p }}</b></div>
+                                    <div class="awP-n">{{ x.r.n }}</div>
+                                    <div class="awP-v">{{ x.r.v }}<small>{{ s.aw.unit }}</small></div>
+                                    <div class="awP-s">{{ x.r.s }}</div>
+                                </div>
+                                <div class="awP-blk"><span>{{ x.p === 1 ? '冠軍' : x.p === 2 ? '亞軍' : '季軍' }}</span></div>
+                            </div>
                         </div>
                     </div>
                     <div v-if="s.key === 'birthday'" data-k="birthday" class="swiper-slide p-0 relative w-full h-full bdE" :class="{ out: isCandleBlown, go: cur === si }">
@@ -1406,11 +1484,20 @@ var cakeSVG = function () {
       var closeAward = function (fromRemote) { isAwardOpen.value = false; if (fromRemote !== true) send({ t: 'award', close: true }); };
 
       // ===== 投影片順序（跟常訓系統一樣，中間插入平台統計）=====
+      var awConf = (function () { var cs = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#f87171', '#ffffff', '#a78bfa']; var o = []; for (var k = 0; k < 46; k++) { var r = function (q) { var v = Math.sin(k * 12.9898 + q * 78.233) * 43758.5453; return v - Math.floor(v); }; o.push({ left: (r(1) * 100).toFixed(1) + '%', background: cs[k % cs.length], animationDelay: (r(2) * 3).toFixed(2) + 's', animationDuration: (3 + r(3) * 3).toFixed(2) + 's', width: (0.4 + r(4) * 0.5).toFixed(2) + 'vw', height: (0.8 + r(5) * 0.6).toFixed(2) + 'vw', transform: 'rotate(' + Math.round(r(6) * 360) + 'deg)' }); } return o; })();
       var slides = [];
       var add = function (key, label, notes, extra) { var o = { key: key, label: label, notes: notes || '' }; if (extra) for (var k in extra) o[k] = extra[k]; slides.push(o); };
       if (deck) {
         add('cover', '封面', '開場：' + (deck.meeting || '') + (deck.when ? '，' + deck.when : '') + '。');
         if (pptBirthdays.length) add('birthday', '壽星', '祝 ' + pptBirthdays.map(function (b) { return b.name; }).join('、') + ' 生日快樂！可以點蛋糕吹蠟燭。');
+        var pptAwards = reg.awards || null;
+        if (pptAwards && pptAwards.list && pptAwards.list.length) {
+          add('awards', pptAwards.year + ' 年度頒獎', '頒發 ' + pptAwards.year + ' 年度協勤獎項，每個獎項頒給前三名。', { aw: pptAwards });
+          pptAwards.list.forEach(function (a) {
+            var pod = [{ r: a.rows[1], p: 2 }, { r: a.rows[0], p: 1 }, { r: a.rows[2], p: 3 }].filter(function (x) { return x.r; });
+            add('award', a.title, a.title + '（' + a.basis + '）：' + (a.rows.length ? a.rows.map(function (r, j) { return (j + 1) + '. ' + r.n + ' ' + r.v + a.unit; }).join('、') : '沒有符合資格的隊員'), { aw: a, ay: pptAwards.year, pod: pod });
+          });
+        }
         add('div1', '過場：主席報告', '接下來請分隊長報告。');
         add('chair', '分隊長報告', (reg.meeting && reg.meeting.chairman) || '本日無報告事項');
         add('div2', '過場：隊務報告', '隊務報告。');
@@ -1677,7 +1764,7 @@ var cakeSVG = function () {
         });
       });
 
-      return { view: view, deck: deck, slides: slides, cur: cur, black: black, audWin: audWin, isFs: isFs, uiHide: uiHide, toastMsg: toastMsg,
+      return { awConf: awConf, view: view, deck: deck, slides: slides, cur: cur, black: black, audWin: audWin, isFs: isFs, uiHide: uiHide, toastMsg: toastMsg,
         go: go, trainingYear: trainingYear, shell: shell, stageF: stageF, stageBox: stageBox, stageSrc: stageSrc, started: started, startShow: startShow, setBlack: setBlack, sendFx: sendFx, statHtml: statHtml, toggleFs: toggleFs, extend: extend, closeDeck: closeDeck, closePpt: closeDeck,
         embedSrc: embedSrc, nowF: nowF, nextF: nextF, nowBox: nowBox, nextBox: nextBox, t0: t0, timer: timer, clock: clock, focusAud: focusAud, endShow: endShow,
         squadFull: squadFull, chiefPhoto: chiefPhoto, chiefName: chiefName, chiefTerms: chiefTerms, chiefHonors: chiefHonors, selectedTraining: selectedTraining, selectedYear: selectedYear,
