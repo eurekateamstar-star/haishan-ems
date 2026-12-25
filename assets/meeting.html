@@ -1504,12 +1504,14 @@ var cakeSVG = function () {
       var SEC = { div1: ['01', '主席報告', 'CHAIRMAN', 'c1'], div2: ['02', '隊務報告', 'TEAM REPORT', 'c2'], div3: ['03', '政令宣達', 'ANNOUNCEMENT', 'c3'], div4: ['04', '臨時動議', 'PROPOSALS', 'c4'] };
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
       var s3dOn = (function () { try { return localStorage.getItem('ems_deck_3d') !== '0' && new URLSearchParams(location.search).get('d3') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
-      var fx3dP = (kfxOn || s3dOn) ? import('./fx3d.js?v=202612260105').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var kfxSecOn = (function () { try { return localStorage.getItem('ems_deck_secfx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
+      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260110').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {
-        if (!kfxOn) return; var box = document.getElementById('kfx'); if (!box) return;
+        var box = document.getElementById('kfx'); if (!box) return;
         clearTimeout(kfxT); if (kfxStop) { kfxStop(); kfxStop = null; } box.innerHTML = ''; var tok = ++kfxTok;
+        if (!(kfxOn || (kfxSecOn && SEC[k]))) return; // 預設只播章節開場
         var ecg = '<svg class="kx-ecg" viewBox="0 0 1000 80" preserveAspectRatio="none"><path d="M0 44 H380 l14 -8 l12 8 h24 l12 -40 l16 72 l14 -54 l10 22 h40 l16 -10 l16 10 H1000" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linejoin="round"/></svg>';
         var dur = 0;
         if (SEC[k]) {
@@ -1549,7 +1551,7 @@ var cakeSVG = function () {
         if (k === 'cover') {
           var row = el.querySelector('.cv-row'); if (!row) return; host = row.querySelector('.k3d-hexhost'); kind = 'coverHex'; mark = [row];
           opt = { hexes: coverHexagons.map(function (h) { var m = String(h.gradient || '').match(/from-([a-z]+-\d+) to-([a-z]+-\d+)/) || []; return { text: String(h.text), c1: TWC[m[1]] || '#60a5fa', c2: TWC[m[2]] || '#2563eb' }; }) };
-        } else if (SECC[k]) {
+        } else if (SECC[k] && (function () { try { return localStorage.getItem('ems_deck_sec3d') === '1'; } catch (e) { return false; } })()) {
           host = el; kind = 'section'; mark = [el]; el.classList.add('k3d-sec');
           var sp = el.querySelector('span.whitespace-nowrap'); opt = { num: SECC[k][0], title: (sp && sp.textContent.trim()) || SECC[k][1], colors: SECC[k][2] };
         } else return;
