@@ -365,6 +365,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 @media (prefers-reduced-motion:reduce){.cv-hex,.cv-hch,.cv-card,.cv-ch,.cv-chief,.cv-date{opacity:1!important;animation:none!important}.cv-bar{transform:none!important;animation:none!important}}
 /* ===== 動態特效（章節開場、封面救護車、結尾心跳）===== */
 #kfx{position:fixed;inset:0;z-index:10010;pointer-events:none;overflow:hidden;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.kx-sec.stay{animation:none}.kx-sec.stay .kx-bar{display:none}.kx-sec.stay .kx-row{animation-duration:16s;animation-iteration-count:infinite;animation-direction:alternate;animation-timing-function:ease-in-out}
 .kx-sec{position:absolute;inset:0;background:#0b2a6e;clip-path:inset(0 0 0 0);animation:kxOut .7s 2.05s cubic-bezier(.7,0,.3,1) forwards}
 .kx-sec.c1{background:#b45309}.kx-sec.c2{background:#b91c1c}.kx-sec.c3{background:#0b2a6e}.kx-sec.c4{background:#6d28d9}
 @keyframes kxOut{to{clip-path:inset(0 0 0 100%)}}
@@ -1135,7 +1136,7 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
   var params = new URLSearchParams(location.search);
   // 簡報風格：平台的「會議簡報」選的，存在 localStorage（所有簡報視窗共用）；網址 ?theme= 可以臨時覆蓋
   var THEMES = { orig: 1, photo: 1, navy: 1, mini: 1, fire: 1, soft: 1 };
-  var deckTheme = (function () { var q = new URLSearchParams(location.search).get('theme'); try { q = q || localStorage.getItem('ems_deck_theme'); } catch (e) {} return THEMES[q] ? q : 'orig'; })();
+  var deckTheme = (function () { var q = new URLSearchParams(location.search).get('theme'); return THEMES[q] ? q : 'orig'; })();
   if (deckTheme !== 'orig') document.documentElement.classList.add('th-' + deckTheme); if (deckTheme !== 'orig' && deckTheme !== 'photo') document.documentElement.classList.add('th-anim');
   var deck = null;
   try { deck = JSON.parse(localStorage.getItem('ems_deck') || 'null'); } catch (e) {}
@@ -1505,7 +1506,7 @@ var cakeSVG = function () {
       var kfxT = null, kfxStop = null, kfxTok = 0, fx3d = null;
       var s3dOn = (function () { try { return localStorage.getItem('ems_deck_3d') !== '0' && new URLSearchParams(location.search).get('d3') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
       var kfxSecOn = (function () { try { return localStorage.getItem('ems_deck_secfx') !== '0'; } catch (e) { return true; } })() && (view.value !== 'embed' || ctl);
-      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260110').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
+      var fx3dP = (kfxOn || s3dOn || kfxSecOn) ? import('./fx3d.js?v=202612260020b').then(function (m) { fx3d = m; try { m.warm(); } catch (e) {} return m; }) : Promise.reject(new Error('off'));
       fx3dP.catch(function () {});
       var run3d = function (kind, host, opt, tok) { if (!fx3d || !host) return false; try { kfxStop = fx3d.play(kind, host, opt || {}); return true; } catch (e) { return false; } };
       var kfx = function (k) {
@@ -1520,7 +1521,7 @@ var cakeSVG = function () {
           var ch = s[1].split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (0.35 + i * 0.08) + 's">' + c + '</span>'; }).join('');
           box.innerHTML = '<div class="kx-sec ' + s[3] + '">' + rows + '<div class="kx-num">' + s[0] + '</div><div class="kx-ttl"><div class="kx-tag">' + s[2] + '</div><div>' + ch + '</div></div>' + ecg + '<div class="kx-bar"></div></div>';
           var sec = box.querySelector('.kx-sec'); run3d('sec', sec, { color: s[3], before: sec.querySelector('.kx-num') });
-          dur = 2900;
+          sec.classList.add('stay'); dur = 0; // 章節頁就停在 3D 畫面，不再回到原本 2D 版
         } else if (k === 'cover' && fx3d) {
           box.innerHTML = '<div class="kx-cov"><div class="kx-covt"><div class="kx-ctag">EMERGENCY MEDICAL SERVICE</div><div class="kx-cw">' + (function () { var cs = document.querySelector('.swiper-slide[data-k="cover"]'); var t = cs ? Array.prototype.map.call(cs.querySelectorAll('span.leading-none'), function (e) { return e.textContent.trim(); }).join('') : ''; return t || '救護義消'; })().split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (1.5 + i * 0.09) + 's">' + c + '</span>'; }).join('') + '</div><div class="kx-cw2">' + '守護生命・使命必達'.split('').map(function (c, i) { return '<span class="ch" style="animation-delay:' + (2.0 + i * 0.05) + 's">' + c + '</span>'; }).join('') + '</div></div></div>';
           var cov = box.querySelector('.kx-cov'); run3d('cover', cov, { before: cov.firstChild });

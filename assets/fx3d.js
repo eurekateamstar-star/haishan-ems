@@ -299,7 +299,7 @@ const SCENES = {
         const k = clamp(t / 1.3);
         star.scale.setScalar(1.55 * Math.max(0.001, eBack(k)));
         star.rotation.set(Math.sin(t * 0.8) * 0.15, (1 - eOut(k)) * -Math.PI * 3 + 0.4 + Math.sin(t * 1.2) * 0.12, 0);
-        star.position.set(lerp(9, 4.2, eOut(k)), -0.1 + Math.sin(t * 1.6) * 0.08, 0);
+        star.position.set(lerp(9, 4.6, eOut(k)), -0.1 + Math.sin(t * 1.6) * 0.08, 0);
         cr.update(t, eOut(clamp((t - 0.4) / 0.8)));
       },
     };
