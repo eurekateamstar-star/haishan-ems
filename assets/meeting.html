@@ -790,14 +790,14 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                         <div class="awGold-in" :key="'hg' + (cur === si ? awStep : 0)">
                             <template v-if="cur === si && awStep > 0 && s.hseq[awStep - 1]">
                                 <div class="awGold-crown">👑</div>
-                                <h2 class="awGold-t">年度救護金像獎</h2>
+                                <h2 class="awGold-t">{{ s.hn.min }} 小時服務榮譽</h2>
                                 <div class="awGold-nw"><h1 class="awGold-n">{{ s.hseq[awStep - 1].n }}</h1><div class="awGold-line"></div></div>
                                 <p class="awGold-lb">Total Service Hours</p>
                                 <div class="awGold-v">{{ s.hseq[awStep - 1].v }}</div>
                             </template>
                             <template v-else>
                                 <div class="awGold-crown dim">👑</div>
-                                <h2 class="awGold-t">年度救護金像獎</h2>
+                                <h2 class="awGold-t">{{ s.hn.min }} 小時服務榮譽</h2>
                                 <p class="awGold-sub">{{ s.ay }} 年度・協勤滿 {{ s.hn.min }} 小時{{ s.steps ? '・共 ' + s.steps + ' 位' : '' }}</p>
                                 <p v-if="!s.steps" class="awGold-sub">去年沒有協勤滿 {{ s.hn.min }} 小時的隊員</p>
                             </template>
