@@ -534,6 +534,43 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
 .awH-p i{font-size:2vw;color:#fbbf24}.awH-p b{font-size:2.6vw;font-weight:900;letter-spacing:.2vw}.awH-p small{margin-left:auto;font-size:1.4vw;font-weight:800;color:#fde68a}
 .awH-grid.many .awH-p b{font-size:2.1vw}
 @media (prefers-reduced-motion:reduce){.awBg *{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* ===== 頒獎背景主題（企業級四款）===== */
+.aw-deco{position:absolute;inset:0;pointer-events:none;display:none}
+.awbg1 .aw-rays,.awbg2 .aw-rays,.awbg3 .aw-rays,.awbg4 .aw-rays{display:none}
+.awbg1 .aw-deco,.awbg2 .aw-deco,.awbg3 .aw-deco,.awbg4 .aw-deco{display:block}
+/* 1 黑金極簡 */
+.awBg.awbg1{background:repeating-linear-gradient(135deg,rgba(212,175,55,.035) 0 1px,transparent 1px 1.6vw),radial-gradient(ellipse at 50% 0%,#2b2417 0%,#0e0d0b 55%,#050505 100%)!important}
+.awbg1 .aw-deco::before{content:'';position:absolute;inset:1.8vw;border:.1vw solid rgba(212,175,55,.55)}
+.awbg1 .aw-deco::after{content:'';position:absolute;inset:2.4vw;border:.05vw solid rgba(212,175,55,.25)}
+.awbg1 .awGold-glow{background:radial-gradient(circle at 50% 40%,rgba(212,175,55,.14),transparent 50%)}
+/* 2 海軍藍企業 */
+.awBg.awbg2{background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/4vw 4vw,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/4vw 4vw,linear-gradient(135deg,#061634 0%,#0c2a60 55%,#09214f 100%)!important}
+.awbg2 .aw-deco::before{content:'';position:absolute;right:-16vw;top:-14vw;width:52vw;height:52vw;transform:rotate(45deg);border:.12vw solid rgba(96,165,250,.28);background:linear-gradient(135deg,rgba(59,130,246,.10),transparent 60%)}
+.awbg2 .aw-deco::after{content:'';position:absolute;left:0;right:0;bottom:0;height:.5vw;background:linear-gradient(90deg,#fbbf24 0 22%,#38bdf8 22% 100%)}
+.awbg2 .awGold-glow{background:radial-gradient(circle at 50% 40%,rgba(56,189,248,.14),transparent 50%)}
+/* 3 白金明亮 */
+.awBg.awbg3{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16z M28 64l28 16v32 M28 64L0 80v32' fill='none' stroke='%2394a3b8' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E") 0 0/3.6vw auto,linear-gradient(160deg,#ffffff 0%,#f1f5f9 55%,#e2e8f0 100%)!important;color:#0f172a}
+.awbg3 .aw-deco::before{content:'';position:absolute;left:0;right:0;bottom:0;height:.6vw;background:linear-gradient(90deg,#b45309,#fbbf24,#b45309)}
+.awbg3 .aw-deco::after{content:'';position:absolute;left:0;top:0;bottom:0;width:.6vw;background:linear-gradient(180deg,#fbbf24,#b45309)}
+.awbg3 :is(.awS-hd h2,.awT-h,.awGold-t){background:linear-gradient(180deg,#f59e0b,#92400e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.awbg3 :is(.awF-n,.awE-n,.awD-n,.awH4-n,.awGold-n,.awP-n,.awHc-n,.awB-n,.awL-n,.awG-n){color:#0f172a;text-shadow:none}
+.awbg3 :is(.awF-v,.awD-v,.awH4-v,.awL-v,.awP-v,.awHc-v,.awF-rk,.awGold-no,.awT-y,.awGold-sub){color:#b45309}
+.awbg3 .awGold-v{background:linear-gradient(180deg,#f59e0b,#92400e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:none}
+.awbg3 :is(.awS-hd p,.awT-note,.awGold-lb){color:#64748b}
+.awbg3 .awF-num{-webkit-text-stroke-color:rgba(15,23,42,.15)}
+.awbg3 :is(.awF-row,.awE-chip,.awHs-p,.awD-chip,.awT-chips span){background:#fff;color:#0f172a;border:.1vw solid rgba(180,83,9,.35);box-shadow:0 .3vw 1vw rgba(15,23,42,.08)}
+.awbg3 .awT-chips span i{color:#d97706}.awbg3 :is(.awF-row em,.awE-chip em,.awHs-p small,.awD-chip b){color:#b45309}
+.awbg3 .awS-tip{background:rgba(15,23,42,.06);color:#92400e}
+.awbg3 .awGold-glow{background:radial-gradient(circle at 50% 40%,rgba(251,191,36,.18),transparent 50%)}
+.awbg3 .awT-tro{filter:drop-shadow(0 .6vw 1.6vw rgba(180,83,9,.35))}
+/* 4 酒紅絲絨 */
+.awBg.awbg4{background:repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 2.6vw,rgba(255,255,255,.025) 2.6vw 5.2vw),radial-gradient(ellipse at 50% 35%,#7c1733 0%,#4a0c1e 50%,#1f040c 100%)!important}
+.awbg4 .aw-deco{background:radial-gradient(circle,rgba(251,191,36,.35) 0 .25vw,transparent .3vw) 10% 20%/9vw 9vw,radial-gradient(circle,rgba(251,191,36,.18) 0 .5vw,transparent .55vw) 60% 70%/14vw 13vw;opacity:.7;animation:awBokeh 14s linear infinite}
+@keyframes awBokeh{to{background-position:10% -80%,60% -30%}}
+.awbg4 .aw-deco::before,.awbg4 .aw-deco::after{content:'';position:absolute;left:4vw;right:4vw;height:.12vw;background:linear-gradient(90deg,transparent,#d4af37,transparent)}
+.awbg4 .aw-deco::before{top:1.6vw}.awbg4 .aw-deco::after{bottom:1.6vw}
+.awbg4 .awGold-glow{background:radial-gradient(circle at 50% 40%,rgba(251,191,36,.16),transparent 50%)}
 /* ===== 3D 投影片（封面六角形、章節頁）===== */
 .cv-row{position:relative}
 .k3d-hexhost{position:absolute;left:-20%;right:-20%;top:-40%;bottom:-40%;pointer-events:none;z-index:30}
@@ -682,8 +719,8 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                             <div class="absolute bottom-10 text-slate-500 animate-bounce font-medium bg-white/80 px-4 py-1 md:px-10 md:py-4 rounded-full shadow-sm text-sm md:text-2xl">向左滑動開始 &rarr;</div>
                         </div>
                     </div>
-                    <div v-if="s.key === 'awards'" data-k="awards" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awT">
-                        <div class="aw-rays"></div><i v-for="(c, k) in awConf" :key="k" class="awC" :style="c"></i>
+                    <div v-if="s.key === 'awards'" data-k="awards" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awT" :class="'awbg' + awBgTheme">
+                        <div class="aw-rays"></div><div class="aw-deco"></div><i v-for="(c, k) in awConf" :key="k" class="awC" :style="c"></i>
                         <div class="awT-in">
                             <div class="awT-tro"><i class="fa-solid fa-trophy"></i></div>
                             <div class="awT-y">{{ s.aw.year }} 年度</div>
@@ -692,8 +729,8 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                             <div class="awT-note">個別案件獎項資格：協勤滿 {{ s.aw.minHours }} 小時，且總出勤達 {{ s.aw.minCases }} 件以上</div>
                         </div>
                     </div>
-                    <div v-if="s.key === 'award'" data-k="award" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awS" :class="'awst' + awStyle">
-                        <div class="aw-rays"></div>
+                    <div v-if="s.key === 'award'" data-k="award" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awS" :class="['awst' + awStyle, 'awbg' + awBgTheme]">
+                        <div class="aw-rays"></div><div class="aw-deco"></div>
                         <template v-if="cur === si && s.steps && awStep >= s.steps"><i v-for="(c, k) in awConf" :key="k" class="awC go" :style="c"></i></template>
                         <div class="awS-hd"><div class="awS-ic"><i :class="'fa-solid ' + s.aw.icon"></i></div><div><h2>{{ s.aw.title }}</h2><p>{{ s.ay }} 年度・依{{ s.aw.basis }}</p></div></div>
                         <div v-if="!s.pod.length" class="awS-none">今年沒有符合資格的隊員</div>
@@ -786,8 +823,8 @@ html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#
                         </template>
                         <div v-if="s.pod.length && !(cur === si && awStep >= s.steps)" class="awS-tip"><i class="fa-solid fa-hand-pointer"></i> 點一下揭曉{{ rankName(((s.byStep[cur === si ? awStep : 0]) || s.byStep[0]).p) }}</div>
                     </div>
-                    <div v-if="s.key === 'honor'" data-k="honor" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awGold">
-                        <div class="aw-rays"></div><div class="awGold-glow"></div>
+                    <div v-if="s.key === 'honor'" data-k="honor" class="swiper-slide p-0 relative w-full h-full overflow-hidden awBg awGold" :class="'awbg' + awBgTheme">
+                        <div class="aw-rays"></div><div class="aw-deco"></div><div class="awGold-glow"></div>
                         <template v-if="cur === si && s.steps && awStep >= 1"><i v-for="(c, k) in awConf" :key="k" class="awC go" :style="c"></i></template>
                         <div class="awGold-in" :key="'hg' + (cur === si ? awStep : 0)">
                             <template v-if="cur === si && awStep > 0 && s.hseq[awStep - 1]">
@@ -1792,6 +1829,7 @@ var cakeSVG = function () {
       var toast = function (t, ms) { toastMsg.value = t; clearTimeout(toast.t); toast.t = setTimeout(function () { toastMsg.value = ''; }, ms || 4000); };
       var awStep = ref(0);
       var awStyle = (function () { var v = params.get('aw'); try { v = v || localStorage.getItem('ems_deck_awstyle'); } catch (e) {} return /^[A-I]$/.test(v || '') ? v : 'I'; })();
+      var awBgTheme = (function () { var v = params.get('awbg'); try { v = v || localStorage.getItem('ems_deck_awbg'); } catch (e) {} return /^[P1-4]$/.test(v || '') ? v : 'P'; })();
       var awCur = function (s, si) { return cur.value === si && awStep.value > 0 ? s.byStep[awStep.value - 1] : null; };
       var awDone = function (s, si) { return s.byStep.filter(function (x, k) { return cur.value === si && awStep.value > k + 1; }); };
       var awFw = (function () { var cs = ['#fbbf24', '#f472b6', '#60a5fa', '#34d399', '#fb7185', '#c4b5fd']; var o = []; for (var k = 0; k < 7; k++) { var r = function (q) { var v = Math.sin(k * 41.3 + q * 17.9) * 43758.5; return v - Math.floor(v); }; o.push({ left: (8 + r(1) * 84).toFixed(1) + '%', top: (12 + r(2) * 40).toFixed(1) + '%', '--c': cs[k % cs.length], '--d': (k * 0.45).toFixed(2) + 's' }); } return o; })();
@@ -2035,7 +2073,7 @@ var cakeSVG = function () {
         });
       });
 
-      return { awCur: awCur, awDone: awDone, awFw: awFw, awConf: awConf, awStep: awStep, awStyle: awStyle, rankName: rankName, next: next, view: view, deck: deck, slides: slides, cur: cur, black: black, audWin: audWin, isFs: isFs, uiHide: uiHide, toastMsg: toastMsg,
+      return { awBgTheme: awBgTheme, awCur: awCur, awDone: awDone, awFw: awFw, awConf: awConf, awStep: awStep, awStyle: awStyle, rankName: rankName, next: next, view: view, deck: deck, slides: slides, cur: cur, black: black, audWin: audWin, isFs: isFs, uiHide: uiHide, toastMsg: toastMsg,
         go: go, trainingYear: trainingYear, shell: shell, stageF: stageF, stageBox: stageBox, stageSrc: stageSrc, started: started, startShow: startShow, setBlack: setBlack, sendFx: sendFx, statHtml: statHtml, toggleFs: toggleFs, extend: extend, closeDeck: closeDeck, closePpt: closeDeck,
         embedSrc: embedSrc, nowF: nowF, nextF: nextF, nowBox: nowBox, nextBox: nextBox, t0: t0, timer: timer, clock: clock, focusAud: focusAud, endShow: endShow,
         squadFull: squadFull, chiefPhoto: chiefPhoto, chiefName: chiefName, chiefTerms: chiefTerms, chiefHonors: chiefHonors, selectedTraining: selectedTraining, selectedYear: selectedYear,
