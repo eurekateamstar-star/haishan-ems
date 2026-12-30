@@ -860,15 +860,6 @@
         .ft-r .b{flex:1;min-width:0;padding-bottom:14px}.ft-r .t{display:flex;align-items:baseline;gap:8px}.ft-r .t b{font-size:14px;font-weight:900;color:#0f172a}
         .ft-r .t em{margin-left:auto;font-style:normal;font-family:Inter,sans-serif;font-weight:900;white-space:nowrap;color:#64748b}.ft-r.in .t em{color:#059669}.ft-r.out .t em{color:#e11d48}
         .ft-r .b p{font-size:11px;font-weight:700;color:#64748b;margin-top:2px;line-height:1.45;word-break:break-all}.ft-r .b small{display:block;font-family:Inter,'Noto Sans TC',sans-serif;font-size:10px;font-weight:800;color:#94a3b8;margin-top:2px}
-        .fadd{display:flex;gap:10px;margin:14px 0 12px}.fadd button{all:unset;flex:1;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:900;cursor:pointer;color:#fff}
-        .fadd .in{background:#059669;box-shadow:0 6px 14px -6px rgba(5,150,105,.55)}.fadd .out{background:#e11d48;box-shadow:0 6px 14px -6px rgba(225,29,72,.55)}.fadd button:active{transform:scale(.97)}
-        .ft-r.tap{cursor:pointer}.ft-r.tap:active .b{opacity:.6}
-        .fsheet{--fc:#059669}.fsheet.out{--fc:#e11d48}
-        .fseg{display:flex;background:#f1f5f9;border-radius:12px;padding:3px;margin:4px 0 12px}.fseg button{all:unset;flex:1;text-align:center;padding:8px 0;border-radius:10px;font-weight:900;font-size:14px;color:#64748b;cursor:pointer}.fseg button.on{background:#fff;color:var(--fc);box-shadow:0 1px 4px rgba(15,23,42,.12)}
-        .fsheet .ff{display:block;margin-bottom:12px}.fsheet .ff>span{display:block;font-size:12px;font-weight:800;color:#64748b;margin-bottom:5px}
-        .fsheet .ff input,.fsheet .ff textarea{width:100%;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 12px;font-size:16px;font-weight:700;color:#0f172a;background:#fff;outline:none}.fsheet .ff input:focus,.fsheet .ff textarea:focus{border-color:var(--fc)}
-        .fsheet .amt{display:flex;align-items:center;gap:8px;border:1.5px solid #e2e8f0;border-radius:12px;padding:0 12px}.fsheet .amt:focus-within{border-color:var(--fc)}.fsheet .amt b{font-family:Inter,sans-serif;font-size:20px;font-weight:900;color:var(--fc);white-space:nowrap}.fsheet .amt input{border:0;padding:10px 0;font-family:Inter,sans-serif;font-size:24px;font-weight:900;color:var(--fc)}
-        .fbtns{display:flex;gap:10px;margin-top:4px}.fbtns button{all:unset;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;cursor:pointer}.fbtns .ok{flex:1;background:var(--fc);color:#fff}.fbtns .del{width:52px;background:#fff1f2;color:#e11d48}.fbtns button:disabled{opacity:.6}
         .ft-empty{text-align:center;font-size:12px;font-weight:800;color:#94a3b8;padding:12px 0 14px}
         .tex-ocean{background:radial-gradient(120% 90% at 100% 0%,#7dd3fc 0%,rgba(125,211,252,0) 55%),linear-gradient(135deg,#082f49 0%,#0c4a6e 45%,#0369a1 80%,#0ea5e9 100%)}
         .cm-hero{border-radius:20px;padding:10px 16px 14px;margin-bottom:10px}.cm-hero .wk{margin-left:auto;font-style:normal;font-size:10px;font-weight:900;padding:4px 9px;border-radius:9px;background:rgba(0,0,0,.22);white-space:nowrap}
@@ -1537,10 +1528,9 @@
         </div>
     </div>
     
-    <div v-cloak v-if="isAdmin" class="fadd"><button class="in" @click="openFundForm('in')"><i class="fa-solid fa-plus"></i>收入</button><button class="out" @click="openFundForm('out')"><i class="fa-solid fa-minus"></i>支出</button></div>
     <!-- 下方歷史清單：時間軸 -->
     <section class="ft">
-        <div v-for="(log, idx) in sortedCashHistory" :key="log.id || idx" class="ft-r" :class="[log.income > 0 ? 'in' : (log.expense > 0 ? 'out' : 'cf'), { tap: isAdmin && log.id }]" @click="isAdmin && log.id && openFundForm(null, log)">
+        <div v-for="(log, idx) in sortedCashHistory" :key="idx" class="ft-r" :class="log.income > 0 ? 'in' : (log.expense > 0 ? 'out' : 'cf')">
             <div class="d">{{ String(log.date || '').slice(5).replace('-', '/') }}</div>
             <div class="ln"><i></i><span v-if="idx < sortedCashHistory.length - 1"></span></div>
             <div class="b">
@@ -4084,19 +4074,6 @@
         </div>
     </div>
 
-    <div v-cloak v-if="fundForm" class="rsheet-bg" @click.self="fundForm = null">
-        <div class="rsheet fsheet" :class="fundForm.type">
-            <div class="grab"></div>
-            <div class="sh">{{ fundForm.id ? '修改收支' : (fundForm.type === 'in' ? '新增收入' : '新增支出') }}<button @click="fundForm = null" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
-            <div class="fseg"><button :class="{ on: fundForm.type === 'in' }" @click="fundForm.type = 'in'">收入</button><button :class="{ on: fundForm.type === 'out' }" @click="fundForm.type = 'out'">支出</button></div>
-            <label class="ff"><span>金額</span><div class="amt"><b>{{ fundForm.type === 'in' ? '+' : '-' }} $</b><input v-model="fundForm.amount" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div></label>
-            <label class="ff"><span>項目</span><input v-model="fundForm.item" type="text" maxlength="40" placeholder="例如：115年9月協勤費、文具"></label>
-            <label class="ff"><span>日期</span><input v-model="fundForm.date" type="date"></label>
-            <label class="ff"><span>備註（可不填）</span><textarea v-model="fundForm.note" rows="2" maxlength="200" placeholder="例如：計算方式、經手人"></textarea></label>
-            <div class="fbtns"><button v-if="fundForm.id" class="del" @click="deleteFundEntry" :disabled="fundSaving"><i class="fa-solid fa-trash-can"></i></button><button class="ok" @click="saveFundForm" :disabled="fundSaving"><i v-if="fundSaving" class="fa-solid fa-spinner fa-spin mr-1"></i>{{ fundSaving ? '儲存中…' : '儲存' }}</button></div>
-        </div>
-    </div>
-
     <div v-cloak v-if="regSheet" class="rsheet-bg" @click.self="regSheet = null">
         <div class="rsheet" :style="{ '--c': regSheet === 'duty' ? '#e11d48' : '#7c3aed' }">
             <div class="grab"></div>
@@ -4243,8 +4220,8 @@ window.__openBook = function (a, e) {
 };
 </script>
 <script type="module">
-    import * as Store from './js/store.js?v=202612301815';
-    import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202612301815';
+    import * as Store from './js/store.js?v=202611291110';
+    import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611291110';
     import { startAuth, logout as lineLogout, syncRichMenu, resetLoginGuard } from './js/auth.js?v=202612201145';
 
     // 舊程式還會呼叫到的 Firebase 名稱，留空殼避免出錯
@@ -6113,41 +6090,8 @@ const showFinanceAmount = ref(false);
 
 // 改用 squadFinance 內的 history 來排序給畫面渲染
 const sortedCashHistory = computed(() => { 
-    // 同一天的紀錄：後輸入的排在上面
-    return [...squadFinance.value.history].reverse().sort((a, b) => new Date(b.date) - new Date(a.date)); 
+    return [...squadFinance.value.history].sort((a, b) => new Date(b.date) - new Date(a.date)); 
 });
-// 新增 / 修改收支（管理員）
-const fundForm = ref(null);
-const fundSaving = ref(false);
-const openFundForm = (type, log) => {
-    if (log) fundForm.value = { id: log.id, type: log.income > 0 ? 'in' : 'out', amount: String(log.income > 0 ? log.income : log.expense || ''), item: log.item || '', date: String(log.date || '').slice(0, 10), note: log.note || '' };
-    else fundForm.value = { id: null, type, amount: '', item: '', date: getTodayStr(), note: '' };
-};
-const saveFundForm = async () => {
-    const f = fundForm.value; if (!f || fundSaving.value) return;
-    const amt = Math.round(Number(f.amount));
-    if (!(amt > 0)) return showAppAlert('error', '金額不對', '請輸入大於 0 的金額');
-    if (!String(f.item).trim()) return showAppAlert('error', '缺少項目', '請填寫這筆收支的項目');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date)) return showAppAlert('error', '缺少日期', '請選擇日期');
-    const data = { date: f.date, item: f.item, note: f.note, income: f.type === 'in' ? amt : 0, expense: f.type === 'out' ? amt : 0 };
-    fundSaving.value = true;
-    try {
-        if (f.id) await updateDoc(doc(db, 'finance', f.id), data);
-        else await addDoc(collection(db, 'finance'), { ...data, createdBy: loginUserName.value });
-        fundForm.value = null;
-        showAppAlert('success', '已儲存', `${f.type === 'in' ? '收入' : '支出'} ${formatNumber(amt)} 元：${String(f.item).trim()}`);
-    } catch (e) { showAppAlert('error', '儲存失敗', e.message); }
-    finally { fundSaving.value = false; }
-};
-const deleteFundEntry = () => {
-    const f = fundForm.value; if (!f?.id) return;
-    showAppConfirm('刪除這筆收支', `確定刪除「${f.item}」？刪除後無法復原，結餘會重新計算。`, async () => {
-        fundSaving.value = true;
-        try { await deleteDoc(doc(db, 'finance', f.id)); fundForm.value = null; }
-        catch (e) { showAppAlert('error', '刪除失敗', e.message); }
-        finally { fundSaving.value = false; }
-    });
-};
 
             // ── 個人與全隊協勤紀錄 ──
             const myAssistanceRecords = ref([]);
@@ -6435,9 +6379,10 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
             let currentBalance = 0;
 
             if (historyArray.length > 0) {
-                // 資料庫已按日期、輸入順序排好，最後一筆的餘額就是「目前結餘」
-                currentBalance = historyArray[historyArray.length - 1].balance || 0;
+                // 將資料以日期新到舊排序
                 historyArray.sort((a, b) => new Date(b.date) - new Date(a.date));
+                // 抓取最新一筆的餘額作為「目前結餘」
+                currentBalance = historyArray[0].balance || 0;
 
                 // 抓取最新紀錄的年份，作為「年度」的判斷標準 (例如 "2026")
                 const latestYear = historyArray[0].date.substring(0, 4);
@@ -9972,7 +9917,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
                  authLoading, splashHold, googleUser, isBoundGoogleUser, loginWithGoogle, bindAndLogin, unbindGoogleAccount, binding, lineProfileRef, squads, bindableMembers, bindForm, bindLoading, loadBindable, bootLine, retryLogin, isSuperAdmin, currentSquadName, currentSquadIdRef, switchSquad, myRole,adminEditSections,isAdminMemberMenuOpen, adminSelectedMember, openAdminMemberMenu,showFinanceAmount,
                 // 全域 UI 工具與搜尋
-                appAlert, appConfirm, showAppAlert, showAppConfirm, handleAddressInput, selectStreet, hideSuggestions, squadFinance, sortedCashHistory, fundForm, fundSaving, openFundForm, saveFundForm, deleteFundEntry, personalCaseCounts, isCaseDetailModalOpen, selectedCaseType, cdYear, cdMonth, cdNoteOnly, cdYears, cdYearList, cdMonthly, cdMax, cdRescued, cdShown, 
+                appAlert, appConfirm, showAppAlert, showAppConfirm, handleAddressInput, selectStreet, hideSuggestions, squadFinance, sortedCashHistory, personalCaseCounts, isCaseDetailModalOpen, selectedCaseType, cdYear, cdMonth, cdNoteOnly, cdYears, cdYearList, cdMonthly, cdMax, cdRescued, cdShown, 
     selectedCaseDetails, openCaseDetailModal, personalYearlyStats, toggleAdminStatus,isAddMemberModalOpen, newMemberForm, openAddMemberModal, submitAddMember,exportPaperFormatToExcel, exportShiftAssignmentToExcel, isExportModalOpen,
 isDeleteMemberConfirmOpen, memberToDelete, confirmDeleteMember, executeDeleteMember, toggleSuspendMember,showLoginPassword,isEmtRecordModalOpen, isLoadingMohw, mohwRecordData, openEmtRecordModal,
                 assistSearchQuery, assistFilterYear, assistFilterMonth, filteredAllAssistanceRecords, exportAssistanceToExcel
