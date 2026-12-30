@@ -14,6 +14,7 @@
     <meta property="og:title" content="救護義消協勤平台">
     <meta property="og:description" content="新北市救護義消：排班、協勤打卡、時數統計與救護手冊">
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="js/tour.js?v=202612301740"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -4183,6 +4184,7 @@
         <div class="me-hd"><span class="av"><img v-cloak v-if="meAvatar" :src="meAvatar" referrerpolicy="no-referrer" alt="" @error="meAvatarBad = true"><template v-cloak v-else>{{ userData.姓名?.charAt(0) }}</template></span><div><b>{{ userData.姓名 }}</b><small>{{ currentSquadName ? currentSquadName + '分隊' : '' }}・{{ userData['duty_title'] || '隊員' }}</small></div></div>
         <button v-cloak v-if="isAdmin" @click="meOpenConsole"><i class="fa-solid fa-satellite-dish"></i>隊員主控台<em class="go">›</em></button>
         <button v-cloak v-if="isAdmin" @click="meMenu = false; deckOpen = true"><i class="fa-solid fa-person-chalkboard"></i>會議簡報<em class="go">›</em></button>
+        <button @click="startTour()"><i class="fa-solid fa-graduation-cap"></i>新手教學<em class="go">›</em></button>
         <button @click="meMenu = false; openNewsModal()"><i class="fa-solid fa-bell"></i>最新消息<em v-cloak v-if="unreadCount > 0" class="bd">{{ unreadCount }}</em></button>
         <div v-cloak v-if="meNewTasks.length" class="me-nt"><button v-for="p in meNewTasks" :key="p.t.id" :style="{ '--c': p.c }" @click="meMenu = false; currPage = 'schedule'; goTask(p)"><span>{{ p.kind === 'duty' ? '公差' : '會議' }}</span><b>{{ p.t.title || p.t.name || '' }}</b><small>{{ String(p.t.date || '').slice(5).replace('-', '/') }}</small></button></div>
         <label v-cloak v-if="isSuperAdmin" class="me-row"><i class="fa-solid fa-right-left"></i>切換分隊
@@ -9091,6 +9093,36 @@ const goToConfirmStep = (onlyShift = false) => {
 
             // ===== 新版內頁 =====
             const schedView = ref('home'), assistView = ref('home'), rescueView = ref('home');
+            // ===== 新手教學（遊戲式導覽）=====
+            const startTour = () => {
+                if (!window.EmsTour) return;
+                meMenu.value = false;
+                const to = (p) => async () => { meMenu.value = false; currPage.value = p; if (p === 'dashboard') goDashHome(); if (p === 'schedule') schedView.value = 'home'; if (p === 'assistance') assistView.value = 'home'; if (p === 'rescue') rescueView.value = 'home'; await nextTick(); window.scrollTo(0, 0); };
+                const nav = (n) => 'nav .flex > :nth-child(' + n + ')';
+                const nm = (userData.value && userData.value['姓名']) || '';
+                window.EmsTour.start([
+                    { before: to('dashboard'), title: '嗨' + (nm ? '，' + nm : '') + '！我是小救 👋', text: '歡迎來到救護義消協勤平台！\n花 1 分鐘，我帶你走一遍常用的功能。', go: '開始導覽' },
+                    { sel: '.wallet', title: '你的電子卡夾', text: '協勤卡、志工榮譽卡、EMT 證照都在這。\n點卡片可以展開、切換，年度時數一眼看到。' },
+                    { sel: '.dash-home .fgrid', title: '常用功能', text: '案件統計、時數、資料查詢都在這一排，\n點圖示就能打開。' },
+                    { sel: '.hcases', title: '今年案件', text: '你今年各類案件的數量，點數字可以看明細。' },
+                    { before: to('schedule'), sel: nav(2), title: '排班', text: '點下方「排班」進到排班頁。' },
+                    { sel: ['.pg-green .pstats', '.pg-green .page-home'], title: '下一班提醒', text: '這裡會顯示你下一次的值班，不怕忘記。' },
+                    { sel: '.pg-green .page-home .fgrid', title: '班表與登記', text: '看班表、登記值班、公差和會議，都從這裡進去。' },
+                    { before: to('assistance'), sel: nav(4), title: '協勤', text: '出完勤記得來「協勤」填紀錄喔！' },
+                    { sel: ['.pg-blue .pcta', '.pg-blue .page-home'], title: '登錄今天的協勤', text: '按這顆大按鈕，一頁填完時間、案件和地點。' },
+                    { sel: '.pg-blue .page-home .fgrid', title: '紀錄與排名', text: '我的紀錄、全隊紀錄、時數排名，\n年底頒獎就是看這裡的數字！' },
+                    { before: to('rescue'), sel: ['.pg-red .ebooks', '.pg-red .page-home'], title: '救護', text: '救護技術手冊電子書，出勤前可以隨時翻。' },
+                    { sel: '.pg-red .psec', title: '隨身資料', text: '常用藥物、EMT 證照紀錄，到現場也查得到。' },
+                    { before: to('dashboard'), sel: '.nav-me', title: '你的選單', text: '點中間的頭像：最新消息、登出都在這。\n想再看一次教學，也是從這裡點「新手教學」。' },
+                    { title: '完成！🎉', text: '你已經會用協勤平台了！\n有問題隨時問分隊幹部，祝協勤順利、平安歸隊！' },
+                ], { onEnd: () => { currPage.value = 'dashboard'; goDashHome(); } });
+            };
+            let tourAuto = false;
+            watch(currPage, (p) => {
+                if (p !== 'dashboard' || tourAuto || !window.EmsTour || window.EmsTour.seen() || window !== window.top) return;
+                tourAuto = true;
+                setTimeout(() => { if (currPage.value === 'dashboard' && !document.querySelector('.tr-root')) startTour(); }, 1600);
+            });
             const TAB_TINT = { register: '#2563eb', overview: '#059669', duty_reg: '#e11d48', meeting: '#7c3aed', adminpush: '#475569',
                 new: '#2563eb', history: '#059669', admin_all: '#0891b2', admin_ranking: '#d97706', manual: '#059669', skill: '#ea580c', medication: '#dc2626' };
             const tabTint = (id) => TAB_TINT[id] || '#2563eb';
@@ -9879,7 +9911,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, bindBdText, bindBdParsed, bindBdLabel, bindBdFix, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                startTour, assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, bindBdText, bindBdParsed, bindBdLabel, bindBdFix, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,
