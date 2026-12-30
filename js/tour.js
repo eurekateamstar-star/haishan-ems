@@ -14,7 +14,7 @@
     '.tr-arrow.down{animation:trBobD .8s ease-in-out infinite}.tr-arrow.up{animation:trBobU .8s ease-in-out infinite}' +
     '@keyframes trBobD{50%{transform:translateY(10px)}}@keyframes trBobU{50%{transform:translateY(-10px) rotate(180deg)}}.tr-arrow.up{transform:rotate(180deg)}' +
     '.tr-card{position:absolute;left:50%;width:min(420px,calc(100vw - 24px));transform:translateX(-50%);transition:top .45s cubic-bezier(.2,.8,.2,1);display:flex;align-items:flex-end;gap:2px}' +
-    '.tr-mascot{flex:none;width:92px;height:112px;margin-bottom:-4px;animation:trMas 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}' +
+    '.tr-mascot{flex:none;width:96px;height:115px;margin-bottom:-4px;animation:trMas 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}' +
     '@keyframes trMas{50%{transform:translateY(-6px) rotate(-2deg)}}' +
     '.tr-bub{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#ffffff,#eef4ff);border:3px solid #1d4ed8;border-radius:20px;padding:12px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 -3px 0 rgba(29,78,216,.12)}' +
     '.tr-bub::before{content:"";position:absolute;left:-13px;bottom:22px;border:10px solid transparent;border-right:12px solid #1d4ed8}' +
@@ -31,25 +31,70 @@
     '@keyframes trFall{to{transform:translateY(110vh) rotate(720deg)}}' +
     '@media (prefers-reduced-motion:reduce){.tr-root *{animation:none!important;transition:none!important}}';
 
-  // 小救：原創救護義消吉祥物
-  var MASCOT = '<svg class="tr-mascot" viewBox="0 0 92 112" aria-hidden="true">' +
-    '<ellipse cx="46" cy="108" rx="26" ry="4" fill="rgba(0,0,0,.25)"/>' +
-    '<path d="M24 74c0-12 10-20 22-20s22 8 22 20v20c0 6-5 10-11 10H35c-6 0-11-4-11-10z" fill="#f97316"/>' +
-    '<path d="M24 84h44v7H24z" fill="#fde047"/><path d="M41 60h10v44H41z" fill="#fb923c" opacity=".6"/>' +
-    '<rect x="38" y="66" width="16" height="16" rx="3" fill="#fff"/><path d="M44 68h4v12h-4z M40 72h12v4H40z" fill="#dc2626"/>' +
-    '<path d="M18 76c-6 2-8 8-4 12l6 2" stroke="#f97316" stroke-width="8" stroke-linecap="round" fill="none"/>' +
-    '<path d="M74 74c8-6 10-14 8-20" stroke="#f97316" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="82" cy="52" r="6" fill="#ffe0c2"/>' +
-    '<circle cx="46" cy="36" r="25" fill="#ffe0c2"/>' +
-    '<path d="M22 32c0-16 11-25 24-25s24 9 24 25c-6-5-14-7-24-7s-18 2-24 7z" fill="#fff"/>' +
-    '<path d="M21 33c6-6 15-8 25-8s19 2 25 8l-2 4c-6-4-14-6-23-6s-17 2-23 6z" fill="#e2e8f0"/>' +
-    '<rect x="41" y="9" width="10" height="14" rx="2" fill="#dc2626"/><rect x="39" y="12" width="14" height="8" rx="2" fill="#dc2626"/>' +
-    '<ellipse cx="37" cy="42" rx="4" ry="5" fill="#1e293b"/><ellipse cx="55" cy="42" rx="4" ry="5" fill="#1e293b"/>' +
-    '<circle cx="38.5" cy="40" r="1.5" fill="#fff"/><circle cx="56.5" cy="40" r="1.5" fill="#fff"/>' +
-    '<ellipse cx="31" cy="50" rx="4" ry="2.5" fill="#fca5a5" opacity=".8"/><ellipse cx="61" cy="50" rx="4" ry="2.5" fill="#fca5a5" opacity=".8"/>' +
-    '<path d="M41 51q5 5 10 0" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+  // 吉祥物（四款原創，可用 localStorage ems_tour_mascot = a/b/c/d 切換）
+  var SVG0 = '<svg class="tr-mascot" viewBox="0 0 100 120" aria-hidden="true">';
+  var MASCOTS = {
+    // A 救護小隊員
+    a: { name: '小救', svg: SVG0 +
+      '<defs><radialGradient id="mA1" cx="40%" cy="35%"><stop offset="0" stop-color="#fff1e4"/><stop offset="1" stop-color="#ffd9bd"/></radialGradient><linearGradient id="mA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe4f0"/></linearGradient><linearGradient id="mA3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs>' +
+      '<ellipse cx="50" cy="115" rx="24" ry="4" fill="rgba(0,0,0,.22)"/>' +
+      '<path d="M30 88c0-11 9-18 20-18s20 7 20 18v14c0 6-4 10-10 10H40c-6 0-10-4-10-10z" fill="url(#mA3)"/>' +
+      '<rect x="30" y="94" width="40" height="5" fill="#fde047"/><path d="M44 72l6 7 6-7" fill="#fff"/>' +
+      '<rect x="43" y="82" width="14" height="10" rx="3" fill="#fff"/><path d="M48.5 83.5h3v7h-3z M46 85.5h8v3h-8z" fill="#ef4444"/>' +
+      '<path d="M31 84c-7 0-9 9-3 13" stroke="url(#mA3)" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="28" cy="97" r="4.5" fill="#ffe0c8"/>' +
+      '<path d="M69 82c8-4 11-12 9-19" stroke="url(#mA3)" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="78" cy="61" r="5" fill="#ffe0c8"/>' +
+      '<circle cx="50" cy="45" r="30" fill="url(#mA1)"/>' +
+      '<path d="M21 46c2-9 9-14 18-14 4 6 13 9 22 8 8 0 13-3 16-6 2 3 3 7 3 12-4-6-10-8-18-8-12 0-19 2-26 6-6 1-11 1-15 2z" fill="#4a2c1d"/>' +
+      '<path d="M18 40c0-18 14-30 32-30s32 12 32 30c-8-6-19-9-32-9s-24 3-32 9z" fill="url(#mA2)"/>' +
+      '<path d="M18 40c8-6 19-9 32-9s24 3 32 9l-1 4c-8-5-18-7-31-7s-23 2-31 7z" fill="#ef4444"/>' +
+      '<path d="M46 14h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#ef4444"/>' +
+      '<ellipse cx="39" cy="53" rx="5.2" ry="6.4" fill="#1e293b"/><ellipse cx="61" cy="53" rx="5.2" ry="6.4" fill="#1e293b"/>' +
+      '<circle cx="41" cy="50.5" r="2.2" fill="#fff"/><circle cx="63" cy="50.5" r="2.2" fill="#fff"/><circle cx="37.5" cy="55.5" r="1" fill="#fff"/><circle cx="59.5" cy="55.5" r="1" fill="#fff"/>' +
+      '<ellipse cx="30" cy="62" rx="5" ry="3" fill="#fda4af" opacity=".75"/><ellipse cx="70" cy="62" rx="5" ry="3" fill="#fda4af" opacity=".75"/>' +
+      '<path d="M44 63q6 6 12 0q-6 3-12 0z" fill="#be123c"/></svg>' },
+    // B 救護柴犬
+    b: { name: '阿柴', svg: SVG0 +
+      '<ellipse cx="50" cy="115" rx="24" ry="4" fill="rgba(0,0,0,.22)"/>' +
+      '<path d="M31 90c0-11 9-18 19-18s19 7 19 18v12c0 6-4 10-10 10H41c-6 0-10-4-10-10z" fill="#f59e42"/><path d="M40 82c3 3 17 3 20 0v24H40z" fill="#fff7ed"/>' +
+      '<path d="M34 76h32l-3 9H37z" fill="#ef4444"/><circle cx="50" cy="82" r="4" fill="#fbbf24" stroke="#b45309" stroke-width="1.2"/>' +
+      '<ellipse cx="34" cy="108" rx="6" ry="4" fill="#fff7ed"/><ellipse cx="66" cy="108" rx="6" ry="4" fill="#fff7ed"/>' +
+      '<path d="M20 34 26 10l16 16z" fill="#f59e42"/><path d="M25 28 27 16l8 9z" fill="#fde2c4"/><path d="M80 34 74 10 58 26z" fill="#f59e42"/><path d="M75 28 73 16l-8 9z" fill="#fde2c4"/>' +
+      '<ellipse cx="50" cy="46" rx="31" ry="28" fill="#f59e42"/>' +
+      '<path d="M27 56c4 12 13 17 23 17s19-5 23-17c-5-5-13-6-23-6s-18 1-23 6z" fill="#fff7ed"/>' +
+      '<ellipse cx="38" cy="45" rx="4.6" ry="5.6" fill="#1f1300"/><ellipse cx="62" cy="45" rx="4.6" ry="5.6" fill="#1f1300"/><circle cx="39.8" cy="43" r="1.8" fill="#fff"/><circle cx="63.8" cy="43" r="1.8" fill="#fff"/>' +
+      '<ellipse cx="33" cy="37" rx="3" ry="1.8" fill="#fff7ed"/><ellipse cx="67" cy="37" rx="3" ry="1.8" fill="#fff7ed"/>' +
+      '<ellipse cx="50" cy="56" rx="4.5" ry="3.2" fill="#1f1300"/><path d="M50 59v3m0 0q-4 4-7 0m7 0q4 4 7 0" stroke="#1f1300" stroke-width="1.8" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="29" cy="56" rx="4.5" ry="2.6" fill="#fda4af" opacity=".7"/><ellipse cx="71" cy="56" rx="4.5" ry="2.6" fill="#fda4af" opacity=".7"/>' +
+      '<path d="M34 22q16-10 32 0l-2 8q-14-6-28 0z" fill="#fff" stroke="#e2e8f0"/><path d="M47.5 18.5h5v3h3v5h-3v3h-5v-3h-3v-5h3z" fill="#ef4444"/></svg>' },
+    // C 救護車寶寶
+    c: { name: '嘟嘟', svg: SVG0 +
+      '<ellipse cx="50" cy="115" rx="34" ry="4" fill="rgba(0,0,0,.22)"/>' +
+      '<rect x="36" y="20" width="28" height="9" rx="4.5" fill="#1e293b"/><rect x="38" y="16" width="11" height="8" rx="4" fill="#ef4444"/><rect x="51" y="16" width="11" height="8" rx="4" fill="#3b82f6"/>' +
+      '<path d="M14 54c0-17 11-28 28-28h16c17 0 28 11 28 28v34c0 9-6 15-15 15H29c-9 0-15-6-15-15z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>' +
+      '<path d="M22 48c0-9 7-15 16-15h24c9 0 16 6 16 15v6H22z" fill="#bfdbfe"/><path d="M26 44c2-5 6-7 11-7h7l-10 17h-8z" fill="#fff" opacity=".6"/>' +
+      '<ellipse cx="38" cy="47" rx="5" ry="6" fill="#1e293b"/><ellipse cx="62" cy="47" rx="5" ry="6" fill="#1e293b"/><circle cx="40" cy="44.5" r="2" fill="#fff"/><circle cx="64" cy="44.5" r="2" fill="#fff"/>' +
+      '<rect x="14" y="66" width="72" height="9" fill="#ef4444"/><path d="M14 75h72v3H14z" fill="#fde047"/>' +
+      '<path d="M44 63q6 6 12 0" stroke="#1e293b" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="28" cy="58" rx="5" ry="3" fill="#fda4af" opacity=".8"/><ellipse cx="72" cy="58" rx="5" ry="3" fill="#fda4af" opacity=".8"/>' +
+      '<rect x="43" y="82" width="14" height="14" rx="3" fill="#ef4444"/><path d="M48.5 84h3v10h-3z M45 87.5h10v3H45z" fill="#fff"/>' +
+      '<circle cx="30" cy="104" r="9" fill="#1e293b"/><circle cx="30" cy="104" r="3.5" fill="#cbd5e1"/><circle cx="70" cy="104" r="9" fill="#1e293b"/><circle cx="70" cy="104" r="3.5" fill="#cbd5e1"/></svg>' },
+    // D 愛心小護士
+    d: { name: '小愛', svg: SVG0 +
+      '<defs><radialGradient id="mD1" cx="35%" cy="30%"><stop offset="0" stop-color="#fb7185"/><stop offset="1" stop-color="#e11d48"/></radialGradient></defs>' +
+      '<ellipse cx="50" cy="115" rx="22" ry="4" fill="rgba(0,0,0,.22)"/>' +
+      '<path d="M40 100v10M60 100v10" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="111" rx="6" ry="3.5" fill="#fff"/><ellipse cx="62" cy="111" rx="6" ry="3.5" fill="#fff"/>' +
+      '<path d="M50 104C22 86 10 70 10 52c0-14 10-24 23-24 8 0 14 4 17 10 3-6 9-10 17-10 13 0 23 10 23 24 0 18-12 34-40 52z" fill="url(#mD1)"/>' +
+      '<path d="M22 44c2-7 7-10 13-10" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".55" fill="none"/>' +
+      '<path d="M12 62c-8 2-9 10-4 14" stroke="#e11d48" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M88 60c8-5 9-13 6-19" stroke="#e11d48" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="94" cy="40" r="5" fill="#fff"/>' +
+      '<path d="M30 30q20-16 40 0l-3 8q-17-9-34 0z" fill="#fff" stroke="#fecdd3"/><path d="M47.5 22.5h5v4h4v5h-4v4h-5v-4h-4v-5h4z" fill="#e11d48"/>' +
+      '<ellipse cx="39" cy="58" rx="5" ry="6.2" fill="#1f1300"/><ellipse cx="61" cy="58" rx="5" ry="6.2" fill="#1f1300"/><circle cx="41" cy="55.5" r="2" fill="#fff"/><circle cx="63" cy="55.5" r="2" fill="#fff"/>' +
+      '<ellipse cx="30" cy="68" rx="5" ry="3" fill="#ffe4e6" opacity=".8"/><ellipse cx="70" cy="68" rx="5" ry="3" fill="#ffe4e6" opacity=".8"/>' +
+      '<path d="M44 69q6 6 12 0q-6 3-12 0z" fill="#7f1d1d"/></svg>' },
+  };
+  var pickMascot = function (k) { try { k = k || localStorage.getItem('ems_tour_mascot'); } catch (e) {} return MASCOTS[k] || MASCOTS.a; };
   var ARROW = '<svg viewBox="0 0 46 46"><path d="M23 44 4 22h12V2h14v20h12z" fill="#ef4444" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 
-  var root, hole, arrow, card, steps, idx, opts, typeT;
+  var root, hole, arrow, card, steps, idx, opts, typeT, M;
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function ensureCss() { if (document.getElementById('tr-css')) return; var s = el('style'); s.id = 'tr-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -88,7 +133,7 @@
       hole.classList.add('none'); arrow.style.display = 'none';
       card.style.top = Math.max(20, vh * 0.32) + 'px';
     }
-    card.querySelector('.tr-t').textContent = st.title || '';
+    card.querySelector('.tr-t').textContent = (st.title || '').replace('{name}', M.name);
     type(card.querySelector('.tr-x'), st.text || '');
     card.querySelector('.tr-dots').innerHTML = steps.map(function (_, k) { return '<i class="' + (k === i ? 'on' : '') + '"></i>'; }).join('');
     var last = i === steps.length - 1;
@@ -113,13 +158,15 @@
   var rT; function onResize() { clearTimeout(rT); rT = setTimeout(function () { if (root) show(idx); }, 200); }
 
   window.EmsTour = {
+    mascots: MASCOTS,
     seen: function () { try { return !!localStorage.getItem('ems_tour_v1'); } catch (e) { return true; } },
     start: function (s, o) {
       if (root) return; ensureCss(); steps = s; opts = o || {};
       root = el('div', 'tr-root'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '新手教學');
       root.appendChild(el('div', 'tr-block')); hole = el('div', 'tr-hole none'); root.appendChild(hole);
       arrow = el('div', 'tr-arrow', ARROW); arrow.style.display = 'none'; root.appendChild(arrow);
-      card = el('div', 'tr-card', MASCOT + '<div class="tr-bub"><span class="tr-name">小救</span><div class="tr-t"></div><div class="tr-x"></div><div class="tr-ft"><div class="tr-dots"></div><button class="tr-b tr-skip">跳過</button><button class="tr-b tr-prev">上一步</button><button class="tr-b tr-next">下一步</button></div></div>');
+      M = pickMascot(opts.mascot);
+      card = el('div', 'tr-card', M.svg + '<div class="tr-bub"><span class="tr-name">' + M.name + '</span><div class="tr-t"></div><div class="tr-x"></div><div class="tr-ft"><div class="tr-dots"></div><button class="tr-b tr-skip">跳過</button><button class="tr-b tr-prev">上一步</button><button class="tr-b tr-next">下一步</button></div></div>');
       root.appendChild(card); document.body.appendChild(root);
       card.querySelector('.tr-next').onclick = function () { if (idx >= steps.length - 1) end(true); else show(idx + 1); };
       card.querySelector('.tr-prev').onclick = function () { if (idx > 0) show(idx - 1); };

@@ -14,7 +14,7 @@
     <meta property="og:title" content="救護義消協勤平台">
     <meta property="og:description" content="新北市救護義消：排班、協勤打卡、時數統計與救護手冊">
     <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
-    <script src="js/tour.js?v=202612301740"></script>
+    <script src="js/tour.js?v=202612301800"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -9101,7 +9101,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 const nav = (n) => 'nav .flex > :nth-child(' + n + ')';
                 const nm = (userData.value && userData.value['姓名']) || '';
                 window.EmsTour.start([
-                    { before: to('dashboard'), title: '嗨' + (nm ? '，' + nm : '') + '！我是小救 👋', text: '歡迎來到救護義消協勤平台！\n花 1 分鐘，我帶你走一遍常用的功能。', go: '開始導覽' },
+                    { before: to('dashboard'), title: '嗨' + (nm ? '，' + nm : '') + '！我是{name} 👋', text: '歡迎來到救護義消協勤平台！\n花 1 分鐘，我帶你走一遍常用的功能。', go: '開始導覽' },
                     { sel: '.wallet', title: '你的電子卡夾', text: '協勤卡、志工榮譽卡、EMT 證照都在這。\n點卡片可以展開、切換，年度時數一眼看到。' },
                     { sel: '.dash-home .fgrid', title: '常用功能', text: '案件統計、時數、資料查詢都在這一排，\n點圖示就能打開。' },
                     { sel: '.hcases', title: '今年案件', text: '你今年各類案件的數量，點數字可以看明細。' },
