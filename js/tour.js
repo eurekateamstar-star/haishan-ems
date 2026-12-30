@@ -15,7 +15,7 @@
     '@keyframes trBobD{50%{transform:translateY(10px)}}@keyframes trBobU{50%{transform:translateY(-10px) rotate(180deg)}}.tr-arrow.up{transform:rotate(180deg)}' +
     '.tr-card{position:absolute;left:50%;width:min(420px,calc(100vw - 24px));transform:translateX(-50%);transition:top .45s cubic-bezier(.2,.8,.2,1);display:flex;align-items:flex-end;gap:2px}' +
     '.tr-mascot{flex:none;width:96px;height:115px;margin-bottom:-4px;animation:trMas 2.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}' +
-    '.tr-img{width:108px;height:117px;object-fit:cover;border-radius:20px;border:3px solid #fff;background:#151313;margin-bottom:6px;margin-right:8px}' +
+    '.tr-img{position:relative;z-index:0;width:140px;height:124px;object-fit:contain;margin:0 -16px -8px -10px;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 8px 10px rgba(0,0,0,.45))}.tr-bub{z-index:1}' +
     '@keyframes trMas{50%{transform:translateY(-6px) rotate(-2deg)}}' +
     '.tr-bub{position:relative;flex:1;min-width:0;background:linear-gradient(180deg,#ffffff,#eef4ff);border:3px solid #1d4ed8;border-radius:20px;padding:12px 14px 10px;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 -3px 0 rgba(29,78,216,.12)}' +
     '.tr-bub::before{content:"";position:absolute;left:-13px;bottom:22px;border:10px solid transparent;border-right:12px solid #1d4ed8}' +
@@ -93,7 +93,7 @@
       '<path d="M44 69q6 6 12 0q-6 3-12 0z" fill="#7f1d1d"/></svg>' },
   };
   // 海山分隊自己的圖（預設）
-  MASCOTS.h = { name: '海山救護', svg: '<img class="tr-mascot tr-img" src="img/tour-mascot.jpg?v=1" alt="">' };
+  MASCOTS.h = { name: '海山救護', svg: '<img class="tr-mascot tr-img" src="img/tour-mascot.webp?v=2" alt="">' };
   var pickMascot = function (k) { try { k = k || localStorage.getItem('ems_tour_mascot'); } catch (e) {} return MASCOTS[k] || MASCOTS.h; };
   var ARROW = '<svg viewBox="0 0 46 46"><path d="M23 44 4 22h12V2h14v20h12z" fill="#ef4444" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 
