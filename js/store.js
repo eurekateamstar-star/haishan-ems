@@ -11,7 +11,7 @@
 //   meeting_tasks:      ↔ tasks(kind = duty / meeting)
 //   registrations:      taskId↔task_id, userName↔member_id
 //   assistance_records: userName↔member_id, cases[]↔assistance_cases（寫入走 save_assistance）
-//   finance/squad_fund: ↔ fund_entries（唯讀，產生 cash_history）
+//   finance/squad_fund: ↔ fund_entries（讀取時產生 cash_history；finance 集合的 add/update/delete 寫 fund_entries）
 // =====================================================================
 
 let sb = null;          // Supabase client
@@ -327,6 +327,16 @@ async function updateWithExtra(table, id, data, cols) {
   if (Object.keys(row).length) check(await sb.from(table).update(row).eq('id', id));
 }
 
+const fundRow = (d) => {
+  const row = {};
+  if ('date' in d) row.date = d.date;
+  if ('item' in d) row.item = String(d.item || '').trim();
+  if ('income' in d) row.income = Math.max(0, Math.round(Number(d.income) || 0));
+  if ('expense' in d) row.expense = Math.max(0, Math.round(Number(d.expense) || 0));
+  if ('note' in d) row.note = String(d.note || '').trim() || null;
+  return row;
+};
+
 export async function addDoc(ref, data) {
   if (globalThis.__viewAs) throw new Error('目前是「檢視隊員畫面」模式（唯讀），請先按「回到自己」再修改資料');
   let id;
@@ -351,6 +361,10 @@ export async function addDoc(ref, data) {
       break;
     }
     case 'assistance_records': id = await writeAssistance(null, data); break;
+    case 'finance':
+      id = check(await sb.from('fund_entries').insert({ squad_id: squadId, created_by: memberIdByName(data.createdBy),
+        ...fundRow(data) }).select('id').single()).id;
+      break;
     case 'members': {
       const row = await memberPatch(data, null);
       id = check(await withoutMissingId(row, (r) => sb.from('members').insert({ squad_id: squadId, ...r }).select('id').single())).id;
@@ -384,6 +398,7 @@ export async function updateDoc(ref, data) {
     case 'official_tasks': case 'meeting_tasks': await updateWithExtra('tasks', ref.id, data, TASK_COLS); break;
     case 'registrations': await updateWithExtra('registrations', ref.id, data, REG_COLS); break;
     case 'assistance_records': await writeAssistance(ref.id, data); break;
+    case 'finance': check(await sb.from('fund_entries').update(fundRow(data)).eq('id', ref.id).eq('squad_id', squadId)); break;
     default: throw new Error('新系統不支援修改：' + ref.name);
   }
   await refresh(ref.name);
@@ -392,7 +407,7 @@ export async function updateDoc(ref, data) {
 export async function deleteDoc(ref) {
   if (globalThis.__viewAs) throw new Error('目前是「檢視隊員畫面」模式（唯讀），請先按「回到自己」再修改資料');
   const table = { members: 'members', shifts: 'shifts', official_tasks: 'tasks', meeting_tasks: 'tasks',
-    registrations: 'registrations', assistance_records: 'assistance_records' }[ref.name];
+    registrations: 'registrations', assistance_records: 'assistance_records', finance: 'fund_entries' }[ref.name];
   if (!table) throw new Error('新系統不支援刪除：' + ref.name);
   check(await sb.from(table).delete().eq('id', ref.id));
   await refresh(ref.name);
