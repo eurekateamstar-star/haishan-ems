@@ -94,7 +94,7 @@
   };
   // 海山分隊自己的圖（預設）
   MASCOTS.h = { name: '海山救護', svg: '<img class="tr-mascot tr-img" src="img/tour-mascot.webp?v=3" alt="">' };
-  var pickMascot = function (k) { try { k = k || localStorage.getItem('ems_tour_mascot'); } catch (e) {} return MASCOTS[k] || MASCOTS.h; };
+  var pickMascot = function (k) { try { k = k || localStorage.getItem('ems_tour_mascot'); } catch (e) {} return MASCOTS[k] || MASCOTS.c; };
   var ARROW = '<svg viewBox="0 0 46 46"><path d="M23 44 4 22h12V2h14v20h12z" fill="#ef4444" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 
   var root, hole, arrow, card, steps, idx, opts, typeT, M;
