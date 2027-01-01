@@ -4620,7 +4620,9 @@ const extractInfo = (body, type) => {
             const ncTitle = (n) => String(n.title || '').replace(/^[🚨📣📅]\s*/u, '').replace(/^(缺額募集|新公差|新會議)：/, '').replace('海山救護義消 — ', '').replace('發佈', '');
             const ncAgo = (n) => { const t = n.msgTime; if (!t) return n.date || ''; const m = Math.floor((Date.now() - t) / 60000); if (m < 2) return '剛剛'; if (m < 60) return m + ' 分鐘前'; const h = Math.floor(m / 60); if (h < 24) return h + ' 小時前'; return Math.floor(h / 24) + ' 天前'; };
             const ncOpen = (n) => { if (n.taskId) { closeNewsModal(); currPage.value = 'schedule'; nextTick(() => goTask({ t: { id: n.taskId }, kind: n.kind })); } else openNewsDetail(n); };
+            let newsAfterTour = false; // 新手教學進行中，最新消息等教學結束再開
             const openNewsModal = () => {
+                if (document.querySelector('.tr-root')) { newsAfterTour = true; return; }
                 ncFresh.value = new Set(newsList.value.filter((n) => !n.isRead).map((n) => n.id));
                 isNewsModalOpen.value = true;
                 if (newsList.value.length > 0) {
@@ -9157,6 +9159,7 @@ const goToConfirmStep = (onlyShift = false) => {
             const startTour = () => {
                 if (!window.EmsTour) return;
                 meMenu.value = false;
+                if (isNewsModalOpen.value) { isNewsModalOpen.value = false; newsAfterTour = true; }
                 const to = (p) => async () => { meMenu.value = false; currPage.value = p; if (p === 'dashboard') goDashHome(); if (p === 'schedule') schedView.value = 'home'; if (p === 'assistance') assistView.value = 'home'; if (p === 'rescue') rescueView.value = 'home'; await nextTick(); window.scrollTo(0, 0); };
                 const nav = (n) => 'nav .flex > :nth-child(' + n + ')';
                 const nm = (userData.value && userData.value['姓名']) || '';
@@ -9175,7 +9178,7 @@ const goToConfirmStep = (onlyShift = false) => {
                     { sel: '.pg-red .psec', title: '隨身資料', text: '常用藥物、EMT 證照紀錄，到現場也查得到。' },
                     { before: to('dashboard'), sel: '.nav-me', title: '你的選單', text: '點中間的頭像：最新消息、登出都在這。\n想再看一次教學，也是從這裡點「新手教學」。' },
                     { title: '完成！🎉', text: '你已經會用協勤平台了！\n有問題隨時問分隊幹部，祝協勤順利、平安歸隊！' },
-                ], { onEnd: () => { currPage.value = 'dashboard'; goDashHome(); } });
+                ], { onEnd: () => { currPage.value = 'dashboard'; goDashHome(); if (newsAfterTour) { newsAfterTour = false; setTimeout(openNewsModal, 500); } } });
             };
             let tourAuto = false;
             watch(currPage, (p) => {
