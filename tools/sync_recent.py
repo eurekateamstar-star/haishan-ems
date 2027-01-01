@@ -9,7 +9,7 @@
   再用舊平台的資料整段重建，兩邊會一模一樣。
 - 切換日（含）以後：舊平台先排好的班、先開好的公差會議與報名、零用金，只補新系統還沒有的，
   新系統已經有的（例如切換後有人在新系統登記的）都不會被刪、也不會重複。
-- 隊員：用「分隊 + 姓名」比對，新的就新增，已存在就更新時數、獎章等資料（不動 LINE 綁定與系統管理員）。
+- 隊員：用「分隊 + 姓名」比對，新的就新增；已存在的只更新公差次數（取較大的），小隊、職稱、停勤等新系統的設定都不動。
 
 產生的 SQL 貼到 Supabase SQL Editor 執行，整份在同一個交易裡：成功就全部寫入，失敗就全部不寫。
 同一份匯出檔重複執行，結果一樣。
@@ -135,13 +135,9 @@ for order, m in enumerate(data.get('members', [])):
         f"{q(role)}, {'true' if m.get('is_suspended') is True else 'false'}, {q(norm_date(m.get('join_date')))}, "
         f"{q(m.get('emt_level'))}, {q(norm_date(m.get('emt_expiry')))}, {q(norm_date(m.get('honor_expiry')))}, "
         f"{num(m.get('duty_count'))}, {qj(medals)}, {qj(hist)}, {order + 1}, {qj(extra)}) "
-        'on conflict (squad_id, name) do update set birthday = coalesce(excluded.birthday, members.birthday), '
-        'duty_group = excluded.duty_group, duty_title = excluded.duty_title, '
-        "role = case when members.role = 'super_admin' then members.role else excluded.role end, "
-        'is_suspended = excluded.is_suspended, join_date = excluded.join_date, emt_level = excluded.emt_level, '
-        'emt_expiry = excluded.emt_expiry, honor_expiry = excluded.honor_expiry, duty_count = excluded.duty_count, '
-        'medals = excluded.medals, historic_hours = excluded.historic_hours, '
-        'extra = members.extra || excluded.extra;')
+        # 已在新系統的隊員：小隊、職稱、停勤、權限、生日等以新系統為準（可能已在新系統調整過），
+        # 只更新舊平台累積的公差次數
+        'on conflict (squad_id, name) do update set duty_count = greatest(members.duty_count, excluded.duty_count);')
     stats['隊員'] += 1
 
 

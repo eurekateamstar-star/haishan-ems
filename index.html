@@ -6587,7 +6587,7 @@ onSnapshot(doc(db, "finance", "squad_fund"), (docSnap) => {
 
             const filterByGroup = (g) => {
                 return members.value
-                    .filter(m => m.duty_group === g)
+                    .filter(m => m.duty_group === g && !m.is_suspended) // 停勤的人不列入公差名單（跟組織圖一致）
                     .sort((a, b) => getTitleWeight(a.duty_title) - getTitleWeight(b.duty_title));
             };
             const getGroupTotal = (g) => filterByGroup(g).reduce((s,m) => s+(Number(m.duty_count)||0), 0);
