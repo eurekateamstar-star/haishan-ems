@@ -155,14 +155,14 @@
   function end(done) {
     clearTimeout(typeT); window.removeEventListener('resize', onResize);
     if (root) root.remove(); root = null;
-    try { localStorage.setItem('ems_tour_v1', done ? 'done' : 'skip'); } catch (e) {}
+    try { localStorage.setItem('ems_tour_v2', done ? 'done' : 'skip'); } catch (e) {}
     if (opts && opts.onEnd) try { opts.onEnd(done); } catch (e) {}
   }
   var rT; function onResize() { clearTimeout(rT); rT = setTimeout(function () { if (root) show(idx); }, 200); }
 
   window.EmsTour = {
     mascots: MASCOTS,
-    seen: function () { try { return !!localStorage.getItem('ems_tour_v1'); } catch (e) { return true; } },
+    seen: function () { try { return !!localStorage.getItem('ems_tour_v2'); } catch (e) { return true; } },
     start: function (s, o) {
       if (root) return; ensureCss(); steps = s; opts = o || {};
       root = el('div', 'tr-root'); root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', '新手教學');
