@@ -785,6 +785,13 @@
         .hy-hero .mk u{text-decoration:none;width:16px;height:16px;border-radius:8px;background:#fff;border:2px solid #cbd5e1;box-sizing:border-box;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center}
         .hy-hero .mk.on u{background:#f59e0b;border-color:#f59e0b}
         .hy-hero .mk small{font-family:Inter,sans-serif;font-size:10px;font-weight:800;margin-top:3px;opacity:.6}.hy-hero .mk.on small{opacity:1}.hy-hero .mk small.n{margin-top:0;font-family:'Noto Sans TC',sans-serif;font-size:8px;white-space:nowrap}
+        .hy-t[role=button]{cursor:pointer;transition:transform .12s}.hy-t[role=button]:active{transform:scale(.96)}
+        .hyd .hyd-top{display:flex;flex-direction:column;align-items:center;padding:4px 0 14px}.hyd .hyd-top>div{display:flex;align-items:baseline;gap:6px}.hyd .hyd-top b{font-family:Inter,sans-serif;font-size:48px;font-weight:900;color:#6d28d9;line-height:1}.hyd .hyd-top span{font-size:15px;font-weight:900;color:#7c3aed}.hyd .hyd-top small{font-size:12px;font-weight:800;color:#64748b;margin-top:6px}
+        .hyd-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.hyd-k>div{background:#f5f3ff;border-radius:14px;padding:10px 4px;text-align:center}.hyd-k b{display:block;font-family:Inter,sans-serif;font-size:22px;font-weight:900;color:#4c1d95}.hyd-k small{font-size:11px;font-weight:800;color:#7c3aed}
+        .hyd-h{display:flex;align-items:baseline;font-size:13px;font-weight:900;color:#0f172a;margin:2px 0 8px}.hyd-h small{margin-left:auto;font-size:11px;color:#94a3b8}
+        .hyd-m{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:120px;margin-bottom:16px}.hyd-m>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}.hyd-m em{font-style:normal;font-family:Inter,sans-serif;font-size:9px;font-weight:800;color:#64748b;white-space:nowrap}.hyd-m i{width:100%;max-width:18px;border-radius:5px 5px 2px 2px;background:#c4b5fd;margin:2px 0 4px}.hyd-m .top i{background:#7c3aed}.hyd-m .top em{color:#6d28d9}.hyd-m small{font-size:10px;font-weight:800;color:#94a3b8}
+        .hyd-t>div{display:grid;grid-template-columns:76px 1fr 30px;align-items:center;gap:8px;margin-bottom:7px}.hyd-t span{font-size:12.5px;font-weight:800;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hyd-t i{height:9px;background:#f1f5f9;border-radius:5px;overflow:hidden}.hyd-t u{display:block;height:100%;background:#a78bfa;border-radius:5px}.hyd-t b{font-family:Inter,sans-serif;font-size:13px;font-weight:900;color:#4c1d95;text-align:right}
+        .hyd-old{background:#f8fafc;border-radius:14px;padding:14px;font-size:13px;font-weight:700;color:#64748b;line-height:1.6;text-align:center;margin-bottom:6px}
         .hy-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px;margin-top:4px}
         .hy-t{position:relative;border-radius:16px;padding:10px;background:#fff;border:1px solid #eef0f3;--bar:#a78bfa}
         .hy-t .y{display:flex;align-items:center;font-size:11px;font-weight:900;color:#64748b}.hy-t .y span{margin-left:auto}.hy-t .y .c{font-size:9px;color:#1d4ed8}
@@ -1469,7 +1476,7 @@
                                     <div class="bar"><i :style="{ width: Math.min(hyTotal / hyTop * 100, 100) + '%' }"></i><span v-for="m in hyMarks" :key="m[0]" class="mk" :class="{ on: hyTotal >= m[0] }" :style="{ left: (m[0] / hyTop * 100) + '%' }"><u>{{ hyTotal >= m[0] ? '✓' : '' }}</u><small>{{ m[0] }}</small><small class="n">{{ m[1] }}</small></span></div>
                                 </section>
                                 <div class="hy-grid">
-                                    <div v-for="t in hyYears" :key="t.year" class="hy-t" :class="{ best: t.year === hyBest, now: t.isCurrent, ms: hyReach[t.year] && t.year !== hyBest }">
+                                    <div v-for="t in hyYears" :key="t.year" class="hy-t" :class="{ best: t.year === hyBest, now: t.isCurrent, ms: hyReach[t.year] && t.year !== hyBest }" role="button" @click="hySel = t.year">
                                         <span v-cloak v-if="hyReach[t.year]" class="tag">🏅 {{ hyReach[t.year] }}</span>
                                         <div class="y">{{ t.year }} 年<span v-cloak v-if="t.year === hyBest">👑</span><span v-cloak v-else-if="t.isCurrent" class="c">今年</span></div>
                                         <b>{{ t.h }}</b>
@@ -1477,7 +1484,7 @@
                                         <div class="cu">累積 {{ hyCum[t.year] }}</div>
                                     </div>
                                 </div>
-                                <div class="hy-ft">👑 最高那年・🏅 累積時數達到獎章門檻那年・0 小時的年度不顯示</div>
+                                <div class="hy-ft">點年度可看那一年的統計・👑 最高那年・🏅 累積時數達到獎章門檻那年・0 小時的年度不顯示</div>
                             </div>
                         </template>
                         <template v-cloak v-if="i === 4">
@@ -4074,6 +4081,24 @@
         </div>
     </div>
 
+    <div v-cloak v-if="hyDetail" class="rsheet-bg" @click.self="hySel = null">
+        <div class="rsheet hyd">
+            <div class="grab"></div>
+            <div class="sh">{{ hyDetail.year }} 年服務統計<button @click="hySel = null" aria-label="關閉"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="hyd-top"><div><b>{{ hyDetail.h }}</b><span>小時</span></div><small>累積 {{ hyDetail.cum }} 小時<template v-if="hyDetail.rank"> ・ 分隊第 {{ hyDetail.rank }} 名（共 {{ hyDetail.of }} 人）</template></small></div>
+            <template v-if="hyDetail.hasRec">
+                <div class="hyd-k"><div><b>{{ hyDetail.n }}</b><small>協勤次數</small></div><div><b>{{ hyDetail.c }}</b><small>救護案件</small></div><div><b>{{ hyDetail.rescued }}</b><small>救出人數</small></div></div>
+                <div class="hyd-h">每月時數<small v-if="hyDetail.best">最多 {{ hyDetail.best }} 月</small></div>
+                <div class="hyd-m"><div v-for="m in hyDetail.months" :key="m.m" :class="{ top: m.m === hyDetail.best }"><em>{{ m.v || '' }}</em><i :style="{ height: Math.max(m.p, m.v ? 4 : 0) + '%' }"></i><small>{{ m.m }}</small></div></div>
+                <template v-if="hyDetail.types.length">
+                    <div class="hyd-h">案件類型</div>
+                    <div class="hyd-t"><div v-for="t in hyDetail.types" :key="t[0]"><span>{{ t[0] }}</span><i><u :style="{ width: (t[1] / hyDetail.types[0][1] * 100) + '%' }"></u></i><b>{{ t[1] }}</b></div></div>
+                </template>
+            </template>
+            <div v-else class="hyd-old">這一年是舊系統的資料，只留下全年總時數，沒有每月和案件的明細。</div>
+        </div>
+    </div>
+
     <div v-cloak v-if="regSheet" class="rsheet-bg" @click.self="regSheet = null">
         <div class="rsheet" :style="{ '--c': regSheet === 'duty' ? '#e11d48' : '#7c3aed' }">
             <div class="grab"></div>
@@ -4220,8 +4245,8 @@ window.__openBook = function (a, e) {
 };
 </script>
 <script type="module">
-    import * as Store from './js/store.js?v=202611291110';
-    import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202611291110';
+    import * as Store from './js/store.js?v=202701012110';
+    import { db, collection, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc } from './js/store.js?v=202701012110';
     import { startAuth, logout as lineLogout, syncRichMenu, resetLoginGuard } from './js/auth.js?v=202612201145';
 
     // 舊程式還會呼叫到的 Firebase 名稱，留空殼避免出錯
@@ -6037,6 +6062,30 @@ const openEmtRecordModal = () => {
             });
 
             // 🌟 產生給畫面渲染用的歷年時數清單
+            // 每人每年（西元）的協勤時數，從協勤紀錄算
+            const recHrs = (a, b) => { if (!a || !b || !String(a).includes(':') || !String(b).includes(':')) return 0; const [h1, m1] = String(a).split(':').map(Number), [h2, m2] = String(b).split(':').map(Number); return ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60; };
+            const yearRecHours = computed(() => { const o = {}; (allAssistanceRecords.value || []).forEach((r) => { if (!r.date || !r.userName) return; const k = r.userName + '|' + String(r.date).slice(0, 4); o[k] = (o[k] || 0) + recHrs(r.shiftStart, r.shiftEnd); }); return o; });
+            // 點年度方塊：看那一年的時數與統計
+            const hySel = ref(null);
+            const hyDetail = computed(() => {
+                const y = hySel.value, me = userData.value?.姓名; if (!y || !me) return null;
+                const G = String(y + 1911), t = hyYears.value.find((x) => x.year === y) || { h: 0 };
+                const months = Array(12).fill(0), types = {}, days = new Set(); let n = 0, c = 0, rescued = 0;
+                (allAssistanceRecords.value || []).forEach((r) => {
+                    if (r.userName !== me || String(r.date || '').slice(0, 4) !== G) return;
+                    const h = recHrs(r.shiftStart, r.shiftEnd); months[Number(String(r.date).slice(5, 7)) - 1] += h; n++; days.add(r.date);
+                    const cs = r.cases && r.cases.length ? r.cases : (r.caseType ? [r] : []);
+                    cs.forEach((x) => { c++; rescued += Number(x.rescuedCount) || 0; const k = String(x.caseType || '其他').replace(/^PUA[:：]\s*/i, ''); types[k] = (types[k] || 0) + 1; });
+                });
+                const r1 = (v) => Math.round(v * 10) / 10;
+                const hasRec = n > 0;
+                let rank = 0, of = 0;
+                if (hasRec) { const all = members.value.map((m) => yearRecHours.value[m.姓名 + '|' + G] || 0).filter((v) => v > 0).sort((a, b) => b - a); of = all.length; rank = all.findIndex((v) => v <= (yearRecHours.value[me + '|' + G] || 0)) + 1; }
+                const mx = Math.max(...months, 0);
+                return { year: y, h: t.h, hasRec, n, days: days.size, c, rescued, rank, of, cum: hyCum.value[y] || 0,
+                    months: months.map((v, i) => ({ m: i + 1, v: r1(v), p: mx ? v / mx * 100 : 0 })),
+                    best: mx ? months.indexOf(mx) + 1 : 0, types: Object.entries(types).sort((a, b) => b[1] - a[1]) };
+            });
             const yearlyHistoryList = computed(() => {
                 if (!userData.value) return [];
                 const list = [];
@@ -6049,7 +6098,8 @@ const openEmtRecordModal = () => {
                     if (isCurrentYear) {
                         hours = dynamicMemberHours.value[userData.value.姓名]?.total || 0;
                     } else {
-                        hours = Number(userData.value['hist_' + y]) || 0;
+                        // 舊系統留下的年度總時數；沒有的年度（例如切換系統那年）改用協勤紀錄計算
+                        hours = Number(userData.value['hist_' + y]) || yearRecHours.value[userData.value.姓名 + '|' + (y + 1911)] || 0;
                     }
 
                     list.push({
@@ -9911,7 +9961,7 @@ const goToConfirmStep = (onlyShift = false) => {
                 openAdminDeleteActivity, adminDeleteableActivities, confirmAdminDeleteAct, executeAdminDeleteAct,isMemberHistoryModalOpen, selectedDutyMember, openMemberDutyHistory, selectedMemberDutyHistory,
                 
                 // 協勤專屬
-                startTour, assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, bindBdText, bindBdParsed, bindBdLabel, bindBdFix, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
+                startTour, assistanceStep, assistanceForm, afTried, afConfirm, afHours, idShow, impFile, imp, impBusy, impDone, impPick, impLoad, impRun, viewAsReal, cmPick, viewAs, viewAsExit, ncFresh, ncToday, ncTag, ncIcon, ncColor, ncTitle, ncAgo, ncOpen, meNewTasks, meNewCount, meSeeTasks, cmQuery, cmTabs, cmList, cmCopyBind, csClosed, csToggle, csTotal, csGroups, mdItems, hySel, hyDetail, hyYears, hyTotal, hyAvg, hyMax, hyBest, hyCum, hyTop, hyMarks, hyNextM, hyReach, hrNowM, hrClosed, hrSub, hrToggle, hrMode, hrMonths, hrGroups, hrTxt, hrCls, hrBg, dtColor, dtNext, dtIsPick, dtTree, conView, orgTree, orgEdit, orgNextName, orgAddSquad, orgDelSquad, orgDrag, orgHover, orgMove, orgSaving, orgStart, orgClick, orgSave, yp, ypPick, ypSaving, ypYears, ypOpen, ypDone, ovEditMedal, ovMedalBy, OV_GROUPS, ovMedalCols, ovMedalVal, ovMembers, ovCertFilter, ovMedals, ovMedalPeople, ovCerts, ovHours, ovHoursMax, meMenu, bindNeedId, bindBdText, bindBdParsed, bindBdLabel, bindBdFix, meAvatar, meAvatarBad, meOpenConsole, mePrevPage, MEM_TABS, memTab, memSecret, memSecretErr, memOpen, memLeft, memHistKeys, memHistTotal, memHistPct, memSave, afEditId, afEditOwner, afEditRecord, afCancelEdit, allAssistByMonth, rtColor, rtCases, myAssistByMonth, AF_ALL_DIST, AF_ACTS, afAct, rtActColor, afCaseBad, afAddCase, afDraft, afEditIdx, afStep, afOpen, afTime, afNext, AF_SX, AF_TX, afTopTypes, afOtherTypes, afPickType, afTopPlaces, AF_MAIN_DIST, afOtherDists, afDistMore, afSmart, afPickRoad, afAppend, AF_DOOR, afAddr, afStSug, afComposeAddr, afSetAddr, afClearDoor, afAddrSug, afTopStreets, afQaOpen, afQa, afQaText, afMined, afToggle, afQaDone, afSubmit, afDoSubmit, goToAddCase, addCase, removeCase, goToConfirmStep, submitAssistanceToFirebase, myAssistSearchQuery, myAssistFilterYear, myAssistFilterMonth, filteredMyAssistanceRecords,
                 isAssistTimeModalOpen, assistTempStart, assistTempEnd, openAssistTimeModal, selectAssistHour, resetAssistTimeSelection, confirmAssistTime, isAssistHourDisabled,
                 activeAssistTab, visibleAssistTabs, assistSlider, assistTabsScrollRef, scrollToAssistTab, onAssistSliderScroll, dynamicMemberHours,displayEmtExpiry,exportPaymentRequestToExcel,
                 myAssistanceRecords, allAssistanceRecords, isAssistEditModalOpen, editingAssistRecord, openAssistEditModal, submitAssistEdit, deleteAssistRecord, handleTimeInput,

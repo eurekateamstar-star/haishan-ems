@@ -58,6 +58,17 @@ const memberName = (id) => membersRows.find((m) => m.id === id)?.name || '';
 const memberIdByName = (name) => membersRows.find((m) => m.name === name)?.id || null;
 const check = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
 
+// Supabase 每次最多回傳 1000 筆；資料多的表要分頁讀完
+const PAGE = 1000;
+async function fetchAll(make) {
+  const out = [];
+  for (let from = 0; ; from += PAGE) {
+    const rows = check(await make().range(from, from + PAGE - 1));
+    out.push(...rows);
+    if (rows.length < PAGE) return out;
+  }
+}
+
 function memberToDoc(r) {
   const d = {
     姓名: r.name, squad_id: r.squad_id, duty_group: r.duty_group || '', duty_title: r.duty_title || '隊員',
@@ -91,7 +102,7 @@ const LOADERS = {
     return data.filter((r) => r.status === 'ok').map((r) => ({ id: memberName(r.member_id), data: { basic_info: r.basic_info || {}, training_data: r.training_data || [], extend_data: r.extend_data || [], fetched_at: r.fetched_at } })).filter((i) => i.id);
   },
   async shifts() {
-    const rows = check(await sb.from('shifts').select('*').eq('squad_id', squadId));
+    const rows = await fetchAll(() => sb.from('shifts').select('*').eq('squad_id', squadId).order('id'));
     await membersReady;
     return rows.map((r) => ({ id: r.id, data: {
       name: memberName(r.member_id), start: r.start_hour, end: r.end_hour, date: r.date, timestamp: r.created_at, ...(r.extra || {}) } }));
@@ -99,7 +110,7 @@ const LOADERS = {
   async official_tasks() { return loadTasks('duty'); },
   async meeting_tasks() { return loadTasks('meeting'); },
   async registrations() {
-    const rows = check(await sb.from('registrations').select('*, tasks!inner(squad_id, kind)').eq('tasks.squad_id', squadId));
+    const rows = await fetchAll(() => sb.from('registrations').select('*, tasks!inner(squad_id, kind)').eq('tasks.squad_id', squadId).order('id'));
     await membersReady;
     return rows.map((r) => ({ id: r.id, data: {
       taskId: r.task_id, userName: memberName(r.member_id), type: r.tasks.kind === 'duty' ? 'duty' : 'meeting',
@@ -107,8 +118,8 @@ const LOADERS = {
       breakdown: r.breakdown, finalPrice: r.final_price, timestamp: r.updated_at, ...(r.extra || {}) } }));
   },
   async assistance_records() {
-    const rows = check(await sb.from('assistance_records').select('*, assistance_cases(*)').eq('squad_id', squadId)
-      .order('date', { ascending: false }));
+    const rows = await fetchAll(() => sb.from('assistance_records').select('*, assistance_cases(*)').eq('squad_id', squadId)
+      .order('date', { ascending: false }).order('id'));
     await membersReady;
     return rows.map((r) => ({ id: r.id, data: {
       userName: memberName(r.member_id), date: r.date, shiftStart: hhmm(r.shift_start), shiftEnd: hhmm(r.shift_end),
@@ -119,7 +130,7 @@ const LOADERS = {
     } }));
   },
   async finance() {
-    const rows = check(await sb.from('fund_entries').select('*').eq('squad_id', squadId).order('date').order('created_at'));
+    const rows = await fetchAll(() => sb.from('fund_entries').select('*').eq('squad_id', squadId).order('date').order('created_at').order('id'));
     let balance = 0;
     const history = rows.map((r) => { balance += (r.income || 0) - (r.expense || 0);
       return { id: r.id, date: r.date, item: r.item, income: r.income, expense: r.expense, note: r.note || '', balance }; });
